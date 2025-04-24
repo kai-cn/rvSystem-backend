@@ -1,0 +1,76 @@
+package com.workplat.imall.api;
+
+import com.workplat.imall.service.RegisterService;
+import com.workplat.imall.service.login.LoginInfoService;
+import com.workplat.imall.vo.RegisterVO;
+import com.workplat.imall.vo.login.LoginInfoVO;
+import com.workplat.restapi.model.FailureResult;
+import com.workplat.restapi.model.GenericResult;
+import com.workplat.restapi.model.SuccessResult;
+import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiImplicitParam;
+import io.swagger.annotations.ApiImplicitParams;
+import io.swagger.annotations.ApiOperation;
+import org.apache.commons.lang3.StringUtils;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.validation.BindingResult;
+import org.springframework.web.bind.annotation.*;
+
+import javax.validation.Valid;
+@Api(tags = "中介超市注册API")
+@RestController
+@RequestMapping(value = "/api/institution/entry")
+public class RegisterApi {
+
+    @Autowired
+    private RegisterService registerService;
+
+    @Autowired
+    private LoginInfoService loginInfoService;
+
+    @ApiOperation(value = "机构端注册接口")
+    @CrossOrigin
+    @PostMapping(value = "/register",produces = "application/json; charset=utf-8")
+    public GenericResult registerInfo(@Valid @RequestBody RegisterVO registerVO, BindingResult bindingResult){
+        if(bindingResult.hasErrors()){
+            return FailureResult.create(bindingResult.getFieldError().getDefaultMessage());
+        }
+        try {
+            registerService.register(registerVO);
+        }catch (Exception e){
+            return FailureResult.create(e.getMessage());
+        }
+        return SuccessResult.create();
+    }
+
+    @ApiOperation(value = "用户名校验")
+    @CrossOrigin
+    @PostMapping(value = "/check/info",produces = "application/json; charset=utf-8")
+    public GenericResult checkLoginInfo(@RequestBody LoginInfoVO loginInfoVO){
+        try{
+            loginInfoService.checkLoginInfo(loginInfoVO);
+        }catch (Exception e){
+            return FailureResult.create(e.getMessage());
+        }
+        return SuccessResult.create();
+    }
+
+
+    @ApiOperation(value = "校验是否存在社会信用代码")
+    @ApiImplicitParams({
+            @ApiImplicitParam(name = "shxydm", value = "社会信用代码", required = true, dataType = "String"),
+    })
+    @CrossOrigin
+    @GetMapping(value = "/shxydmIsExist")
+    public GenericResult shxydmIsExist(String shxydm){
+        if(StringUtils.isBlank(shxydm)){
+            return FailureResult.create("社会信用代码不能为空！");
+        }
+        Boolean result = registerService.shxydmIsExist(shxydm);
+        if(result){
+            return FailureResult.create("社会信用代码已存在！");
+        }
+        return SuccessResult.create();
+    }
+
+}
