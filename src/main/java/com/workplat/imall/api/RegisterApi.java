@@ -1,12 +1,19 @@
 package com.workplat.imall.api;
 
+import com.ruoyi.framework.security.service.SysRegisterService;
+import com.ruoyi.project.system.service.ISysDeptService;
+import com.workplat.imall.entity.AgencyBase;
+import com.workplat.imall.entity.login.LoginInfo;
+import com.workplat.imall.service.AgencyService;
 import com.workplat.imall.service.RegisterService;
 import com.workplat.imall.service.login.LoginInfoService;
+import com.workplat.imall.vo.AgencyBaseVO;
 import com.workplat.imall.vo.RegisterVO;
 import com.workplat.imall.vo.login.LoginInfoVO;
 import com.workplat.restapi.model.FailureResult;
 import com.workplat.restapi.model.GenericResult;
 import com.workplat.restapi.model.SuccessResult;
+import com.workplat.utils.BeanUtils;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiImplicitParam;
 import io.swagger.annotations.ApiImplicitParams;
@@ -16,7 +23,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 
+import javax.transaction.Transactional;
 import javax.validation.Valid;
+import java.util.List;
+
 @Api(tags = "中介超市注册API")
 @RestController
 @RequestMapping(value = "/api/institution/entry")
@@ -69,6 +79,18 @@ public class RegisterApi {
         Boolean result = registerService.shxydmIsExist(shxydm);
         if(result){
             return FailureResult.create("社会信用代码已存在！");
+        }
+        return SuccessResult.create();
+    }
+
+    @ApiOperation(value = "同步机构和用户到若依表")
+    @CrossOrigin
+    @PostMapping(value = "/syncToRuoYi",produces = "application/json; charset=utf-8")
+    public GenericResult syncToRuoYi(){
+        try{
+            registerService.syncToRuoYi();
+        }catch (Exception e){
+            return FailureResult.create(e.getMessage());
         }
         return SuccessResult.create();
     }

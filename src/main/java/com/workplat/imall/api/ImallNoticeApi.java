@@ -1,6 +1,7 @@
 package com.workplat.imall.api;
 
 import com.google.common.collect.Maps;
+import com.ruoyi.framework.aspectj.lang.annotation.Anonymous;
 import com.workplat.approval.entity.Bureau;
 import com.workplat.approval.manage.system.BureauService;
 import com.workplat.approval.manage.system.impl.CacheDict;
@@ -44,6 +45,7 @@ public class ImallNoticeApi {
     @Resource
     ImallNoticeService imallNoticeService;
 
+    @Anonymous
     @ApiOperation(value = "通知公告类型")
     @GetMapping(value = "/type/map", produces = "application/json; charset=utf-8")
     public GenericResult getNoticeMap() {
@@ -85,6 +87,7 @@ public class ImallNoticeApi {
         return SuccessResult.create().setData(array);
     }
 
+    @Anonymous
     @ApiOperation(value = "查询中介超市通知公告（列表）")
     @ApiImplicitParams({
             @ApiImplicitParam(name = "title", value = "通知公告名称", required = false, dataType = "String"),
@@ -182,6 +185,7 @@ public class ImallNoticeApi {
     }
 
 
+    @Anonymous
     @ApiOperation(value = "获取通知公告")
     @ApiImplicitParam(name = "id", value = "通知公告id", required = true, dataType = "String")
     @PostMapping(value = "/get/notice", produces = "application/json; charset=utf-8")

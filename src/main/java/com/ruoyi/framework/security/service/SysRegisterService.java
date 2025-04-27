@@ -1,5 +1,7 @@
 package com.ruoyi.framework.security.service;
 
+import com.workplat.imall.vo.login.LoginInfoVO;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 import com.ruoyi.common.constant.CacheConstants;
@@ -20,9 +22,10 @@ import com.ruoyi.project.system.service.ISysUserService;
 
 /**
  * 注册校验方法
- * 
+ *
  * @author ruoyi
  */
+@Slf4j
 @Component
 public class SysRegisterService
 {
@@ -92,7 +95,7 @@ public class SysRegisterService
 
     /**
      * 校验验证码
-     * 
+     *
      * @param username 用户名
      * @param code 验证码
      * @param uuid 唯一标识
@@ -111,5 +114,34 @@ public class SysRegisterService
         {
             throw new CaptchaException();
         }
+    }
+
+
+    public boolean registerAgencyUser(LoginInfoVO loginInfoVO, Long deptId, String linkManEmail)
+    {
+        String username = loginInfoVO.getUsername(), password = loginInfoVO.getPassword();
+        SysUser sysUser = new SysUser();
+        sysUser.setUserName(username);
+        sysUser.setNickName(username);
+        sysUser.setPassword(SecurityUtils.encryptPassword(password));
+        sysUser.setPhonenumber(loginInfoVO.getLinkManPhone());
+        sysUser.setEmail(linkManEmail);
+        sysUser.setDeptId(deptId);
+        sysUser.setAgencyId(loginInfoVO.getRelationId());
+        boolean regFlag = userService.registerUser(sysUser);
+        if (regFlag)
+        {
+            AsyncManager.me().execute(AsyncFactory.recordLogininfor(username, Constants.REGISTER, MessageUtils.message("user.register.success")));
+        }
+        return regFlag;
+    }
+
+
+    public boolean updateAgencyUser(String agencyId, String password)
+    {
+        SysUser sysUser = new SysUser();
+        sysUser.setAgencyId(agencyId);
+        sysUser.setPassword(SecurityUtils.encryptPassword(password));
+       return userService.updateUserProfile(sysUser) > 0;
     }
 }

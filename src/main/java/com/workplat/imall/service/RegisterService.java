@@ -17,4 +17,6 @@ public interface RegisterService {
      */
     Boolean shxydmIsExist(String shxydm);
 
+    boolean syncToRuoYi();
+
 }

@@ -1,8 +1,11 @@
 package com.workplat.imall.service.impl;
 
 import com.google.common.collect.Maps;
+import com.ruoyi.framework.security.service.SysRegisterService;
+import com.ruoyi.project.system.service.ISysDeptService;
 import com.workplat.approval.exception.BusinessException;
 import com.workplat.imall.entity.AgencyBase;
+import com.workplat.imall.entity.login.LoginInfo;
 import com.workplat.imall.imallenum.LoginEnum;
 import com.workplat.imall.service.AgencyQualificationService;
 import com.workplat.imall.service.AgencyService;
@@ -12,6 +15,8 @@ import com.workplat.imall.service.login.LoginInfoService;
 import com.workplat.imall.vo.AgencyBaseVO;
 import com.workplat.imall.vo.RegisterVO;
 import com.workplat.imall.vo.login.LoginInfoVO;
+import com.workplat.utils.BeanUtils;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.CollectionUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -20,6 +25,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 import java.util.Map;
 
+@Slf4j
 @Service
 @Transactional(rollbackFor = Exception.class)
 public class RegisterServiceImpl implements RegisterService{
@@ -36,6 +42,12 @@ public class RegisterServiceImpl implements RegisterService{
     @Autowired
     private LoginInfoService loginInfoService;
 
+    @Autowired
+    private ISysDeptService deptService;
+
+    @Autowired
+    private SysRegisterService sysRegisterService;
+
 
     @Override
     public void register(RegisterVO registerVO) throws Exception {
@@ -45,6 +57,8 @@ public class RegisterServiceImpl implements RegisterService{
                 throw new BusinessException("社会信用代码已存在！");
             }
             AgencyBase agencyBase = agencyService.save(agencyBaseVO);
+            //新增到dept表
+            Long deptId = deptService.insertDeptFromAgency(agencyBaseVO);
             registerVO.getAgencyQualificationVOS().forEach(e->{
                 e.setAgencyId(agencyBase.getId());
                 agencyQualificationService.save(e);
@@ -58,11 +72,14 @@ public class RegisterServiceImpl implements RegisterService{
             loginInfoVO.setRelationId(agencyBase.getId());
             loginInfoVO.setRelationType(LoginEnum.AGENCY_LOGIN.getCode());
             loginInfoService.save(loginInfoVO);
+            //保存到user表
+            sysRegisterService.registerAgencyUser(loginInfoVO, deptId, agencyBase.getLinkManEmail());
         }catch (Exception e){
             throw new Exception("注册失败！");
         }
 
     }
+
 
     @Override
     public AgencyBase registerRt(RegisterVO registerVO) throws Exception {
@@ -108,6 +125,29 @@ public class RegisterServiceImpl implements RegisterService{
             return Boolean.TRUE;
         }
         return Boolean.FALSE;
+    }
+
+
+    @Transactional
+    public boolean syncToRuoYi() {
+        List<AgencyBase> list = agencyService.findAllList();
+        for (AgencyBase agencyBase : list) {
+            AgencyBaseVO agencyBaseVO = new AgencyBaseVO();
+            BeanUtils.copyProperties(agencyBase, agencyBaseVO);
+            //新增到dept表
+            Long deptId = deptService.insertDeptFromAgency(agencyBaseVO);
+            LoginInfo loginInfo = loginInfoService.findByRelationId(agencyBase.getId());
+            if(loginInfo != null){
+                LoginInfoVO loginInfoVO = new LoginInfoVO();
+                BeanUtils.copyProperties(loginInfo, loginInfoVO);
+                loginInfoVO.setPassword("111111");//初始密码
+                //保存到user表
+                sysRegisterService.registerAgencyUser(loginInfoVO, deptId, agencyBase.getLinkManEmail());
+            } else {
+                log.error(agencyBase.toString());
+            }
+        }
+        return true;
     }
 
 

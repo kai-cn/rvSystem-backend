@@ -1,5 +1,6 @@
 package com.workplat.imall.api;
 
+import com.ruoyi.framework.aspectj.lang.annotation.Anonymous;
 import com.workplat.imall.service.projectmanage.ProjectPublicService;
 import com.workplat.restapi.model.GenericResult;
 import com.workplat.restapi.model.SuccessResult;
@@ -19,6 +20,7 @@ public class IndexApi {
     @Autowired
     private ProjectPublicService projectPublicService;
 
+    @Anonymous
     @CrossOrigin
     @PostMapping(value = "/projectOperation",produces = "application/json; charset=utf-8")
     public GenericResult projectOperation(@RequestBody Map<String,String> params){

@@ -1,5 +1,6 @@
 package com.workplat.imall.api;
 
+import com.ruoyi.framework.aspectj.lang.annotation.Anonymous;
 import com.workplat.approval.controller.BaseWebController;
 import com.workplat.imall.entity.projectmanage.ProjectPublic;
 import com.workplat.imall.imallenum.StateEnum;
@@ -58,6 +59,7 @@ public class NoticeApi extends BaseWebController {
      * @param projectPublicPageVO
      * @return
      */
+    @Anonymous
     @CrossOrigin
     @PostMapping(value = "/project/require",produces = "application/json; charset=utf-8")
     public GenericResult projectRequire(@RequestBody ProjectPublicPageVO projectPublicPageVO){

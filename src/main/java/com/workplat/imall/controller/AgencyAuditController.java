@@ -1,5 +1,6 @@
 package com.workplat.imall.controller;
 
+import com.ruoyi.framework.security.service.SysRegisterService;
 import com.workplat.approval.base.SessionModel;
 import com.workplat.approval.controller.BaseWebController;
 import com.workplat.approval.entity.GlobalDictionary;
@@ -99,6 +100,9 @@ public class AgencyAuditController extends BaseWebController {
      */
     @Autowired
     private LoginInfoService loginInfoService;
+
+    @Autowired
+    private SysRegisterService sysRegisterService;
 
     //审核标识
     public static final String AUDIT_PASS = "1";
@@ -243,6 +247,8 @@ public class AgencyAuditController extends BaseWebController {
             String encodedPassword = MD5Util.MD5Encode(password);
             loginInfo.setPassword(encodedPassword);
             loginInfoService.update(loginInfo);
+            //更新user表
+            sysRegisterService.updateAgencyUser(agencyId, password);
             return SuccessResult.create();
         }
     }

@@ -42,10 +42,12 @@
         <mybatis.version>3.5.13</mybatis.version>
         <mybatis-spring.version>2.1.1</mybatis-spring.version>
         <mybatis-spring-boot.version>2.3.1</mybatis-spring-boot.version>
+<!--        <mybatis-plus.version>3.5.5</mybatis-plus.version>-->
         <com.itextpdf.version>5.5.13</com.itextpdf.version>
         <com.itextpdf.kernel.version>7.0.0</com.itextpdf.kernel.version>
         <shiro.version>1.6.0</shiro.version>
         <plumelog.logback.version>3.4.1</plumelog.logback.version>
+        <jackson.version>1.9.9</jackson.version>
     </properties>
 
     <dependencies>
@@ -112,6 +114,16 @@
             <groupId>com.github.pagehelper</groupId>
             <artifactId>pagehelper-spring-boot-starter</artifactId>
             <version>${pagehelper.spring.boot.starter.version}</version>
+            <exclusions>
+                <exclusion>
+                    <groupId>org.mybatis</groupId>
+                    <artifactId>mybatis</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>org.mybatis</groupId>
+                    <artifactId>mybatis-spring</artifactId>
+                </exclusion>
+            </exclusions>
         </dependency>
 
         <!-- 阿里数据库连接池 -->
@@ -263,6 +275,13 @@
             <artifactId>mybatis-spring-boot-starter</artifactId>
             <version>${mybatis-spring-boot.version}</version>
         </dependency>
+
+        <!-- mybatis-plus 增强CRUD -->
+<!--        <dependency>-->
+<!--            <groupId>com.baomidou</groupId>-->
+<!--            <artifactId>mybatis-plus-boot-starter</artifactId>-->
+<!--            <version>${mybatis-plus.version}</version>-->
+<!--        </dependency>-->
 
         <!-- Lombok -->
         <dependency>
@@ -499,6 +518,21 @@
             <artifactId>plumelog-core</artifactId>
             <version>${plumelog.logback.version}</version>
         </dependency>
+        <dependency>
+            <groupId>org.codehaus.jackson</groupId>
+            <artifactId>jackson-mapper-asl</artifactId>
+            <version>${jackson.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.codehaus.jackson</groupId>
+            <artifactId>jackson-core-asl</artifactId>
+            <version>${jackson.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.codehaus.jackson</groupId>
+            <artifactId>jackson-jaxrs</artifactId>
+            <version>${jackson.version}</version>
+        </dependency>
 
 
         <dependency>
@@ -529,6 +563,14 @@
             <version>1.0.0</version>
             <scope>system</scope>
             <systemPath>${pom.basedir}/src/main/lib/sendMsg_jdk1.6_130203.jar
+            </systemPath>
+        </dependency>
+        <dependency>
+            <groupId>eform</groupId>
+            <artifactId>eform</artifactId>
+            <version>1.0.0</version>
+            <scope>system</scope>
+            <systemPath>${pom.basedir}/src/main/lib/risenet-y9boot-support-eform-9.1.0.jar
             </systemPath>
         </dependency>
 

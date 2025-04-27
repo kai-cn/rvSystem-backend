@@ -1,0 +1,75 @@
+api/institution/entry/register
+中介机构注册
+基本信息：imall_agency_base_info
+中介机构资质：imall_agency_qualify_info
+授权人信息表: imall_auth_personnel
+登录表：imall_login
+
+/agency/audit
+/agency/audit/ys
+机构审核：imall_agency_audit
+字典：
+conf_dictionary
+conf_dictionary_sub
+资质类别：imall_qualification_info
+中介机构上传附件材料目录:baseInfo_directory
+资质等级定义实体:imall_quality_level_define
+
+
+项目发布:imall_project_public
+
+qualification/category
+
+
+
+
+首页接口：
+运行情况：POST api/imall/index/projectOperation 请求体： {"keyWord":"1"} 取值1到6
+
+通知公告：POST api/imall/notice/search  请求体：{"noticeType":"","perPage":10,"curPage":1}
+根据id获取通知公告详情：POST api/imall/notice/get/notice 请求体：{"id": "7f000001fffffffff92144a3ffffb8f2"}
+通知类型参数: GET api/imall/notice/type/map 无参数
+
+项目需求公告:POST api/imall/notic/project/require
+需求公告分页：POST api/imall/notic/project/require
+根据id获取需求公告详情：POST api/imall/noticys/project/require/detail
+
+业务公示公告：POST api/imall/noticys/business/inprocess
+根据id获取详情：POST api/imall/noticys/business/inprocess/detail
+分页：POST api/imall/noticys/business/inprocess
+
+业主：
+我的工作台：
+    我发布的项目：api/imall/project/manage/my/projectPublic
+    我的草稿箱：api/imall/project/manage/draft/list
+消息中心：api/imall/message/list
+
+--------------------------------------------------------------------------------------
+
+管理后台： 接口                    表
+机构审核：/agency/audit/index  imall_agency_base_info
+我要发布：原来的业主  api/imall/project/manage/save/projectPublic  imall_project_public
+项目信息展示：/information/display/ys/index  imall_project_public
+通知公告：/imall/notice   imall_notice_info
+账号管理：/imall/account/manage/indexys  imall_login
+登录记录：/imall/login/record/index  imall_login_record
+消息中心：/imall/message/index imall_message_info
+中介星级评价：/agency/star/index  imall_agency_qualify_info
+失信处罚记录：/imall/forbidden/record/index  imall_forbidden_record
+
+业主：
+我的工作台：api/imall/project/manage/draft/list  api/imall/project/manage/my/projectPublic
+我的草稿箱：api/imall/project/manage/draft/list  imall_project_public
+我发布的项目：api/imall/project/manage/my/projectPublic  imall_project_public
+随机选取：api/imall/project/manage/wait/select/project  imall_project_public
+
+机构后台：
+我收到的消息：api/imall/project/manageys/optional/project imall_project_public
+信息中心：api/imall/message/list  imall_message_info
+中选项目：api/agency/manage/winBid/project  imall_project_public
+
+
+回显机构：api/agency/manage/ys/find/agencyBaseInfo
+重置密码：/agency/audit/reset/password
+修改密码：/agency/audit/set/password
+
