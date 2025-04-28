@@ -89,7 +89,9 @@ public class ProjectManageApi {
     @CrossOrigin
     @PostMapping(value = "/draft/list", produces = "application/json; charset=utf-8")
     public GenericResult draftList(@RequestBody ProjectPublicPageVO projectPublicPageVO) {
-        projectPublicPageVO.setPer(10);
+        if(projectPublicPageVO.getPerPage() != null && projectPublicPageVO.getPerPage() > 0){
+            projectPublicPageVO.setPer(projectPublicPageVO.getPerPage());
+        }
         projectPublicPageVO = projectPublicService.draftPage(projectPublicPageVO);
         return SuccessResult.create().setData(projectPublicPageVO);
     }
@@ -254,7 +256,9 @@ public class ProjectManageApi {
     @CrossOrigin
     @PostMapping(value = "/my/projectPublic", produces = "application/json; charset=utf-8")
     public GenericResult myProjectPublic(@RequestBody ProjectPublicPageVO projectPublicPageVO) {
-        projectPublicPageVO.setPer(10);
+        if(projectPublicPageVO.getPerPage() != null && projectPublicPageVO.getPerPage() > 0){
+            projectPublicPageVO.setPer(projectPublicPageVO.getPerPage());
+        }
         projectPublicPageVO = projectPublicService.findByEntrustId(projectPublicPageVO);
         return SuccessResult.create().setData(projectPublicPageVO);
     }
@@ -270,7 +274,9 @@ public class ProjectManageApi {
     @CrossOrigin
     @PostMapping(value = "/wait/select/project", produces = "application/json; charset=utf-8")
     public GenericResult waitSelectProject(@RequestBody ProjectPublicPageVO projectPublicPageVO) {
-        projectPublicPageVO.setPer(10);
+        if(projectPublicPageVO.getPerPage() != null && projectPublicPageVO.getPerPage() > 0){
+            projectPublicPageVO.setPer(projectPublicPageVO.getPerPage());
+        }
         projectPublicPageVO.setState(StateEnum.WAIT_SELECT.getState());
         projectPublicPageVO = projectPublicService.selectedProject(projectPublicPageVO);
         return SuccessResult.create().setData(projectPublicPageVO);
@@ -286,7 +292,9 @@ public class ProjectManageApi {
     @CrossOrigin
     @PostMapping(value = "/selected/project", produces = "application/json; charset=utf-8")
     public GenericResult selectedProject(@RequestBody ProjectPublicPageVO projectPublicPageVO) {
-        projectPublicPageVO.setPer(10);
+        if(projectPublicPageVO.getPerPage() != null && projectPublicPageVO.getPerPage() > 0){
+            projectPublicPageVO.setPer(projectPublicPageVO.getPerPage());
+        }
         projectPublicPageVO.setState(StateEnum.IN_PROCESS.getState());
         projectPublicPageVO = projectPublicService.selectedProject(projectPublicPageVO);
         return SuccessResult.create().setData(projectPublicPageVO);
@@ -303,7 +311,9 @@ public class ProjectManageApi {
     @CrossOrigin
     @PostMapping(value = "/sign/project", produces = "application/json; charset=utf-8")
     public GenericResult signProject(@RequestBody ProjectPublicPageVO projectPublicPageVO) {
-        projectPublicPageVO.setPer(10);
+        if(projectPublicPageVO.getPerPage() != null && projectPublicPageVO.getPerPage() > 0){
+            projectPublicPageVO.setPer(projectPublicPageVO.getPerPage());
+        }
         projectPublicPageVO.setState(StateEnum.SIGNED.getState());
         projectPublicPageVO = projectPublicService.selectedProject(projectPublicPageVO);
 
@@ -340,7 +350,9 @@ public class ProjectManageApi {
     @CrossOrigin
     @PostMapping(value = "/closed/project", produces = "application/json; charset=utf-8")
     public GenericResult closedProject(@RequestBody ProjectPublicPageVO projectPublicPageVO) {
-        projectPublicPageVO.setPer(10);
+        if(projectPublicPageVO.getPerPage() != null && projectPublicPageVO.getPerPage() > 0){
+            projectPublicPageVO.setPer(projectPublicPageVO.getPerPage());
+        }
         projectPublicPageVO.setState(StateEnum.CLOSE_PROJECT.getState());
         projectPublicPageVO = projectPublicService.selectedProject(projectPublicPageVO);
         return SuccessResult.create().setData(projectPublicPageVO);
@@ -357,7 +369,9 @@ public class ProjectManageApi {
     @CrossOrigin
     @PostMapping(value = "/optional/project", produces = "application/json; charset=utf-8")
     public GenericResult optionalProject(@RequestBody ProjectPublicPageVO projectPublicPageVO) {
-        projectPublicPageVO.setPer(10);
+        if(projectPublicPageVO.getPerPage() != null && projectPublicPageVO.getPerPage() > 0){
+            projectPublicPageVO.setPer(projectPublicPageVO.getPerPage());
+        }
         projectPublicPageVO = projectPublicService.queryOptionalProject(projectPublicPageVO);
         return SuccessResult.create().setData(projectPublicPageVO);
     }
@@ -590,7 +604,9 @@ public class ProjectManageApi {
     @CrossOrigin
     @PostMapping(value = "/expire/project", produces = "application/json; charset=utf-8")
     public GenericResult expireProject(@RequestBody ProjectPublicPageVO projectPublicPageVO) {
-        projectPublicPageVO.setPer(10);
+        if(projectPublicPageVO.getPerPage() != null && projectPublicPageVO.getPerPage() > 0){
+            projectPublicPageVO.setPer(projectPublicPageVO.getPerPage());
+        }
         projectPublicPageVO = projectPublicService.expireProject(projectPublicPageVO);
         return SuccessResult.create().setData(projectPublicPageVO);
     }

@@ -45,4 +45,6 @@ public class ProjectPublicPageVO extends Page {
      * 是否中标
      */
     private String winBid;
+
+    private Integer perPage;
 }

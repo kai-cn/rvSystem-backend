@@ -308,6 +308,11 @@ public class AgencyQualificationServiceImpl implements AgencyQualificationServic
     }
 
     @Override
+    public List<String> findAllAgencyId() {
+        return agencyQualificationDao.findAllAgencyId();
+    }
+
+    @Override
     public List<AgencyQualification> queryForParams(Map<String, Object> params) {
         return agencyQualificationDao.queryForList(params);
     }

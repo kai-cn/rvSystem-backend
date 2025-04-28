@@ -79,4 +79,6 @@ public interface AgencyQualificationService {
     List<AgencyQualificationVO> queryForStarRating(Page page, Map<String,Object> params);
 
     int queryForStarRatingCount(Map<String, Object> params);
+
+    List<String> findAllAgencyId();
 }

@@ -114,9 +114,11 @@ public class AgencyAuditController extends BaseWebController {
 
     private volatile Map<String, AuditAgencyBaseVO> auditAgencyBaseVOMap = new HashMap<>();
 
+    @ResponseBody
     @RequestMapping(value = "/index")
-    public String manage(Page page, HttpServletRequest request, Model model) throws ParseException {
+    public GenericResult manage(Page page, HttpServletRequest request/*, Model model*/) throws ParseException {
         // todo 中介超市管理员重置密码
+        Map<String, Object> resultMap = new LinkedHashMap<>();
         SessionModel sessionModel = (SessionModel) request.getSession().getAttribute(Constants.RISEUSER);
         String adminsStr = CacheProperties.propertiesMap.get("IMALL.ADMINS");
         String curPage = request.getParameter("curPage");
@@ -174,18 +176,24 @@ public class AgencyAuditController extends BaseWebController {
         }
         //当前登录人所属部门的code 用于过滤不属于这个部门审核的机构
         if (StringUtils.isNotBlank(adminsStr) && adminsStr.contains(sessionModel.getId())) {
-            model.addAttribute("isAdmin", true);
+//            model.addAttribute("isAdmin", true);
+            resultMap.put("isAdmin", true);
         } else {
-            model.addAttribute("isAdmin", false);
-            String bureauCode = getSessionModel().getBureauCode();
-            List<String> agencyIds = agencyQualificationService.findAgencyIdByBureauCode(bureauCode);
+//            model.addAttribute("isAdmin", false);
+            resultMap.put("isAdmin", false);
+            /*String bureauCode = getSessionModel().getBureauCode();
+            List<String> agencyIds = agencyQualificationService.findAgencyIdByBureauCode(bureauCode);*/
+            //先查询所有
+            List<String> agencyIds = agencyQualificationService.findAllAgencyId();
             if (!CollectionUtils.isEmpty(agencyIds)) {
                 if(StringUtils.isBlank(sb.toString()))
                 {
                     sb.append(sql);
                 }
-                sb.append("and EXISTS(select 1 from Qualification b where b.deptId = '").append(bureauCode)
-                        .append("' and b.deleted=0 and b.id = a.parentQualification.id) ");
+                /*sb.append("and EXISTS(select 1 from Qualification b where b.deptId = '").append(bureauCode)
+                        .append("' and b.deleted=0 and b.id = a.parentQualification.id) ");*/
+                sb.append("and EXISTS(select 1 from Qualification b where ")
+                        .append(" b.deleted=0 and b.id = a.parentQualification.id) ");
             }
         }
         if(StringUtils.isNotBlank(sb.toString()))
@@ -193,8 +201,10 @@ public class AgencyAuditController extends BaseWebController {
             params.put("sqlstring", " id in ("+sb.toString()+")");
         }
         Page<AgencyBase> result = agencyService.findPageInfo(page, params);
-        model.addAttribute("page", result);
-        return "imall/audit/agency_audit";
+//        model.addAttribute("page", result);
+//        return "imall/audit/agency_audit";
+        resultMap.put("page", result);
+        return SuccessResult.create().setData(resultMap);
     }
 
 

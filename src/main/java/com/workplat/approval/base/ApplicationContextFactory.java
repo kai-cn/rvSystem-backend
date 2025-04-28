@@ -1,11 +1,6 @@
 package com.workplat.approval.base;
 
-
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.beans.BeansException;
 import org.springframework.context.ApplicationContext;
-import org.springframework.context.ApplicationContextAware;
 
 /**
  * 容器启动时拦截applicationContext对象
@@ -15,39 +10,30 @@ import org.springframework.context.ApplicationContextAware;
  * @date Feb 19, 2013 1:01:47 PM
  * @version v1.0
  * @description:
+ * 获取ApplicationContext的工厂类
  */
-public class ApplicationContextFactory implements ApplicationContextAware{
-	private static final Logger log = LoggerFactory.getLogger(ApplicationContextFactory.class);
 
-	/*
-	 * 用静态变量去声明applicationContext,方便在任意地方获取bean
-	 */
-	private static ApplicationContext applicationContext;
+public class ApplicationContextFactory {
 
-	@Override
-	public void setApplicationContext(ApplicationContext context)
-			throws BeansException {
-		ApplicationContextFactory.applicationContext=context;
-		log.info("System achieve applicationContext.");
-	}
+    /**
+     * 获取ApplicationContext
+     */
+    public static ApplicationContext getApplicationContext() {
+        return SpringContextHolder.getApplicationContext();
+    }
 
-	/*
-	 * 取得存在静态变量中的applicationContext
-	 */
-	public static ApplicationContext getApplicationContext() {
-		checkApplicationContext();
-		return applicationContext;
-	}
+    /**
+     * 从静态变量applicationContext中取得Bean, 自动转型为所赋值对象的类型
+     */
+    @SuppressWarnings("unchecked")
+    public static <T> T getBean(String name) {
+        return SpringContextHolder.getBean(name);
+    }
 
-	public static Object getBean(String beanName){
-		checkApplicationContext();
-		return applicationContext.getBean(beanName);
-	}
-
-	private static void checkApplicationContext(){
-		if(applicationContext == null){
-			throw new IllegalStateException("applicationContext未注入,请在applicationContext.xml中定义SpringContextHolder");
-		}
-	}
-
+    /**
+     * 从静态变量applicationContext中取得Bean, 自动转型为所赋值对象的类型
+     */
+    public static <T> T getBean(Class<T> requiredType) {
+        return SpringContextHolder.getBean(requiredType);
+    }
 }

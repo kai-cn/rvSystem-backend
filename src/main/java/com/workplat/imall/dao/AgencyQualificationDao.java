@@ -72,4 +72,10 @@ public class AgencyQualificationDao extends BaseDao<AgencyQualification>{
         List<Integer> list=em.createNativeQuery(sql).getResultList();
         return Integer.parseInt(String.valueOf(list.get(0)));
     }
+
+    public List<String> findAllAgencyId() {
+        String sql = "select AGENCY_ID from IMALL_AGENCY_QUALIFY_INFO a where EXISTS(select 1 from IMALL_QUALIFICATION_INFO b where b.IS_DELETE=0 and b.id =  a.QUALI_ID) and a.IS_DELETED=0";
+        List resultList = em.createNativeQuery(sql).getResultList();
+        return resultList;
+    }
 }

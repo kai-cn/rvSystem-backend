@@ -35,7 +35,9 @@ public class NoticeApi extends BaseWebController {
     @PostMapping(value = "/business/close",produces = "application/json; charset=utf-8")
     public GenericResult projectNotice(@RequestBody ProjectPublicPageVO projectPublicPageVO){
         //1.查询所有的项目信息
-        projectPublicPageVO.setPer(10);
+        if(projectPublicPageVO.getPerPage() != null && projectPublicPageVO.getPerPage() > 0){
+            projectPublicPageVO.setPer(projectPublicPageVO.getPerPage());
+        }
         projectPublicPageVO = projectPublicService.projectNotice(projectPublicPageVO,StateEnum.CLOSE_PROJECT.getState());
         return SuccessResult.create().setData(projectPublicPageVO);
     }
@@ -64,7 +66,9 @@ public class NoticeApi extends BaseWebController {
     @PostMapping(value = "/project/require",produces = "application/json; charset=utf-8")
     public GenericResult projectRequire(@RequestBody ProjectPublicPageVO projectPublicPageVO){
         //1.查询所有的项目信息
-        projectPublicPageVO.setPer(10);
+        if(projectPublicPageVO.getPerPage() != null && projectPublicPageVO.getPerPage() > 0){
+            projectPublicPageVO.setPer(projectPublicPageVO.getPerPage());
+        }
         projectPublicPageVO = projectPublicService.projectRequire(projectPublicPageVO);
         return SuccessResult.create().setData(projectPublicPageVO);
     }

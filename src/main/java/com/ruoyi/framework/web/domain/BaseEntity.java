@@ -38,18 +38,6 @@ public class BaseEntity implements Serializable
     /** 备注 */
     private String remark;
 
-    /**
-     * 中介机构Id
-     */
-    private String agencyId;
-
-    public String getAgencyId() {
-        return agencyId;
-    }
-
-    public void setAgencyId(String agencyId) {
-        this.agencyId = agencyId;
-    }
 
     /** 请求参数 */
     @JsonInclude(JsonInclude.Include.NON_EMPTY)

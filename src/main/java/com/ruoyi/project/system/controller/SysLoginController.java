@@ -1,7 +1,22 @@
 package com.ruoyi.project.system.controller;
 
-import java.util.List;
-import java.util.Set;
+import java.util.*;
+
+import com.alibaba.fastjson.JSONObject;
+import com.ruoyi.framework.security.LoginUser;
+import com.workplat.approval.business.estate.utils.MacAddressUtilController;
+import com.workplat.approval.imall.entity.JxLoginRecord;
+import com.workplat.approval.imall.security.JxAuthenticateConstant;
+import com.workplat.approval.imall.service.AgencyBaseYsService;
+import com.workplat.imall.entity.AgencyBase;
+import com.workplat.imall.utils.Convert;
+import com.workplat.imall.utils.convert.login.LoginConvert;
+import com.workplat.imall.vo.AgencyBaseVO;
+import com.workplat.imall.vo.AgencyQualificationVO;
+import com.workplat.imall.vo.AuthPersonnelVO;
+import com.workplat.imall.vo.RegisterVO;
+import com.workplat.imall.vo.login.EntrustUserInfoVO;
+import com.workplat.imall.vo.login.LoginInfoVO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -19,7 +34,7 @@ import com.ruoyi.project.system.service.ISysMenuService;
 
 /**
  * 登录验证
- * 
+ *
  * @author ruoyi
  */
 @RestController
@@ -33,10 +48,12 @@ public class SysLoginController
 
     @Autowired
     private SysPermissionService permissionService;
+    @Autowired
+    private AgencyBaseYsService agencyBaseYsService;
 
     /**
      * 登录方法
-     * 
+     *
      * @param loginBody 登录信息
      * @return 结果
      */
@@ -53,13 +70,14 @@ public class SysLoginController
 
     /**
      * 获取用户信息
-     * 
+     *
      * @return 用户信息
      */
     @GetMapping("getInfo")
     public AjaxResult getInfo()
     {
-        SysUser user = SecurityUtils.getLoginUser().getUser();
+        LoginUser loginUser = SecurityUtils.getLoginUser();
+        SysUser user = loginUser.getUser();
         // 角色集合
         Set<String> roles = permissionService.getRolePermission(user);
         // 权限集合
@@ -68,12 +86,33 @@ public class SysLoginController
         ajax.put("user", user);
         ajax.put("roles", roles);
         ajax.put("permissions", permissions);
+
+        AgencyBase agencyBase = agencyBaseYsService.findById(user.getAgencyId());
+        if(null != agencyBase) {
+            EntrustUserInfoVO entrustUserInfoVO = LoginConvert.convertAgencyUserInfoVO(agencyBase);
+            Map<String,Object> result = new HashMap<>(7);
+            //机构用户id
+            result.put("agencyId", agencyBase.getId());
+            //机构用户名
+            result.put("userInfo", entrustUserInfoVO);
+            //是否补全标识
+            result.put("completion", agencyBase.getCompletion());
+            //类型区分是机构端还是委托端
+            result.put("type", "1");
+            //登录账号用户名
+            result.put("username", user.getUserName());
+            //登录联系人电话
+            result.put("linkManPhone", agencyBase.getLinkManPhone());
+            result.put("token", loginUser.getToken());
+
+            ajax.put("agencyInfo", result);
+        }
         return ajax;
     }
 
     /**
      * 获取路由信息
-     * 
+     *
      * @return 路由信息
      */
     @GetMapping("getRouters")
