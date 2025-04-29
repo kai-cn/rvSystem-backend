@@ -35,14 +35,14 @@ public class AgencyDao extends BaseDao<AgencyBase> {
                 " a.star_rating as starRating " +
                 " from imall_agency_base_info a " +
                 " left join imall_agency_qualify_info b on a.id = b.agency_id " +
-                " left join imall_quality_audit iqa on iqa.id = b.quality_audit_id " +
+//                " left join imall_quality_audit iqa on iqa.id = b.quality_audit_id " +
                 " left join imall_qualification_info c on b.quali_id = c.id " +
                 " left join imall_agency_audit d on a.review_info_id = d.id " +
                 " where d.is_adopt='1' " +
                 " and a.is_deleted='0'" +
                 " and b.is_deleted='0'" +
-                " and a.agency_state = '0' " +
-                " and iqa.is_adopt= '1' ";
+                " and a.agency_state = '0' ";
+//                " and iqa.is_adopt= '1' ";
         if(params.containsKey("levelCode")){
             sql+=" and c.level_code like '"+params.get("levelCode").toString()+"%'";
         }
@@ -91,12 +91,12 @@ public class AgencyDao extends BaseDao<AgencyBase> {
         String sql=" select  count(*) as count " +
                 " from imall_agency_base_info a " +
                 " left join imall_agency_qualify_info b on a.id = b.agency_id " +
-                " left join imall_quality_audit c on b.quality_audit_id = c.id " +
+//                " left join imall_quality_audit c on b.quality_audit_id = c.id " +
                 " where 1=1 and b.is_deleted='0' ";
         if(params.containsKey("id")){
             sql+=" and a.id = '"+params.get("id").toString()+"'";
         }
-        sql+=" AND c.is_adopt!='1'";
+//        sql+=" AND c.is_adopt!='1'";
         List<Integer> list=em.createNativeQuery(sql).getResultList();
         return Integer.parseInt(String.valueOf(list.get(0)));
     }
@@ -130,8 +130,8 @@ public class AgencyDao extends BaseDao<AgencyBase> {
                 " left join imall_agency_qualify_info b on a.id = b.agency_id " +
                 " left join imall_qualification_info c on b.quali_id = c.id " +
                 " left join imall_agency_audit d on a.review_info_id = d.id " +
-                " left join imall_quality_audit e on b.QUALITY_AUDIT_ID = e.ID " +
-                " where d.is_adopt='1' and a.is_deleted='0' and b.is_deleted='0' and a.agency_state = '0' and e.is_adopt = '1' ";
+//                " left join imall_quality_audit e on b.QUALITY_AUDIT_ID = e.ID " +
+                " where d.is_adopt='1' and a.is_deleted='0' and b.is_deleted='0' and a.agency_state = '0' /*and e.is_adopt = '1'*/ ";
         if(params.containsKey("levelCode")){
             sql+=" and instr(b.child_qualification,'"+params.get("levelCode").toString()+"')>0";
         }
@@ -141,27 +141,28 @@ public class AgencyDao extends BaseDao<AgencyBase> {
         if(params.containsKey("starRating")){
             sql+=" and b.star_rating >= "+params.get("starRating");
         }
-        String qualificationLevel = params.get("qualificationLevel").toString();
-        if("1".equals(qualificationLevel)){
-            //甲级
-            sql+=" and b.qualification_level ='1' ";
-        } else if("2".equals(qualificationLevel)){
-            //乙级包括甲级，乙级
-            sql+=" and b.qualification_level in ('1','2') ";
-        } else if("3".equals(qualificationLevel)){
-            //丙级包括甲乙丙
-            sql+=" and b.qualification_level in ('1','2','3') ";
-        } else if("4".equals(qualificationLevel)){
-            //丁级包括甲乙丙丁
-            sql+=" and b.qualification_level in ('1','2','3','4') ";
-        } else if("6".equals(qualificationLevel)){
-            //全部资质等级
-            sql+=" and b.qualification_level in ('1','2','3','4','5')";
-        }else {
-            //其他
-            sql+=" and b.qualification_level = '5'";
+        if(params.containsKey("qualificationLevel")) {
+            String qualificationLevel = params.get("qualificationLevel").toString();
+            if("1".equals(qualificationLevel)){
+                //甲级
+                sql+=" and b.qualification_level ='1' ";
+            } else if("2".equals(qualificationLevel)){
+                //乙级包括甲级，乙级
+                sql+=" and b.qualification_level in ('1','2') ";
+            } else if("3".equals(qualificationLevel)){
+                //丙级包括甲乙丙
+                sql+=" and b.qualification_level in ('1','2','3') ";
+            } else if("4".equals(qualificationLevel)){
+                //丁级包括甲乙丙丁
+                sql+=" and b.qualification_level in ('1','2','3','4') ";
+            } else if("6".equals(qualificationLevel)){
+                //全部资质等级
+                sql+=" and b.qualification_level in ('1','2','3','4','5')";
+            }else {
+                //其他
+                sql+=" and b.qualification_level = '5'";
+            }
         }
-
         if(params.containsKey("ids")){
             List<String> ids = (ArrayList)params.get("ids");
             String param = " and a.id not in (";
@@ -195,8 +196,9 @@ public class AgencyDao extends BaseDao<AgencyBase> {
             agencyBaseListVO.setLinkManName(objs[3] == null ? "" : objs[3].toString());
             agencyBaseListVO.setLinkManPhone(objs[4] == null ? "" : objs[4].toString());
             agencyBaseListVO.setStarRating(objs[6] == null ? "" : objs[6].toString());
-            String levelCode = params.get("levelCode").toString();
-            if(StringUtils.isNotBlank(levelCode))
+            Object levelCodeObj = params.get("levelCode");
+            String levelCode;
+            if(levelCodeObj != null && StringUtils.isNotBlank(levelCode = levelCodeObj.toString()))
             {
                 /*
                  * 进一步匹配levelCode
@@ -264,26 +266,29 @@ public class AgencyDao extends BaseDao<AgencyBase> {
         if(params.containsKey("starRating")){
             sql+=" and b.star_rating >= "+params.get("starRating");
         }
-        String qualificationLevel = params.get("qualificationLevel").toString();
-        if("1".equals(qualificationLevel)){
-            //甲级
-            sql+=" and b.qualification_level ='1' ";
-        } else if("2".equals(qualificationLevel)){
-            //乙级包括甲级，乙级
-            sql+=" and b.qualification_level in ('1','2') ";
-        } else if("3".equals(qualificationLevel)){
-            //丙级包括甲乙丙
-            sql+=" and b.qualification_level in ('1','2','3') ";
-        } else if("4".equals(qualificationLevel)){
-            //丁级包括甲乙丙丁
-            sql+=" and b.qualification_level in ('1','2','3','4') ";
-        } else if("6".equals(qualificationLevel)){
-            //全部资质等级
-            sql+=" and b.qualification_level in ('1','2','3','4','5')";
-        }else {
-            //其他
-            sql+=" and b.qualification_level = '5'";
+        if(params.containsKey("qualificationLevel")){
+            String qualificationLevel = params.get("qualificationLevel").toString();
+            if("1".equals(qualificationLevel)){
+                //甲级
+                sql+=" and b.qualification_level ='1' ";
+            } else if("2".equals(qualificationLevel)){
+                //乙级包括甲级，乙级
+                sql+=" and b.qualification_level in ('1','2') ";
+            } else if("3".equals(qualificationLevel)){
+                //丙级包括甲乙丙
+                sql+=" and b.qualification_level in ('1','2','3') ";
+            } else if("4".equals(qualificationLevel)){
+                //丁级包括甲乙丙丁
+                sql+=" and b.qualification_level in ('1','2','3','4') ";
+            } else if("6".equals(qualificationLevel)){
+                //全部资质等级
+                sql+=" and b.qualification_level in ('1','2','3','4','5')";
+            }else {
+                //其他
+                sql+=" and b.qualification_level = '5'";
+            }
         }
+
         if(params.containsKey("ids")){
             List<String> ids = (ArrayList)params.get("ids");
             String param = " and a.id not in (";
@@ -306,8 +311,9 @@ public class AgencyDao extends BaseDao<AgencyBase> {
         int i = 0;
         for(Object o : list){
             String id = o == null ? "" : o.toString();
-            String levelCode = params.get("levelCode").toString();
-            if(StringUtils.isNotBlank(levelCode))
+            Object levelCoodeObj = params.get("levelCode");
+            String levelCode;
+            if(levelCoodeObj != null && StringUtils.isNotBlank(levelCode = levelCoodeObj.toString()))
             {
 
                 /*
@@ -353,14 +359,14 @@ public class AgencyDao extends BaseDao<AgencyBase> {
                 " a.CREATE_DATE as createDate " +
                 " from imall_agency_base_info a " +
                 " left join imall_agency_qualify_info b on a.id = b.agency_id " +
-                " left join imall_quality_audit iqa on b.quality_audit_id = iqa.id  " +
+//                " left join imall_quality_audit iqa on b.quality_audit_id = iqa.id  " +
                 " left join imall_qualification_info c on b.quali_id = c.id " +
                 " left join imall_agency_audit d on a.review_info_id = d.id " +
                 " where d.is_adopt='1' " +
                 " and a.is_deleted='0' " +
                 " and b.is_deleted='0' " +
-                " and a.agency_state = '0' " +
-                " and iqa.is_adopt='1' ";
+                " and a.agency_state = '0' ";
+//                " and iqa.is_adopt='1' ";
         if(params.containsKey("levelCode")){
             sql+=" and instr(b.child_qualification,'"+params.get("levelCode").toString()+"')>0";
         }

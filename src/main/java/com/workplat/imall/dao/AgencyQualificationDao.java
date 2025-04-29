@@ -23,8 +23,8 @@ public class AgencyQualificationDao extends BaseDao<AgencyQualification>{
         String sql = "select A.STAR_RATING,B.name,B.SHXYDM,C.quality_name,A.id from IMALL_AGENCY_QUALIFY_INFO A\n" +
                 "LEFT JOIN IMALL_AGENCY_BASE_INFO B on A.AGENCY_ID = B.id\n" +
                 "LEFT JOIN IMALL_QUALIFICATION_INFO C on A.QUALI_ID = C.id\n" +
-                "LEFT JOIN IMALL_QUALITY_AUDIT D on A.QUALITY_AUDIT_ID = D.id\n" +
-                " where A.IS_DELETED = '0' and B.IS_DELETED = '0' and D.is_adopt = '1'";
+//                "LEFT JOIN IMALL_QUALITY_AUDIT D on A.QUALITY_AUDIT_ID = D.id\n" +
+                " where A.IS_DELETED = '0' and B.IS_DELETED = '0' /*and D.is_adopt = '1'*/";
         if(params.containsKey("shxydm")){
             sql+=" and B.shxydm like '"+params.get("shxydm").toString()+"%'";
         }
@@ -58,8 +58,8 @@ public class AgencyQualificationDao extends BaseDao<AgencyQualification>{
                 "from IMALL_AGENCY_QUALIFY_INFO A\n" +
                 "LEFT JOIN IMALL_AGENCY_BASE_INFO B on A.AGENCY_ID = B.id\n" +
                 "LEFT JOIN IMALL_QUALIFICATION_INFO C on A.QUALI_ID = C.id\n" +
-                "LEFT JOIN IMALL_QUALITY_AUDIT D on A.QUALITY_AUDIT_ID = D.id\n" +
-                " where A.IS_DELETED = '0' and B.IS_DELETED = '0' and D.is_adopt = '1'";
+//                "LEFT JOIN IMALL_QUALITY_AUDIT D on A.QUALITY_AUDIT_ID = D.id\n" +
+                " where A.IS_DELETED = '0' and B.IS_DELETED = '0' /*and D.is_adopt = '1'*/";
         if(params.containsKey("shxydm")){
             sql+=" and B.shxydm like '"+params.get("shxydm").toString()+"%'";
         }
