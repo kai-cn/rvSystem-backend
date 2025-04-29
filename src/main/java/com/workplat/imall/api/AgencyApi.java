@@ -1,5 +1,6 @@
 package com.workplat.imall.api;
 
+import com.ruoyi.framework.aspectj.lang.annotation.Anonymous;
 import com.workplat.approval.controller.BaseWebController;
 import com.workplat.imall.imallenum.TimeEnum;
 import com.workplat.imall.service.AgencyService;
@@ -74,6 +75,7 @@ public class AgencyApi extends BaseWebController {
      * 中介机构注册(窗口)
      * @return
      */
+    @Anonymous
     @CrossOrigin
     @PostMapping(value = "/register/info",produces = "application/json; charset=utf-8")
     public GenericResult registerWin(){

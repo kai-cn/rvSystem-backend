@@ -8,6 +8,8 @@ import com.workplat.approval.business.estate.utils.MacAddressUtilController;
 import com.workplat.approval.imall.entity.JxLoginRecord;
 import com.workplat.approval.imall.security.JxAuthenticateConstant;
 import com.workplat.approval.imall.service.AgencyBaseYsService;
+import com.workplat.approval.manage.system.impl.CacheDict;
+import com.workplat.common.DictionaryConstants;
 import com.workplat.imall.entity.AgencyBase;
 import com.workplat.imall.utils.Convert;
 import com.workplat.imall.utils.convert.login.LoginConvert;
@@ -89,20 +91,27 @@ public class SysLoginController
 
         AgencyBase agencyBase = agencyBaseYsService.findById(user.getAgencyId());
         if(null != agencyBase) {
-            EntrustUserInfoVO entrustUserInfoVO = LoginConvert.convertAgencyUserInfoVO(agencyBase);
-            Map<String,Object> result = new HashMap<>(7);
+//            EntrustUserInfoVO entrustUserInfoVO = LoginConvert.convertAgencyUserInfoVO(agencyBase);
+            Map<String,Object> result = new HashMap<>();
             //机构用户id
             result.put("agencyId", agencyBase.getId());
             //机构用户名
-            result.put("userInfo", entrustUserInfoVO);
+//            result.put("userInfo", entrustUserInfoVO);
             //是否补全标识
             result.put("completion", agencyBase.getCompletion());
             //类型区分是机构端还是委托端
-            result.put("type", "1");
+//            result.put("type", "1");
             //登录账号用户名
             result.put("username", user.getUserName());
             //登录联系人电话
             result.put("linkManPhone", agencyBase.getLinkManPhone());
+            result.put("name", agencyBase.getName());
+            result.put("faren", agencyBase.getFaren());
+            result.put("shxydm", agencyBase.getShxydm());
+            result.put("validityDate", agencyBase.getValidityDate());
+            result.put("validityEndDate", agencyBase.getValidityEndDate());
+            result.put("organizationName", CacheDict.dictMap.get(DictionaryConstants.ZJCS_ORGAN_TYPE).get(agencyBase.getUnitType()));
+
             result.put("token", loginUser.getToken());
 
             ajax.put("agencyInfo", result);

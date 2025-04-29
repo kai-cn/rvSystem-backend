@@ -1,6 +1,7 @@
 package com.workplat.imall.api;
 
 import com.google.common.collect.Maps;
+import com.ruoyi.framework.aspectj.lang.annotation.Anonymous;
 import com.workplat.approval.controller.BaseWebController;
 import com.workplat.imall.entity.login.LoginInfo;
 import com.workplat.imall.entity.trustregister.AgencyRegisterBase;
@@ -73,6 +74,7 @@ public class UnitBaseInfoApi extends BaseWebController {
      * 中介超市验证用户名是否唯一
      * @return true ---- 唯一   false  ---- 不唯一
      */
+    @Anonymous
     @RequestMapping("/verify/userName")
     @ResponseBody
     @CrossOrigin
@@ -91,6 +93,7 @@ public class UnitBaseInfoApi extends BaseWebController {
      * 中介超市验证联系人手机号码是否唯一
      * @return true ---- 唯一   false  ---- 不唯一
      */
+    @Anonymous
     @RequestMapping("/verify/mobilePhone")
     @ResponseBody
     @CrossOrigin

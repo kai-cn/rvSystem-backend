@@ -31,15 +31,17 @@ public class ItemControlApi extends BaseWebController {
     @PostMapping(value = "/local/service",produces = "application/json;charset=utf-8")
     @ResponseBody
     public GenericResult getLocalService() {
-        Object localService = redisUtil.get(CACHE_NAME + "button");
-        logger.info("本地化开关："+localService.toString());
-
-        Object startRating = redisUtil.get(CACHE_RATE_NAME + "button");
-        logger.info("机构评级开关："+startRating.toString());
-
         Map<String,String> resMap = new HashMap<>(2);
-        resMap.put("localService", localService.toString());
-        resMap.put("startRating", startRating.toString());
+        Object localService = redisUtil.get(CACHE_NAME + "button");
+        if (localService != null) {
+            logger.info("本地化开关："+ localService);
+            resMap.put("localService", localService.toString());
+        }
+        Object startRating = redisUtil.get(CACHE_RATE_NAME + "button");
+        if (startRating != null) {
+            logger.info("机构评级开关："+ startRating);
+            resMap.put("startRating", startRating.toString());
+        }
         return SuccessResult.create().setData(resMap);
     }
 

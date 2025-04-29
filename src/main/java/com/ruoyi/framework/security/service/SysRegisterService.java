@@ -142,6 +142,6 @@ public class SysRegisterService
         SysUser sysUser = new SysUser();
         sysUser.setAgencyId(agencyId);
         sysUser.setPassword(SecurityUtils.encryptPassword(password));
-       return userService.updateUserProfile(sysUser) > 0;
+       return userService.updateUserByAgencyId(sysUser) > 0;
     }
 }

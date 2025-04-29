@@ -48,7 +48,14 @@ qualification/category
 
 管理后台： 接口                    表
 机构审核：/agency/audit/index  imall_agency_base_info
-我要发布：原来的业主  api/imall/project/manage/save/projectPublic  imall_project_public
+我要发布：原来的业主    imall_project_public
+    保存一个项目返回项目id给前端：api/imall/project/manage/save/projectPublic
+    保存为草稿箱和最后保存  接口：api/imall/project/manageys/draft/update
+    符合要求的机构：api/agency/select/agency
+    审核通过：/agency/audit/ys/approval
+    审核驳回：/agency/audit/failed/win
+    查看审核信息：/agency/audit/ys/detail
+
 项目信息展示：/information/display/ys/index  imall_project_public
 通知公告：/imall/notice   imall_notice_info
 账号管理：/imall/account/manage/indexys  imall_login

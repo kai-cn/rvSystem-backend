@@ -1,5 +1,6 @@
 package com.workplat.imall.api;
 
+import com.ruoyi.framework.aspectj.lang.annotation.Anonymous;
 import com.workplat.approval.controller.BaseWebController;
 import com.workplat.imall.entity.Qualification;
 import com.workplat.imall.service.AgencyQualificationService;
@@ -34,6 +35,7 @@ public class QualificationsApi  extends BaseWebController {
      * 机构注册(窗口)
      * @return
      */
+    @Anonymous
     @CrossOrigin
     @PostMapping(value = "/register/info",produces = "application/json; charset=utf-8")
     public GenericResult qualificationRegisterWin(){
@@ -62,6 +64,7 @@ public class QualificationsApi  extends BaseWebController {
      * 资质树
      * @return
      */
+    @Anonymous
     @CrossOrigin
     @PostMapping(value = "/tree/data",produces = "application/json; charset=utf-8")
     public GenericResult qualificationTree(@RequestBody AgencyQualificationVO agencyQualificationVO, HttpServletRequest request){

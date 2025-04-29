@@ -22,8 +22,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 @Slf4j
 @Service
@@ -130,7 +132,9 @@ public class RegisterServiceImpl implements RegisterService{
 
     @Transactional
     public boolean syncToRuoYi() {
-        List<AgencyBase> list = agencyService.findAllList();
+        List<AgencyBase> list = agencyService.queryForList(new HashMap<>());
+//        List<AgencyBase> list = agencyService.findAllList();
+        list = list.stream().filter(item -> item.getRegisterAddr().startsWith("玉山县")).collect(Collectors.toList());
         for (AgencyBase agencyBase : list) {
             AgencyBaseVO agencyBaseVO = new AgencyBaseVO();
             BeanUtils.copyProperties(agencyBase, agencyBaseVO);
