@@ -340,4 +340,16 @@ public class BureauServiceImpl implements BureauService {
         return bureauList;
     }
 
+    @Override
+    public Bureau getBureauByAgencyId(String agencyId) {
+        //部门列表
+        Map<String, Object> bureauParams = Maps.newHashMap();
+        bureauParams.put("agencyId", agencyId);
+        List<Bureau> bureauList = bureauDao.queryForList(bureauParams);
+        if (!bureauList.isEmpty()) {
+            return bureauList.get(0);
+        }
+        return null;
+    }
+
 }

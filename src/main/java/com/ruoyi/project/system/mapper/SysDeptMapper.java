@@ -117,4 +117,6 @@ public interface SysDeptMapper /*extends BaseMapper<SysDept>*/
      * @return 结果
      */
     public int deleteDeptById(Long deptId);
+
+    SysDept  selectUserByAgencyId(String agencyId);
 }

@@ -1,5 +1,6 @@
 package com.workplat.approval.imall.api;
 
+import com.ruoyi.framework.aspectj.lang.annotation.Anonymous;
 import com.workplat.approval.imall.service.LoginInfoServiceYs;
 import com.workplat.imall.vo.AgencyBaseVO;
 import com.workplat.restapi.model.FailureResult;
@@ -15,6 +16,7 @@ public class RegisterApiYs {
     @Autowired
     private LoginInfoServiceYs loginInfoServiceYs;
 
+    @Anonymous
     @CrossOrigin
     @PostMapping(value = "/check/baseInfo",produces = "application/json; charset=utf-8")
     public GenericResult checkBaseInfo(@RequestBody AgencyBaseVO agencyBaseVO){

@@ -6,7 +6,7 @@ import lombok.Getter;
 public enum StateEnum {
 
     WAIT_SELECT("0","等待选取"),
-    IN_PROCESS("1","已选取"),
+    IN_PROCESS("1","选取结束"),
     CLOSE_PROJECT("2","完结"),
     SIGNED("3","已签约"),
     EXPIRE("4","已逾期"),

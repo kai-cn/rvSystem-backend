@@ -1,6 +1,12 @@
 package com.workplat.imall.service.login.impl;
 
 import com.google.common.collect.Maps;
+import com.ruoyi.common.enums.UserStatus;
+import com.ruoyi.common.utils.SecurityUtils;
+import com.ruoyi.project.system.domain.SysDept;
+import com.ruoyi.project.system.domain.SysUser;
+import com.ruoyi.project.system.mapper.SysDeptMapper;
+import com.ruoyi.project.system.service.ISysUserService;
 import com.workplat.approval.exception.BusinessException;
 import com.workplat.common.Page;
 import com.workplat.imall.dao.login.LoginInfoDao;
@@ -72,6 +78,11 @@ public class LoginInfoServiceImpl implements LoginInfoService{
     private ProjectInviteService projectInviteService;
     @Autowired
     private AgencyReviewInfoService agencyReviewInfoService;
+    @Autowired
+    private ISysUserService sysUserService;
+    @Autowired
+    private SysDeptMapper sysDeptMapper;
+
     @Override
     public void save(LoginInfoVO loginInfoVO) {
         LoginInfo loginInfo = LoginConvert.convertLoginInfoDao(loginInfoVO);
@@ -164,6 +175,9 @@ public class LoginInfoServiceImpl implements LoginInfoService{
             LoginInfo loginInfo = loginInfoDao.findLoad(accountId);
             loginInfo.setState(AccountStateEnum.FORBIDDEN.getState());
             loginInfoDao.update(loginInfo);
+            //禁用用户
+            updateSysUserStatus(UserStatus.DISABLE, false);
+
             //2.将机构设置成失效
             String type = loginInfo.getRelationType();
             if(TypeEnum.AGENCY_TYPE.getValue().equals(type)){
@@ -187,10 +201,37 @@ public class LoginInfoServiceImpl implements LoginInfoService{
                     projectPublicService.delete(e);
                 });
             }
+
+            //禁用部门
+            updateDeptStatus(UserStatus.DISABLE, false);
         }catch (Exception e){
             throw new Exception("禁用账号失败！");
         }
 
+    }
+
+    private void updateDeptStatus(UserStatus status, boolean delete) {
+        SysDept sysDept = new SysDept();
+        sysDept.setDeptId(SecurityUtils.getDeptId());
+        if(delete){
+            sysDept.setDelFlag("1");
+        } else {
+            sysDept.setStatus(status.getCode());
+        }
+        sysDept.setUpdateBy(SecurityUtils.getUsername());
+        sysDeptMapper.updateDept(sysDept);
+    }
+
+    private void updateSysUserStatus(UserStatus status, boolean delete) {
+        SysUser sysUser = new SysUser();
+        sysUser.setUserId(SecurityUtils.getUserId());
+        if(delete){
+            sysUser.setDelFlag("2");
+        } else {
+            sysUser.setStatus(status.getCode());
+        }
+        sysUser.setUpdateBy(SecurityUtils.getUsername());
+        sysUserService.updateUserStatus(sysUser);
     }
 
     /**
@@ -206,6 +247,9 @@ public class LoginInfoServiceImpl implements LoginInfoService{
             LoginInfo loginInfo = loginInfoDao.findLoad(accountId);
             loginInfo.setState(AccountStateEnum.ENABLE.getState());
             loginInfoDao.update(loginInfo);
+
+            //启用用户
+            updateSysUserStatus(UserStatus.OK, false);
             //2.将机构设置成生效
             String type = loginInfo.getRelationType();
             if(TypeEnum.AGENCY_TYPE.getValue().equals(type)){
@@ -229,6 +273,9 @@ public class LoginInfoServiceImpl implements LoginInfoService{
                     projectPublicService.reset(e);
                 });
             }
+
+            updateDeptStatus(UserStatus.OK, false);
+            //启用部门
         }catch (Exception e){
             throw new Exception("启用账号失败！");
         }
@@ -247,6 +294,12 @@ public class LoginInfoServiceImpl implements LoginInfoService{
             LoginInfo loginInfo = loginInfoDao.findLoad(accountId);
             loginInfo.setDeleted(true);
             loginInfoDao.update(loginInfo);
+
+            SysUser sysUser = sysUserService.selectUserByAgencyId(loginInfo.getRelationId());
+            Long[] arr = new Long[1];
+            arr[0] = sysUser.getUserId();
+            sysUserService.deleteUserByIds(arr);
+
             //2.删除账号下所有的机构/业主信息
             String type = loginInfo.getRelationType();
             if(TypeEnum.AGENCY_TYPE.getValue().equals(type)){
@@ -282,6 +335,9 @@ public class LoginInfoServiceImpl implements LoginInfoService{
                     });
                 }
             }
+
+            SysDept sysDept = sysDeptMapper.selectUserByAgencyId(loginInfo.getRelationId());
+            sysDeptMapper.deleteDeptById(sysDept.getDeptId());
 
         }catch (Exception e){
             throw new Exception("账号删除失败！");

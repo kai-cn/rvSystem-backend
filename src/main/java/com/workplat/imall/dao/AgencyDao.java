@@ -130,8 +130,10 @@ public class AgencyDao extends BaseDao<AgencyBase> {
                 " left join imall_agency_qualify_info b on a.id = b.agency_id " +
                 " left join imall_qualification_info c on b.quali_id = c.id " +
                 " left join imall_agency_audit d on a.review_info_id = d.id " +
+                " INNER JOIN imall_login l on l.RELATION_ID = a.ID"+
+                " left join imall_forbidden_record r on r.LOGIN_INFO_ID = l.ID"+
 //                " left join imall_quality_audit e on b.QUALITY_AUDIT_ID = e.ID " +
-                " where d.is_adopt='1' and a.is_deleted='0' and b.is_deleted='0' and a.agency_state = '0' /*and e.is_adopt = '1'*/ ";
+                " where d.is_adopt='1' and a.is_deleted='0' and b.is_deleted='0' and a.agency_state = '0' and (r.id is null or current_timestamp > r.RELEASE_DATE)";
         if(params.containsKey("levelCode")){
             sql+=" and instr(b.child_qualification,'"+params.get("levelCode").toString()+"')>0";
         }
@@ -142,25 +144,28 @@ public class AgencyDao extends BaseDao<AgencyBase> {
             sql+=" and b.star_rating >= "+params.get("starRating");
         }
         if(params.containsKey("qualificationLevel")) {
-            String qualificationLevel = params.get("qualificationLevel").toString();
-            if("1".equals(qualificationLevel)){
-                //甲级
-                sql+=" and b.qualification_level ='1' ";
-            } else if("2".equals(qualificationLevel)){
-                //乙级包括甲级，乙级
-                sql+=" and b.qualification_level in ('1','2') ";
-            } else if("3".equals(qualificationLevel)){
-                //丙级包括甲乙丙
-                sql+=" and b.qualification_level in ('1','2','3') ";
-            } else if("4".equals(qualificationLevel)){
-                //丁级包括甲乙丙丁
-                sql+=" and b.qualification_level in ('1','2','3','4') ";
-            } else if("6".equals(qualificationLevel)){
-                //全部资质等级
-                sql+=" and b.qualification_level in ('1','2','3','4','5')";
-            }else {
-                //其他
-                sql+=" and b.qualification_level = '5'";
+            Object obj = params.get("qualificationLevel");
+            String qualificationLevel;
+            if(obj != null && (StringUtils.isNotBlank(qualificationLevel = obj.toString()))) {
+                if("1".equals(qualificationLevel)){
+                    //甲级
+                    sql+=" and b.qualification_level ='1' ";
+                } else if("2".equals(qualificationLevel)){
+                    //乙级包括甲级，乙级
+                    sql+=" and b.qualification_level in ('1','2') ";
+                } else if("3".equals(qualificationLevel)){
+                    //丙级包括甲乙丙
+                    sql+=" and b.qualification_level in ('1','2','3') ";
+                } else if("4".equals(qualificationLevel)){
+                    //丁级包括甲乙丙丁
+                    sql+=" and b.qualification_level in ('1','2','3','4') ";
+                } else if("6".equals(qualificationLevel)){
+                    //全部资质等级
+                    sql+=" and b.qualification_level in ('1','2','3','4','5')";
+                }else {
+                    //其他
+                    sql+=" and b.qualification_level = '5'";
+                }
             }
         }
         if(params.containsKey("ids")){
@@ -256,7 +261,9 @@ public class AgencyDao extends BaseDao<AgencyBase> {
                 " left join imall_agency_qualify_info b on a.id = b.agency_id " +
                 " left join imall_qualification_info c on b.quali_id = c.id " +
                 " left join imall_agency_audit d on a.review_info_id = d.id " +
-                " where d.is_adopt='1' and a.is_deleted='0' and b.is_deleted='0' and a.agency_state = '0' ";
+                " INNER JOIN imall_login l on l.RELATION_ID = a.ID"+
+                " left join imall_forbidden_record r on r.LOGIN_INFO_ID = l.ID"+
+                " where d.is_adopt='1' and a.is_deleted='0' and b.is_deleted='0' and a.agency_state = '0' and (r.id is null or current_timestamp > r.RELEASE_DATE) /*and e.is_adopt = '1'*/ ";
         if(params.containsKey("levelCode")){
             sql+=" and instr(b.child_qualification,'"+params.get("levelCode").toString()+"')>0";
         }
@@ -267,25 +274,28 @@ public class AgencyDao extends BaseDao<AgencyBase> {
             sql+=" and b.star_rating >= "+params.get("starRating");
         }
         if(params.containsKey("qualificationLevel")){
-            String qualificationLevel = params.get("qualificationLevel").toString();
-            if("1".equals(qualificationLevel)){
-                //甲级
-                sql+=" and b.qualification_level ='1' ";
-            } else if("2".equals(qualificationLevel)){
-                //乙级包括甲级，乙级
-                sql+=" and b.qualification_level in ('1','2') ";
-            } else if("3".equals(qualificationLevel)){
-                //丙级包括甲乙丙
-                sql+=" and b.qualification_level in ('1','2','3') ";
-            } else if("4".equals(qualificationLevel)){
-                //丁级包括甲乙丙丁
-                sql+=" and b.qualification_level in ('1','2','3','4') ";
-            } else if("6".equals(qualificationLevel)){
-                //全部资质等级
-                sql+=" and b.qualification_level in ('1','2','3','4','5')";
-            }else {
-                //其他
-                sql+=" and b.qualification_level = '5'";
+            Object obj = params.get("qualificationLevel");
+            String qualificationLevel;
+            if(obj != null && (StringUtils.isNotBlank(qualificationLevel = obj.toString()))) {
+                if("1".equals(qualificationLevel)){
+                    //甲级
+                    sql+=" and b.qualification_level ='1' ";
+                } else if("2".equals(qualificationLevel)){
+                    //乙级包括甲级，乙级
+                    sql+=" and b.qualification_level in ('1','2') ";
+                } else if("3".equals(qualificationLevel)){
+                    //丙级包括甲乙丙
+                    sql+=" and b.qualification_level in ('1','2','3') ";
+                } else if("4".equals(qualificationLevel)){
+                    //丁级包括甲乙丙丁
+                    sql+=" and b.qualification_level in ('1','2','3','4') ";
+                } else if("6".equals(qualificationLevel)){
+                    //全部资质等级
+                    sql+=" and b.qualification_level in ('1','2','3','4','5')";
+                }else {
+                    //其他
+                    sql+=" and b.qualification_level = '5'";
+                }
             }
         }
 

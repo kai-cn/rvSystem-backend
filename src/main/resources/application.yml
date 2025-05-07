@@ -125,11 +125,12 @@ spring:
 #      uri: mongodb://localhost:27017/YSSP
 #      uri: mongodb://username:password@localhost:27017/YSSP
 #      # 或者
+#      host: 127.0.0.1
       host: 172.30.100.107
       port: 27017
-      database: YSSP
-      username:
-      password:
+      database: admin
+      username: mongo
+      password: Mongo#2023
       connectionsPerHost: 100
       connectTimeout: 10000
       maxWaitTime: 120000

@@ -3,11 +3,14 @@ package com.ruoyi.project.system.controller;
 import java.util.*;
 
 import com.alibaba.fastjson.JSONObject;
+import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.framework.security.LoginUser;
 import com.workplat.approval.business.estate.utils.MacAddressUtilController;
+import com.workplat.approval.entity.Bureau;
 import com.workplat.approval.imall.entity.JxLoginRecord;
 import com.workplat.approval.imall.security.JxAuthenticateConstant;
 import com.workplat.approval.imall.service.AgencyBaseYsService;
+import com.workplat.approval.manage.system.BureauService;
 import com.workplat.approval.manage.system.impl.CacheDict;
 import com.workplat.common.DictionaryConstants;
 import com.workplat.imall.entity.AgencyBase;
@@ -52,6 +55,8 @@ public class SysLoginController
     private SysPermissionService permissionService;
     @Autowired
     private AgencyBaseYsService agencyBaseYsService;
+    @Autowired
+    private BureauService bureauService;
 
     /**
      * 登录方法
@@ -95,7 +100,19 @@ public class SysLoginController
             Map<String,Object> result = new HashMap<>();
             //机构用户id
             result.put("agencyId", agencyBase.getId());
+
+            if(StringUtils.isNotBlank(agencyBase.getAgencyType()) && "1".equals(agencyBase.getAgencyType())) {
+                Bureau bureau = bureauService.getBureauByAgencyId(agencyBase.getId());
+                if (bureau != null) {
+                    result.put("bureauDeptId", bureau.getId());
+                    result.put("auditStatus", "1");
+                    loginUser.setBureauCode(bureau.getId());
+                }
+            } else {
+                result.put("auditStatus", agencyBase.getAgencyReviewInfo().getAdopt());
+            }
             //机构用户名
+
 //            result.put("userInfo", entrustUserInfoVO);
             //是否补全标识
             result.put("completion", agencyBase.getCompletion());

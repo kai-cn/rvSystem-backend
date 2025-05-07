@@ -1,5 +1,6 @@
 package com.workplat.approval.controller.api;
 
+import com.ruoyi.framework.aspectj.lang.annotation.Anonymous;
 import com.workplat.approval.controller.BaseApiController;
 import com.workplat.approval.controller.converter.FileEntityConverter;
 import com.workplat.approval.exception.BusinessException;
@@ -26,6 +27,8 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.URLEncoder;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 /**
  * 文件上传下载统一处理
@@ -85,6 +88,7 @@ public class AttachmentApi extends BaseApiController {
      * @param fileId
      * @param response
      */
+    @Anonymous
     @CrossOrigin
     @RequestMapping(value = "/download")
     public void download(String fileId, HttpServletResponse response, HttpServletRequest request) throws Exception {
@@ -255,14 +259,17 @@ public class AttachmentApi extends BaseApiController {
      * @param model
      * @return
      */
+    @ResponseBody
     @RequestMapping(value = "/pdf/view/{fileId}")
-    public String viewPdf(@PathVariable String fileId, Model model) {
+    public GenericResult viewPdf(@PathVariable String fileId, Model model) {
+        Map<String, Object> resultMap = new LinkedHashMap<>();
         FileEntity fileEntity = fileEntityService.findById(fileId);
         if (fileEntity == null) {
             throw new BusinessException("未找到对应文件");
         }
-        model.addAttribute("file", fileEntity);
-        return "/plugins/pdf_view";
+        resultMap.put("file", fileEntity);
+        return SuccessResult.create().setData(resultMap);
+//        return "/plugins/pdf_view";
     }
 
 

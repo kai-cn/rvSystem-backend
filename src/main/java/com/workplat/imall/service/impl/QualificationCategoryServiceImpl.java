@@ -95,7 +95,12 @@ public class QualificationCategoryServiceImpl implements QualificationCategorySe
             params.put("levelCode",levelCode);
         }
         params.put("deleted",false);
-        return qualificationCategoryDao.queryForList(params).get(0);
+        List<Qualification> qualifications = qualificationCategoryDao.queryForList(params);
+        if(!qualifications.isEmpty()){
+            return qualifications.get(0);
+        }
+        return new Qualification();
+//        throw new RuntimeException("资质不存在！");
     }
 
     @Override
@@ -104,7 +109,12 @@ public class QualificationCategoryServiceImpl implements QualificationCategorySe
         if(StringUtils.isNotBlank(levelCode)){
             params.put("levelCode",levelCode);
         }
-        return qualificationCategoryDao.queryForList(params).get(0);
+        List<Qualification> qualifications = qualificationCategoryDao.queryForList(params);
+        if(!qualifications.isEmpty()){
+            return qualifications.get(0);
+        }
+        return new Qualification();
+//        throw new RuntimeException("资质不存在！");
     }
 
     @Override

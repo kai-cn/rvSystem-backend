@@ -1,5 +1,7 @@
 package com.workplat.imall.entity;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.workplat.approval.entity.BaseEntity;
 
 import javax.persistence.*;

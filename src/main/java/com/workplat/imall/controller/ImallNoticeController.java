@@ -27,6 +27,7 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -88,9 +89,10 @@ public class ImallNoticeController extends BaseWebController {
      * @param model
      * @return
      */
+    @ResponseBody
     @RequestMapping("/list")
-    public String list(HttpServletRequest request, Page page, Model model) {
-
+    public GenericResult list(HttpServletRequest request, Page page, Model model) {
+        Map<String, Object> resultMap = new LinkedHashMap<>();
         // 通知类型
         Map<String, String> noticeTypeMap = CacheDict.dictMap.get(DictionaryConstants.IMALL_NOTICE_TYPE);
 
@@ -114,11 +116,16 @@ public class ImallNoticeController extends BaseWebController {
         page.setResultList(notices);
         page.page(noticeService.countNotice(params));
 
-        model.addAttribute("noticeTypeName", noticeTypeMap.get(noticeType));
+        resultMap.put("noticeTypeName", noticeTypeMap.get(noticeType));
+        resultMap.put("noticeType", noticeType);
+        resultMap.put("page", page);
+        return SuccessResult.create().setData(resultMap);
+
+        /*model.addAttribute("noticeTypeName", noticeTypeMap.get(noticeType));
         model.addAttribute("noticeType", noticeType);
         model.addAttribute("page", page);
 
-        return "/imall/notice/notice_list";
+        return "/imall/notice/notice_list";*/
     }
 
     /**
@@ -129,14 +136,18 @@ public class ImallNoticeController extends BaseWebController {
      * @return
      */
     @RequestMapping("/add")
-    public String addNotice(HttpServletRequest request, Model model) {
+    @ResponseBody
+    public GenericResult addNotice(HttpServletRequest request, Model model) {
+        Map<String, Object> resultMap = new LinkedHashMap<>();
         String noticeType = request.getParameter("noticeType");
-        model.addAttribute("noticeType", noticeType);
-
+        resultMap.put("noticeType", noticeType);
+//        model.addAttribute("noticeType", noticeType);
         // 通知类型
         Map<String, String> noticeTypeMap = CacheDict.dictMap.get(DictionaryConstants.IMALL_NOTICE_TYPE);
-        model.addAttribute("noticeTypeMap", noticeTypeMap);
-        return "/imall/notice/notice_add";
+        resultMap.put("noticeTypeMap", noticeTypeMap);
+        return SuccessResult.create().setData(resultMap);
+//        model.addAttribute("noticeTypeMap", noticeTypeMap);
+//        return "/imall/notice/notice_add";
     }
 
     /**

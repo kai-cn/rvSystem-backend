@@ -205,4 +205,8 @@ public interface ISysUserService
     public String importUser(List<SysUser> userList, Boolean isUpdateSupport, String operName);
 
     int updateUserByAgencyId(SysUser sysUser);
+
+    SysUser selectUserByAgencyId(String agencyId);
+
+    void insertUserRole(Long userId, Long[] roleIds);
 }

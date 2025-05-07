@@ -128,4 +128,6 @@ public interface SysUserMapper
     public SysUser checkEmailUnique(String email);
 
     int updateUserByAgencyId(SysUser sysUser);
+
+    SysUser selectUserByAgencyId(String agencyId);
 }

@@ -176,8 +176,8 @@ public class AgencyBaseVO {
     /**
      * 联系电话
      */
-    @NotBlank(message = "移动电话不能为空")
-    @Length(max = 255,message = "移动电话太长")
+//    @NotBlank(message = "移动电话不能为空")
+//    @Length(max = 255,message = "移动电话太长")
     private String linkManPhone;
 
     /**

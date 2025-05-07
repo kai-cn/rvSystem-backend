@@ -1,5 +1,6 @@
 package com.workplat.approval.imall.api;
 
+import com.ruoyi.framework.aspectj.lang.annotation.Anonymous;
 import com.workplat.approval.imall.service.QualityLevelService;
 import com.workplat.imall.entity.Qualification;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -14,6 +15,7 @@ public class QualityLevelApiYs {
     @Autowired
     private QualityLevelService qualityLevelService;
 
+    @Anonymous
     @CrossOrigin
     @PostMapping(value = "/qualitylevel",produces = "application/json; charset=utf-8")
     public Map<String,String> qualitylevel(@RequestBody Qualification qualification){

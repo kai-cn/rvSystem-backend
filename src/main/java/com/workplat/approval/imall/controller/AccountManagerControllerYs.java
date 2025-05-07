@@ -1,5 +1,6 @@
 package com.workplat.approval.imall.controller;
 
+import com.ruoyi.common.utils.SecurityUtils;
 import com.workplat.approval.controller.BaseWebController;
 import com.workplat.approval.imall.service.AgencyBaseYsService;
 import com.workplat.approval.imall.service.ForbiddenRecordService;
@@ -21,6 +22,7 @@ import org.springframework.web.bind.annotation.ResponseBody;
 
 import javax.servlet.http.HttpServletRequest;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.Map;
 
 
@@ -41,9 +43,20 @@ public class AccountManagerControllerYs extends BaseWebController {
      * @param model
      * @return
      */
+    @ResponseBody
     @RequestMapping(value = "/indexys")
-    public String indexys(Page page, HttpServletRequest request, Model model){
-        page.setPer(10);
+    public GenericResult indexys(Page page, HttpServletRequest request, Model model){
+        Map<String, Object> resultMap = new LinkedHashMap<>();
+        String curPage = request.getParameter("curPage");
+        if (StringUtils.isNotBlank(curPage)) {
+            page.setCurPage(Integer.valueOf(curPage));
+        }
+        String perPage = request.getParameter("perPage");
+        if (StringUtils.isNotBlank(perPage)) {
+            page.setPer(Integer.valueOf(perPage));
+        } else {
+            page.setPer(10);
+        }
         Map<String,Object> params = new HashMap<>();
         String name = request.getParameter("name");
         if(!StringUtils.isEmpty(name)){
@@ -66,8 +79,10 @@ public class AccountManagerControllerYs extends BaseWebController {
             params.put("accountState",accountState);
         }
         Page<AccountVO> resultList = loginInfoService.queryAllAccountsYs(page,params);
-        model.addAttribute("resultList",resultList);
-        return "imall/accountmanage/account_manage_ys";
+        resultMap.put("resultList", resultList);
+        return SuccessResult.create().setData(resultMap);
+//        model.addAttribute("resultList",resultList);
+//        return "imall/accountmanage/account_manage_ys";
     }
 
     @RequestMapping(value = "/updateIsLocalCompanyById/{id}/{isLocalCompany}")
@@ -84,22 +99,32 @@ public class AccountManagerControllerYs extends BaseWebController {
         return SuccessResult.create();
     }
 
+    @ResponseBody
     @RequestMapping(value = "/dialog/forbidden")
-    public String dialogForbidden(HttpServletRequest request, Model model){
+    public GenericResult dialogForbidden(HttpServletRequest request, Model model){
+        Map<String, Object> resultMap = new LinkedHashMap<>();
         String id = request.getParameter("id");
         Map<String,String> forbiddenDuration = CacheDict.dictMap.get("IMALL_FORBIDDEN_DURATION");
-        model.addAttribute("id",id);
-        model.addAttribute("forbiddenDuration",forbiddenDuration);
-        return "imall/accountmanage/dialog_forbidden";
+        resultMap.put("id",id);
+        resultMap.put("forbiddenDuration", forbiddenDuration);
+        return SuccessResult.create().setData(resultMap);
+//        model.addAttribute("id",id);
+//        model.addAttribute("forbiddenDuration",forbiddenDuration);
+//        return "imall/accountmanage/dialog_forbidden";
     }
 
+    @ResponseBody
     @RequestMapping(value = "/dialog/forbid")
-    public String dialogForbid(HttpServletRequest request, Model model){
+    public GenericResult dialogForbid(HttpServletRequest request, Model model){
+        Map<String, Object> resultMap = new LinkedHashMap<>();
         String id = request.getParameter("id");
         Map<String,String> forbiddenDuration = CacheDict.dictMap.get("IMALL_FORBIDDEN_DURATION");
-        model.addAttribute("id",id);
+        resultMap.put("id",id);
+        resultMap.put("forbiddenDuration",forbiddenDuration);
+        return SuccessResult.create().setData(resultMap);
+        /*model.addAttribute("id",id);
         model.addAttribute("forbiddenDuration",forbiddenDuration);
-        return "imall/accountmanage/dialog_forbid";
+        return "imall/accountmanage/dialog_forbid";*/
     }
 
     @RequestMapping(value = "/dialog/dishonestyLevel")
@@ -142,7 +167,8 @@ public class AccountManagerControllerYs extends BaseWebController {
         String accountId = request.getParameter("id");
         String forbiddenDuration = request.getParameter("forbiddenDuration");
         String forbiddenReason = request.getParameter("forbiddenReason");
-        String userName = getSessionModel().getName();
+        String userName = SecurityUtils.getUsername();
+//        String userName = getSessionModel().getName();
         try {
             loginInfoService.accountForbidden(accountId);
             forbiddenRecordService.save(accountId,forbiddenDuration,forbiddenReason,userName);
@@ -162,7 +188,8 @@ public class AccountManagerControllerYs extends BaseWebController {
     public GenericResult accountDisable(HttpServletRequest request){
         String accountId = request.getParameter("id");
         String forbiddenReason = request.getParameter("forbiddenReason");
-        String userName = getSessionModel().getName();
+        String userName = SecurityUtils.getUsername();
+//        String userName = getSessionModel().getName();
         try {
             loginInfoService.accountForbidden(accountId);
             forbiddenRecordService.save(accountId,"4",forbiddenReason,userName);

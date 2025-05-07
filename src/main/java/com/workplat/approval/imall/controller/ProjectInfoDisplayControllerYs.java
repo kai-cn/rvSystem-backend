@@ -31,6 +31,7 @@ import org.springframework.web.bind.annotation.ResponseBody;
 import javax.servlet.http.HttpServletRequest;
 import java.text.ParseException;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -63,15 +64,22 @@ public class ProjectInfoDisplayControllerYs extends BaseWebController {
      * 项目信息展示页
      * @param page
      * @param request
-     * @param model
+//     * @param model
      * @return
      */
+    @ResponseBody
     @RequestMapping(value = "/index")
-    public String index(Page page, HttpServletRequest request, Model model) throws ParseException {
-        page.setPer(15);
+    public GenericResult index(Page page, HttpServletRequest request/*, Model model*/) throws ParseException {
+        Map<String, Object> resultMap = new LinkedHashMap<>();
         String curPage = request.getParameter("curPage");
-        if(StringUtils.isNotBlank(curPage)){
+        if (StringUtils.isNotBlank(curPage)) {
             page.setCurPage(Integer.valueOf(curPage));
+        }
+        String perPage = request.getParameter("perPage");
+        if (StringUtils.isNotBlank(perPage)) {
+            page.setPer(Integer.valueOf(perPage));
+        } else {
+            page.setPer(15);
         }
         Map<String,Object> params = new HashMap<>(16);
         String projectName = request.getParameter("projectName");
@@ -97,8 +105,10 @@ public class ProjectInfoDisplayControllerYs extends BaseWebController {
         }
         params.put("agencyRegisterBase.state", AgencyEnum.ENABLE.getState());
         Page<ProjectPublicVOYs> resultList = projectPublicYsService.projectPublicInfos(page,params);
-        model.addAttribute("resultList",resultList);
-        return "imall/projectinfo/project_info_display";
+        resultMap.put("resultList", resultList);
+//        model.addAttribute("resultList",resultList);
+//        return "imall/projectinfo/project_info_display";
+        return SuccessResult.create().setData(resultMap);
     }
 
     /**
@@ -141,36 +151,39 @@ public class ProjectInfoDisplayControllerYs extends BaseWebController {
      * @param model
      * @return
      */
+    @ResponseBody
     @RequestMapping(value = "/query/project")
-    public String queryProject(Page page, HttpServletRequest request, Model model){
+    public GenericResult queryProject(Page page, HttpServletRequest request, Model model){
+        Map<String, Object> resultMap = new LinkedHashMap<>();
         String id = request.getParameter("id");
         String purchaseNumber = request.getParameter("purchaseNumber");
         String projectName = request.getParameter("projectName");
         String state = request.getParameter("state");
         ProjectPublic projectPublic = projectPublicService.findById(id);
-        String qualificationLevel = projectPublic.getQualificationLevel();
+//        String qualificationLevel = projectPublic.getQualificationLevel();
         ProjectPublicVOYs projectVO = ProjectConvertYs.convertProjectPublicVO(projectPublic);
         ProjectPublicVOYs projectPublicVOYs = projectPublicYsService.convertToVO(projectVO,projectPublic);
-        String qualityId = projectPublic.getQualification().getId();
+        /*String qualityId = projectPublic.getQualification().getId();
         Map<String, String> map = new HashMap<>();
         map.put("id",qualityId);
         map.put("qualificationLevel",qualificationLevel);
         Map<String, String> qualityName = qualityLevelService.findQualityName(map);
-        projectPublicVOYs.setQualificationLevelName(qualityName.get(qualificationLevel));
-        model.addAttribute("projectPublic", projectPublicVOYs);
+        projectPublicVOYs.setQualificationLevelName(qualityName.get(qualificationLevel));*/
+        resultMap.put("projectPublic", projectPublicVOYs);
         List<ProjectAnnex> projectAnnexes = projectAnnexService.findByRelationId(id);
-        model.addAttribute("projectAnnexes", projectAnnexes);
+        resultMap.put("projectAnnexes", projectAnnexes);
         Integer annexNum = projectAnnexes.size();
-        model.addAttribute("annexNum", annexNum);
+        resultMap.put("annexNum", annexNum);
         String agencyNames = agencyName(projectPublic.getAgencyIds());
-        model.addAttribute("agencyNames", agencyNames);
+        resultMap.put("agencyNames", agencyNames);
 
         //查询条件
-        model.addAttribute("purchaseNumber", purchaseNumber);
-        model.addAttribute("projectName", projectName);
-        model.addAttribute("state", state);
+        resultMap.put("purchaseNumber", purchaseNumber);
+        resultMap.put("projectName", projectName);
+        resultMap.put("state", state);
 
-        return "imall/projectinfo/project_detail";
+        return SuccessResult.create().setData(resultMap);
+//        return "imall/projectinfo/project_detail";
     }
 
     /**
@@ -180,8 +193,10 @@ public class ProjectInfoDisplayControllerYs extends BaseWebController {
      * @param model
      * @return
      */
+    @ResponseBody
     @RequestMapping(value = "/join/agency")
-    public String joinAgency(Page page, HttpServletRequest request, Model model){
+    public GenericResult joinAgency(Page page, HttpServletRequest request, Model model){
+        Map<String, Object> resultMap = new LinkedHashMap<>();
         String projectId = request.getParameter("projectId");
         String purchaseNumber = request.getParameter("purchaseNumber");
         String projectName = request.getParameter("projectName");
@@ -192,18 +207,19 @@ public class ProjectInfoDisplayControllerYs extends BaseWebController {
         Map<String,Object> map = new HashMap<>();
         map.put("projectId",projectId);
         List<AgencyBaseVO> resultList = agencyService.signUpAgencys(map);
-        model.addAttribute("resultList",resultList);
+        resultMap.put("resultList",resultList);
 
         String curPage = request.getParameter("curPage");
-        model.addAttribute("curPage",curPage);
+        resultMap.put("curPage",curPage);
 
         //查询条件
-        model.addAttribute("purchaseNumber", purchaseNumber);
-        model.addAttribute("projectName", projectName);
-        model.addAttribute("state", state);
-        model.addAttribute("PPstate", PPstate);
-        model.addAttribute("selectionMode", selectionMode);
-        return "imall/projectinfo/join_agency";
+        resultMap.put("purchaseNumber", purchaseNumber);
+        resultMap.put("projectName", projectName);
+        resultMap.put("state", state);
+        resultMap.put("PPstate", PPstate);
+        resultMap.put("selectionMode", selectionMode);
+        return SuccessResult.create().setData(resultMap);
+//        return "imall/projectinfo/join_agency";
     }
 
     private String agencyName(String agencyIds) {

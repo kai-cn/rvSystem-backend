@@ -204,4 +204,6 @@ public interface BureauService {
      */
     List<Bureau> getBureauById(String id);
 
+    Bureau getBureauByAgencyId(String agencyId);
+
 }

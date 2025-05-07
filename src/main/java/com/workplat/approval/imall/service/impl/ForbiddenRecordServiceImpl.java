@@ -111,8 +111,9 @@ public class ForbiddenRecordServiceImpl implements ForbiddenRecordService {
             BeanUtils.copyProperties(imallForbiddenRecord,imallForbiddenRecordVO);
             String relationId = imallForbiddenRecord.getLoginInfo().getRelationId();
             AgencyBase agencyBase = agencyService.findById(relationId);
-            String agencyName = agencyBase.getName();
-            imallForbiddenRecordVO.setName(agencyName);
+            if(agencyBase != null) {
+                imallForbiddenRecordVO.setName(agencyBase.getName());
+            }
             imallForbiddenRecordVOs.add(imallForbiddenRecordVO);
         }
         int count = forbiddenRecordDao.queryForCount(params);

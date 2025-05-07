@@ -546,4 +546,9 @@ public class SysUserServiceImpl implements ISysUserService
     public int updateUserByAgencyId(SysUser sysUser) {
         return userMapper.updateUserByAgencyId(sysUser);
     }
+
+    @Override
+    public SysUser selectUserByAgencyId(String agencyId) {
+        return userMapper.selectUserByAgencyId(agencyId);
+    }
 }

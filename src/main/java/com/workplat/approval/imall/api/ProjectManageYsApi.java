@@ -129,7 +129,9 @@ public class ProjectManageYsApi {
     @CrossOrigin
     @PostMapping(value = "/optional/project",produces = "application/json; charset=utf-8")
     public GenericResult  optionalProject(@RequestBody ProjectPublicPageVO projectPublicPageVO){
-        projectPublicPageVO.setPer(10);
+        if(projectPublicPageVO.getPerPage() != null && projectPublicPageVO.getPerPage() > 0){
+            projectPublicPageVO.setPer(projectPublicPageVO.getPerPage());
+        }
         projectPublicPageVO = projectPublicYsService.queryOptionalProject(projectPublicPageVO);
         return SuccessResult.create().setData(projectPublicPageVO);
     }
@@ -159,11 +161,12 @@ public class ProjectManageYsApi {
             AgencyItemVO agencyItemVO = Convert.convertAgencyItemVO(agencyItem);
             projectPublicVO.setAgencyItemVO(agencyItemVO);
         }
-        Map<String,String> params = new HashMap<>();
+        //发布的没有保存 资质等级
+        /*Map<String,String> params = new HashMap<>();
         params.put("id",qualification.getId());
         params.put("qualificationLevel",projectPublicVO.getQualificationLevel());
         Map<String, String> qualityName = qualityLevelService.findQualityName(params);
-        projectPublicVO.setQualificationLevelName(qualityName.get(projectPublicVO.getQualificationLevel()));
+        projectPublicVO.setQualificationLevelName(qualityName.get(projectPublicVO.getQualificationLevel()));*/
         return SuccessResult.create().setData(projectPublicVO);
     }
 

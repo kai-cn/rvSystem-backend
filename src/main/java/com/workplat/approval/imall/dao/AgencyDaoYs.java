@@ -29,7 +29,7 @@ public class AgencyDaoYs extends BaseDao<AgencyBase> {
                 " left join imall_qualification_info c on b.quali_id = c.id " +
                 " left join imall_agency_audit d on a.review_info_id = d.id " +
 //                " left join imall_quality_audit e on b.QUALITY_AUDIT_ID = e.ID " +
-                " where d.is_adopt='1' and a.is_deleted='0' and b.is_deleted='0' and a.agency_state = '0' /*and e.is_adopt = '1' */";
+                " where d.is_adopt='1' and a.is_deleted='0' and b.is_deleted='0' and a.agency_state = '0'";
         if(params.containsKey("levelCode")){
             sql+=" and instr(b.child_qualification,'"+params.get("levelCode").toString()+"')>0";
         }
@@ -84,8 +84,9 @@ public class AgencyDaoYs extends BaseDao<AgencyBase> {
             agencyBase.setId(objs[0] == null ? "" : objs[0].toString());
             agencyBase.setLinkManPhone(objs[4] == null ? "" : objs[4].toString());
 
-            String levelCode = params.get("levelCode").toString();
-            if(StringUtils.isNotBlank(levelCode))
+            Object o1 = params.get("levelCode");
+            String levelCode;
+            if(o1 != null && StringUtils.isNotBlank(levelCode = o1.toString()))
             {
                 /*
                  * 进一步匹配levelCode

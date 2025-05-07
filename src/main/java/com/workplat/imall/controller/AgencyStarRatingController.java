@@ -1,5 +1,8 @@
 package com.workplat.imall.controller;
 
+import com.ruoyi.common.utils.SecurityUtils;
+import com.ruoyi.framework.security.LoginUser;
+import com.ruoyi.project.system.domain.SysUser;
 import com.workplat.approval.base.SessionModel;
 import com.workplat.approval.controller.BaseWebController;
 import com.workplat.cache.CacheProperties;
@@ -22,8 +25,11 @@ import org.springframework.web.bind.annotation.*;
 import javax.servlet.http.HttpServletRequest;
 import java.text.ParseException;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+
+import static com.ruoyi.common.utils.SecurityUtils.isAdminByRole;
 
 /**
  * 中介机构评级
@@ -45,20 +51,32 @@ public class AgencyStarRatingController extends BaseWebController {
     private AgencyQualificationService agencyQualificationService;
 
 
+    @ResponseBody
     @RequestMapping(value = "/index")
-    public String index(Page page, HttpServletRequest request, Model model) throws ParseException {
-        SessionModel sessionModel = (SessionModel) request.getSession().getAttribute(Constants.RISEUSER);
+    public GenericResult index(Page page, HttpServletRequest request, Model model) throws ParseException {
+        /*SessionModel sessionModel = (SessionModel) request.getSession().getAttribute(Constants.RISEUSER);
         String adminsStr = CacheProperties.propertiesMap.get("IMALL.ADMINS");
         if (StringUtils.isNotBlank(adminsStr) && adminsStr.contains(sessionModel.getId())) {
             model.addAttribute("isAdmin", true);
         } else {
             model.addAttribute("isAdmin", false);
-        }
-        page.setPer(15);
+        }*/
+        Map<String, Object> resultMap = new LinkedHashMap<>();
+        LoginUser loginUser = SecurityUtils.getLoginUser();
+        SysUser user = loginUser.getUser();
+        resultMap.put("isAdmin", isAdminByRole(user.getRoles()));
+
         String curPage = request.getParameter("curPage");
         if (StringUtils.isNotBlank(curPage)) {
             page.setCurPage(Integer.valueOf(curPage));
         }
+        String perPage = request.getParameter("perPage");
+        if (StringUtils.isNotBlank(perPage)) {
+            page.setPer(Integer.valueOf(perPage));
+        } else {
+            page.setPer(15);
+        }
+
         Map<String, Object> params = new HashMap<>(16);
         params.put("deleted",false);
         params.put("agencyReviewInfo.adopt", "1");
@@ -79,8 +97,10 @@ public class AgencyStarRatingController extends BaseWebController {
         int size = agencyQualificationService.queryForStarRatingCount(params);
         page.setResultList(qualificationVOS);
         page.page(size);
-        model.addAttribute("page", page);
-        return "imall/audit/agency_star";
+        resultMap.put("page", page);
+        return SuccessResult.create().setData(resultMap);
+        /*model.addAttribute("page", page);
+        return "imall/audit/agency_star";*/
 
     }
 
@@ -90,13 +110,17 @@ public class AgencyStarRatingController extends BaseWebController {
      *
      * @return
      */
+    @ResponseBody
     @RequestMapping("/update/{agencyId}")
-    public String updateStar(@PathVariable String agencyId, Model model) {
+    public GenericResult updateStar(@PathVariable String agencyId, Model model) {
+        Map<String, Object> resultMap = new LinkedHashMap<>();
         AgencyQualificationVO vo = new AgencyQualificationVO();
         vo.setId(agencyId);
         AgencyQualificationVO qualificationVO = agencyQualificationService.findById(vo);
-        model.addAttribute("agencyInfo", qualificationVO);
-        return "imall/audit/agency_star_update";
+        resultMap.put("agencyInfo", qualificationVO);
+        return SuccessResult.create().setData(resultMap);
+
+//        return "imall/audit/agency_star_update";
     }
 
 
@@ -108,8 +132,8 @@ public class AgencyStarRatingController extends BaseWebController {
      */
     @CrossOrigin
     @ResponseBody
-    @PostMapping(value = "/update/star", produces = "application/json; charset=utf-8")
-    public GenericResult updateStar(AgencyQualificationVO agencyQualificationVO) {
+    @PostMapping(value = "/update/star"/*, produces = "application/json; charset=utf-8"*/)
+    public GenericResult updateStar(@RequestBody AgencyQualificationVO agencyQualificationVO) {
         try {
             if (EmptyUtil.isNull(agencyQualificationVO) || EmptyUtil.isEmpty(agencyQualificationVO.getId())) {
                 return FailureResult.create("更新失败");

@@ -9,6 +9,7 @@ import com.workplat.nosql.entity.FileEntity;
 import com.workplat.restapi.model.FailureResult;
 import com.workplat.restapi.model.GenericResult;
 import com.workplat.restapi.model.SuccessResult;
+import com.workplat.utils.StringUtils;
 import net.sf.json.JSONArray;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
@@ -16,6 +17,10 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseBody;
+
+import javax.servlet.http.HttpServletRequest;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 @Controller
 @RequestMapping("/imall/message")
@@ -30,11 +35,23 @@ public class MessageInfoControllerYs extends BaseWebController {
      * @return
      */
     @RequestMapping("/index")
-    public String index(Model model, Page page, String receiverName, String content) {
-        page.setPer(10);
+    @ResponseBody
+    public GenericResult index(HttpServletRequest request, Page page, String receiverName, String content) {
+        Map<String, Object> resultMap = new LinkedHashMap<>();
+        String curPage = request.getParameter("curPage");
+        if (StringUtils.isNotBlank(curPage)) {
+            page.setCurPage(Integer.valueOf(curPage));
+        }
+        String perPage = request.getParameter("perPage");
+        if (StringUtils.isNotBlank(perPage)) {
+            page.setPer(Integer.valueOf(perPage));
+        } else {
+            page.setPer(10);
+        }
         Page<ImallMessageInfoVo> list = messageInfoServiceYs.list(page, receiverName, content);
-        model.addAttribute("resultLists", list);
-        return "/imall/message/message_index";
+        resultMap.put("resultLists", list);
+        return SuccessResult.create().setData(resultMap);
+//        return "/imall/message/message_index";
     }
 
     /**
@@ -131,11 +148,14 @@ public class MessageInfoControllerYs extends BaseWebController {
      * @param model
      * @return
      */
+    @ResponseBody
     @RequestMapping("/to/download/{messageId}")
-    public String toDownloadSupplyFile(@PathVariable String messageId, Model model) {
+    public GenericResult toDownloadSupplyFile(@PathVariable String messageId, Model model) {
+        Map<String, Object> resultMap = new LinkedHashMap<>();
         ImallMessageInfo messageInfo = messageInfoServiceYs.loadMessageInfoById(messageId);
-        model.addAttribute("messageInfo", messageInfo);
-        return "/imall/message/message_download_file";
+        resultMap.put("messageInfo", messageInfo);
+        return SuccessResult.create().setData(resultMap);
+//        return "/imall/message/message_download_file";
     }
 
     /**

@@ -93,6 +93,12 @@ public class Bureau {
      */
     private String orgCode;
 
+    /**
+     * 中介机构Id
+     */
+
+    private String agencyId;
+
 
     @Id
     @Column(name = "IDORG")
@@ -240,5 +246,14 @@ public class Bureau {
 
     public void setOrgCode(String orgCode) {
         this.orgCode = orgCode;
+    }
+
+    @Column(name = "agency_id")
+    public String getAgencyId() {
+        return agencyId;
+    }
+
+    public void setAgencyId(String agencyId) {
+        this.agencyId = agencyId;
     }
 }

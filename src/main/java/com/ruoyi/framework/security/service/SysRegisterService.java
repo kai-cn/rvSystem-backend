@@ -131,6 +131,8 @@ public class SysRegisterService
         boolean regFlag = userService.registerUser(sysUser);
         if (regFlag)
         {
+            Long [] roleIds = new Long[]{100L};//中介机构角色
+            userService.insertUserRole(sysUser.getUserId(), roleIds);
             AsyncManager.me().execute(AsyncFactory.recordLogininfor(username, Constants.REGISTER, MessageUtils.message("user.register.success")));
         }
         return regFlag;

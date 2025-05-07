@@ -1,5 +1,6 @@
 package com.workplat.imall.api;
 
+import com.ruoyi.framework.aspectj.lang.annotation.Anonymous;
 import com.ruoyi.framework.security.service.SysRegisterService;
 import com.ruoyi.project.system.service.ISysDeptService;
 import com.workplat.imall.entity.AgencyBase;
@@ -38,6 +39,7 @@ public class RegisterApi {
     @Autowired
     private LoginInfoService loginInfoService;
 
+    @Anonymous
     @ApiOperation(value = "机构端注册接口")
     @CrossOrigin
     @PostMapping(value = "/register",produces = "application/json; charset=utf-8")
@@ -46,6 +48,7 @@ public class RegisterApi {
             return FailureResult.create(bindingResult.getFieldError().getDefaultMessage());
         }
         try {
+            registerVO.getAgencyBaseVO().setLinkManPhone(registerVO.getLoginInfoVO().getLinkManPhone());
             registerService.register(registerVO);
         }catch (Exception e){
             return FailureResult.create(e.getMessage());
@@ -53,6 +56,7 @@ public class RegisterApi {
         return SuccessResult.create();
     }
 
+    @Anonymous
     @ApiOperation(value = "用户名校验")
     @CrossOrigin
     @PostMapping(value = "/check/info",produces = "application/json; charset=utf-8")
@@ -66,6 +70,7 @@ public class RegisterApi {
     }
 
 
+    @Anonymous
     @ApiOperation(value = "校验是否存在社会信用代码")
     @ApiImplicitParams({
             @ApiImplicitParam(name = "shxydm", value = "社会信用代码", required = true, dataType = "String"),

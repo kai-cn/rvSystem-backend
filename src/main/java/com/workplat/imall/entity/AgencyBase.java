@@ -1,5 +1,6 @@
 package com.workplat.imall.entity;
 
+import com.fasterxml.jackson.annotation.JsonManagedReference;
 import com.workplat.approval.entity.BaseEntity;
 import org.hibernate.annotations.Where;
 
@@ -183,6 +184,7 @@ public class AgencyBase extends BaseEntity  {
     /**
      * 资质
      */
+    @JsonManagedReference
     private List<AgencyQualification> qualificationList;
 
     /**

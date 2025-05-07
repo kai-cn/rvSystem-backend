@@ -1,6 +1,11 @@
 package com.ruoyi.framework.security.service;
 
 import javax.annotation.Resource;
+
+import com.workplat.approval.entity.Bureau;
+import com.workplat.approval.imall.service.AgencyBaseYsService;
+import com.workplat.approval.manage.system.BureauService;
+import com.workplat.imall.entity.AgencyBase;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
@@ -29,9 +34,12 @@ import com.ruoyi.project.system.domain.SysUser;
 import com.ruoyi.project.system.service.ISysConfigService;
 import com.ruoyi.project.system.service.ISysUserService;
 
+import java.util.HashMap;
+import java.util.Map;
+
 /**
  * 登录校验方法
- * 
+ *
  * @author ruoyi
  */
 @Component
@@ -52,9 +60,14 @@ public class SysLoginService
     @Autowired
     private ISysConfigService configService;
 
+    @Autowired
+    private AgencyBaseYsService agencyBaseYsService;
+    @Autowired
+    private BureauService bureauService;
+
     /**
      * 登录验证
-     * 
+     *
      * @param username 用户名
      * @param password 密码
      * @param code 验证码
@@ -96,13 +109,23 @@ public class SysLoginService
         AsyncManager.me().execute(AsyncFactory.recordLogininfor(username, Constants.LOGIN_SUCCESS, MessageUtils.message("user.login.success")));
         LoginUser loginUser = (LoginUser) authentication.getPrincipal();
         recordLoginInfo(loginUser.getUserId());
+
+        AgencyBase agencyBase = agencyBaseYsService.findById(loginUser.getUser().getAgencyId());
+        if(null != agencyBase) {
+            if(StringUtils.isNotBlank(agencyBase.getAgencyType()) && "1".equals(agencyBase.getAgencyType())) {
+                Bureau bureau = bureauService.getBureauByAgencyId(agencyBase.getId());
+                if (bureau != null) {
+                    loginUser.setBureauCode(bureau.getId());
+                }
+            }
+        }
         // 生成token
         return tokenService.createToken(loginUser);
     }
 
     /**
      * 校验验证码
-     * 
+     *
      * @param username 用户名
      * @param code 验证码
      * @param uuid 唯一标识

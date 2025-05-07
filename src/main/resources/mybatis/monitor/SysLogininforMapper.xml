@@ -23,18 +23,20 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 		insert into sys_logininfor (info_id, user_name, status, ipaddr, login_location, browser, os, msg, login_time)
 		values (#{infoId}, #{userName}, #{status}, #{ipaddr}, #{loginLocation}, #{browser}, #{os}, #{msg}, sysdate)
 	</insert>
-	
+
 	<select id="selectLogininforList" parameterType="SysLogininfor" resultMap="SysLogininforResult">
-		select info_id, user_name, ipaddr, login_location, browser, os, status, msg, login_time from sys_logininfor
+		select info_id, l.user_name, ipaddr, login_location, browser, os, l.status, msg, login_time, ab.NAME unitName from sys_logininfor l
+		    inner join SYS_USER u on l.USER_NAME = u.USER_NAME
+			inner join IMALL_AGENCY_BASE_INFO ab on u.AGENCY_ID = ab.id
 		<where>
 			<if test="ipaddr != null and ipaddr != ''">
 				AND ipaddr like concat(concat('%',#{ipaddr}),'%')
 			</if>
 			<if test="status != null and status != ''">
-				AND status = #{status}
+				AND l.status = #{status}
 			</if>
 			<if test="userName != null and userName != ''">
-				AND user_name like concat(concat('%',#{userName}),'%')
+				AND l.user_name like concat(concat('%',#{userName}),'%')
 			</if>
 			<if test="params.beginTime != null and params.beginTime != ''"><!-- 开始时间检索 -->
 				AND login_time &gt;= to_date(#{params.beginTime}, 'yyyy-mm-dd hh24:mi:ss')
@@ -42,19 +44,22 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 			<if test="params.endTime != null and params.endTime != ''"><!-- 结束时间检索 -->
 				AND login_time &lt;= to_date(#{params.endTime}, 'yyyy-mm-dd hh24:mi:ss')
 			</if>
+			<if test="userName != null and userName != ''">
+				AND ab.NAME like concat(concat('%',#{unitName}),'%')
+			</if>
 		</where>
 		order by info_id desc
 	</select>
-	
+
 	<delete id="deleteLogininforByIds" parameterType="Long">
  		delete from sys_logininfor where info_id in
  		<foreach collection="array" item="infoId" open="(" separator="," close=")">
  			#{infoId}
-        </foreach> 
+        </foreach>
  	</delete>
-    
+
     <update id="cleanLogininfor">
         truncate table sys_logininfor
     </update>
-    
-</mapper> 
+
+</mapper>

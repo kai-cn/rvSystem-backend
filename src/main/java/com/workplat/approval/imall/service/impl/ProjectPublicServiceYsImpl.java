@@ -1,5 +1,6 @@
 package com.workplat.approval.imall.service.impl;
 
+import com.ruoyi.common.utils.SecurityUtils;
 import com.workplat.approval.imall.dao.ProjectPublicDaoYs;
 import com.workplat.approval.imall.service.ProjectInviteServiceYs;
 import com.workplat.approval.imall.service.ProjectPublicYsService;
@@ -32,6 +33,8 @@ import com.workplat.imall.vo.projectmanage.ProjectAnnexVO;
 import com.workplat.imall.vo.projectmanage.ProjectPublicPageVO;
 import com.workplat.imall.vo.projectmanage.ProjectPublicVO;
 import com.workplat.nosql.entity.FileEntity;
+import com.workplat.restapi.model.FailureResult;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang.StringUtils;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -42,6 +45,7 @@ import org.springframework.util.CollectionUtils;
 import javax.servlet.http.HttpServletRequest;
 import java.util.*;
 
+@Slf4j
 @Service
 @Transactional(rollbackFor = Exception.class)
 public class ProjectPublicServiceYsImpl implements ProjectPublicYsService {
@@ -116,8 +120,12 @@ public class ProjectPublicServiceYsImpl implements ProjectPublicYsService {
             AgencyRegisterBase agencyRegisterBase = agencyRegisterService.findById(entrustId);
             projectPublic.setAgencyRegisterBase(agencyRegisterBase);
             //更新资质
-            Qualification qualification = qualificationCategoryService.findById(projectPublicVO.getQualificationId());
-            projectPublic.setQualification(qualification);
+            if(StringUtils.isNotBlank(projectPublicVO.getAgencyItemVO().getId())) {
+                AgencyItem agencyItem = intermediaryService.queryById(projectPublicVO.getAgencyItemVO().getId());
+                Qualification qualification = agencyItem.getQualification();
+//            Qualification qualification = qualificationCategoryService.findById(projectPublicVO.getQualificationId());
+                projectPublic.setQualification(qualification);
+            }
             projectPublic.setCreateDate(new Date());
             //设置生效
             projectPublic.setEffect(true);
@@ -148,11 +156,31 @@ public class ProjectPublicServiceYsImpl implements ProjectPublicYsService {
             Boolean editCompleted = projectPublicVO.getEditCompleted();
             String selectionMode = projectPublic.getSelectionMode();
             if(editCompleted){
-                //生成默认的审核信息
+
+                //2.审核通过
                 ProjectPublicAudit projectPublicAudit = new ProjectPublicAudit();
+                projectPublicAudit.setPersonId(SecurityUtils.getUserId().toString());
+                projectPublicAudit.setPersonName(SecurityUtils.getUsername());
+                projectPublicAudit.setAdopt(AuditEnum.AUDIT_PASS.getState());
+                projectPublicAudit.setAuditTime(new Date());
                 projectPublicAuditService.saveAudit(projectPublicAudit);
+
                 projectPublic.setProjectPublicAudit(projectPublicAudit);
                 projectPublicService.updateInfo(projectPublic);
+                log.info(projectPublic.getProjectAddress(), "审核完成", "开始生成邀请信息！");
+                try{
+                    //3.发送邀请
+                    projectInviteServiceYs.saveInviteBySelect(projectPublic);
+                }catch (Exception e){
+                    e.printStackTrace();
+                    throw new Exception("审核和发送邀请失败！");
+                }
+
+                //生成默认的审核信息
+                /*ProjectPublicAudit projectPublicAudit = new ProjectPublicAudit();
+                projectPublicAuditService.saveAudit(projectPublicAudit);
+                projectPublic.setProjectPublicAudit(projectPublicAudit);
+                projectPublicService.updateInfo(projectPublic);*/
 //                if(("1".equals(selectionMode) || "3".equals(selectionMode))){
 //                    //审核通过 审核人为委托机构本人
 //                    projectPublicAudit.setPersonId(projectPublicVO.getEntrustId());
@@ -165,10 +193,11 @@ public class ProjectPublicServiceYsImpl implements ProjectPublicYsService {
 //                }
 //                //发送邀请
 //                projectInviteServiceYs.saveInviteBySelect(projectPublic);
-                sendMessageToManager(projectPublic);
+//                sendMessageToManager(projectPublic);//不需要发送短信
             }
 
         }catch (Exception e){
+            e.printStackTrace();
             throw new Exception("保存信息失败！");
         }
     }

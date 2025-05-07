@@ -1,6 +1,9 @@
 package com.workplat.imall.controller;
 
+import com.ruoyi.common.utils.SecurityUtils;
+import com.ruoyi.framework.security.LoginUser;
 import com.ruoyi.framework.security.service.SysRegisterService;
+import com.ruoyi.project.system.domain.SysUser;
 import com.workplat.approval.base.SessionModel;
 import com.workplat.approval.controller.BaseWebController;
 import com.workplat.approval.entity.GlobalDictionary;
@@ -56,6 +59,8 @@ import java.text.NumberFormat;
 import java.text.ParseException;
 import java.util.*;
 import java.util.stream.Collectors;
+
+import static com.ruoyi.common.utils.SecurityUtils.isAdminByRole;
 
 /**
  * 机构审查页面
@@ -119,14 +124,19 @@ public class AgencyAuditController extends BaseWebController {
     public GenericResult manage(Page page, HttpServletRequest request/*, Model model*/) throws ParseException {
         // todo 中介超市管理员重置密码
         Map<String, Object> resultMap = new LinkedHashMap<>();
-        SessionModel sessionModel = (SessionModel) request.getSession().getAttribute(Constants.RISEUSER);
-        String adminsStr = CacheProperties.propertiesMap.get("IMALL.ADMINS");
+//        SessionModel sessionModel = (SessionModel) request.getSession().getAttribute(Constants.RISEUSER);
+//        String adminsStr = CacheProperties.propertiesMap.get("IMALL.ADMINS");
         String curPage = request.getParameter("curPage");
         if (StringUtils.isNotBlank(curPage)) {
             page.setCurPage(Integer.valueOf(curPage));
         }
+        String perPage = request.getParameter("perPage");
+        if (StringUtils.isNotBlank(perPage)) {
+            page.setPer(Integer.valueOf(perPage));
+        } else {
+            page.setPer(15);
+        }
 
-        page.setPer(15);
         Map<String, Object> params = new HashMap<>(16);
         params.put("deleted",false);
         String agencyName = request.getParameter("agencyName");
@@ -174,14 +184,13 @@ public class AgencyAuditController extends BaseWebController {
             }
 
         }
+        SysUser user = SecurityUtils.getLoginUser().getUser();
+        boolean isAdmin = isAdminByRole(user.getRoles());
+        resultMap.put("isAdmin", isAdmin);
         //当前登录人所属部门的code 用于过滤不属于这个部门审核的机构
-        if (StringUtils.isNotBlank(adminsStr) && adminsStr.contains(sessionModel.getId())) {
-//            model.addAttribute("isAdmin", true);
-            resultMap.put("isAdmin", true);
-        } else {
-//            model.addAttribute("isAdmin", false);
-            resultMap.put("isAdmin", false);
-            /*String bureauCode = getSessionModel().getBureauCode();
+        if (!isAdmin) {
+            /*model.addAttribute("isAdmin", false);
+            String bureauCode = getSessionModel().getBureauCode();
             List<String> agencyIds = agencyQualificationService.findAgencyIdByBureauCode(bureauCode);*/
             //先查询所有
             List<String> agencyIds = agencyQualificationService.findAllAgencyId();
@@ -201,6 +210,14 @@ public class AgencyAuditController extends BaseWebController {
             params.put("sqlstring", " id in ("+sb.toString()+")");
         }
         Page<AgencyBase> result = agencyService.findPageInfo(page, params);
+        result.getResultList().forEach(agencyBase -> {
+            agencyBase.getQualificationList().forEach(qualification -> {
+                qualification.setAgencyBase(null);
+            });
+            agencyBase.getAuthorizedPersonnels().forEach(authorizedPersonnel -> {
+                authorizedPersonnel.setAgencyBase(null);
+            });
+        });
 //        model.addAttribute("page", result);
 //        return "imall/audit/agency_audit";
         resultMap.put("page", result);
@@ -291,11 +308,11 @@ public class AgencyAuditController extends BaseWebController {
     public GenericResult failedReason(@RequestParam(value = "auditId") String auditId,
                                       @RequestParam(value = "failReason") String failReason) {
         AgencyReviewInfo agencyReviewInfo = agencyReviewInfoService.findById(auditId);
-        agencyReviewInfo.setPersonId(getSessionModel().getId());
-        agencyReviewInfo.setPersonName(getSessionModel().getName());
+        agencyReviewInfo.setPersonId(SecurityUtils.getUserId().toString());
+        agencyReviewInfo.setPersonName(SecurityUtils.getUsername());
         agencyReviewInfo.setReason(failReason);
         agencyReviewInfoService.failed(agencyReviewInfo);
-        messageUtil.agencyFailMessage(auditAgencyBaseVO, failReason);
+//        messageUtil.agencyFailMessage(auditAgencyBaseVO, failReason);
         return SuccessResult.create();
     }
 
@@ -368,10 +385,14 @@ public class AgencyAuditController extends BaseWebController {
      * @return
      */
     @RequestMapping(value = "/material/preview/{id}")
-    public String materialPreview(@PathVariable String id, Model model) {
+    @ResponseBody
+    public GenericResult materialPreview(@PathVariable String id, Model model) {
+        Map<String, Object> resultMap = new LinkedHashMap<>();
         BaseInfoDirectory baseInfoDirectory = baseInfoDirectoryService.findById(id);
-        model.addAttribute("baseInfoDirectory", baseInfoDirectory);
-        return "imall/audit/audit_annex_list";
+        resultMap.put("baseInfoDirectory", baseInfoDirectory);
+        return SuccessResult.create().setData(resultMap);
+//        model.addAttribute("baseInfoDirectory", baseInfoDirectory);
+//        return "imall/audit/audit_annex_list";
     }
 
     /**
@@ -381,8 +402,10 @@ public class AgencyAuditController extends BaseWebController {
      * @param model
      * @return
      */
+    @ResponseBody
     @RequestMapping("/image/print")
-    public String toImgPrint(String fileIds, Model model) {
+    public GenericResult toImgPrint(String fileIds, Model model) {
+        Map<String, Object> resultMap = new LinkedHashMap<>();
         List<Map<String, String>> fileidList = new ArrayList<>();
         if (fileIds.contains(",")) {
             String f[] = fileIds.split(",");
@@ -396,8 +419,9 @@ public class AgencyAuditController extends BaseWebController {
                 }
             }
         }
-        model.addAttribute("list", fileidList);
-        return "imall/audit/audit_image_print";
+        resultMap.put("list", fileidList);
+        return SuccessResult.create().setData(resultMap);
+//        return "imall/audit/audit_image_print";
     }
 
 
@@ -455,19 +479,28 @@ public class AgencyAuditController extends BaseWebController {
      * tab首页
      *
      * @param request
-     * @param model
+//     * @param model
      * @return
      */
+    @ResponseBody
     @RequestMapping(value = "/detail/index")
-    public String agencyDetailIndex(HttpServletRequest request, Model model) {
+    public GenericResult agencyDetailIndex(HttpServletRequest request /*,Model model*/) {
+        Map<String, Object> resultMap = new LinkedHashMap<>();
         String id = request.getParameter("id");
         AgencyBase agencyBase = agencyService.findById(id);
-        auditAgencyBaseVO = convertToVO(agencyBase);
-        String userId = getSessionModel().getId();
-        synchronized (this) {
-            auditAgencyBaseVOMap.put(userId, auditAgencyBaseVO);
-        }
-        model.addAttribute("id", id);
+        AuditAgencyBaseVO auditAgencyBaseVO = convertToVO(agencyBase);
+        LoginUser loginUser = SecurityUtils.getLoginUser();
+        SysUser user = loginUser.getUser();
+//        String userId = getSessionModel().getId();
+//        synchronized (this) {
+//            auditAgencyBaseVOMap.put(userId, auditAgencyBaseVO);
+//        }
+        resultMap.put("id", id);
+        resultMap.put("agencyBase", auditAgencyBaseVO);
+        resultMap.put("bureauDeptId", loginUser.getBureauCode());//deptId改为bureauCode
+
+        resultMap.put("isAdmin", isAdminByRole(user.getRoles()));
+        /*model.addAttribute("id", id);
         model.addAttribute("agencyBase", auditAgencyBaseVOMap.get(userId));
         model.addAttribute("deptId", getSessionModel().getBureauCode());
         SessionModel sessionModel = (SessionModel) request.getSession().getAttribute(Constants.RISEUSER);
@@ -476,13 +509,15 @@ public class AgencyAuditController extends BaseWebController {
             model.addAttribute("isAdmin", true);
         } else {
             model.addAttribute("isAdmin", false);
-        }
+        }*/
 
         String sysLocation = CacheProperties.propertiesMap.get("SYSTEM.RUNTIME.LOCATION");
         if (StringUtils.isNotBlank(sysLocation)) {
-            model.addAttribute("sysLocation", sysLocation);
+            resultMap.put("sysLocation", sysLocation);
+//            model.addAttribute("sysLocation", sysLocation);
         }
-        return "imall/audit/agency_detail_index";
+        return SuccessResult.create().setData(resultMap);
+//        return "imall/audit/agency_detail_index";
     }
 
     /**
@@ -492,16 +527,29 @@ public class AgencyAuditController extends BaseWebController {
      * @param model
      * @return
      */
+    @ResponseBody
     @RequestMapping(value = "/agency/detail")
-    public String agencyDetail(HttpServletRequest request, Model model) {
-        String id = getSessionModel().getId();
-        auditAgencyBaseVO = auditAgencyBaseVOMap.get(id);
+    public GenericResult agencyDetail(HttpServletRequest request, Model model) {
+        Map<String, Object> resultMap = new LinkedHashMap<>();
+        LoginUser loginUser = SecurityUtils.getLoginUser();
+        String agencyId = loginUser.getUser().getAgencyId();
+        AgencyBase agencyBase = agencyService.findById(agencyId);
+        AuditAgencyBaseVO auditAgencyBaseVO = convertToVO(agencyBase);
+        resultMap.put("agencyBase", auditAgencyBaseVO);
+        resultMap.put("departmentOfLogin", loginUser.getBureauCode());//deptId改为bureauCode
+
         String currency = CacheDict.dictMap.get(PropertiesConstants.PROJECT_CURRENCY).get(auditAgencyBaseVO.getCurrency());
-        String departmentOfLogin = getSessionModel().getBureauCode();
+        resultMap.put("currency", currency);
+        return SuccessResult.create().setData(resultMap);
+
+//        String id = getSessionModel().getId();
+//        auditAgencyBaseVO = auditAgencyBaseVOMap.get(id);
+
+        /*String departmentOfLogin = getSessionModel().getBureauCode();
         model.addAttribute("agencyBase", auditAgencyBaseVO);
         model.addAttribute("currency", currency);
         model.addAttribute("departmentOfLogin", departmentOfLogin);
-        return "imall/audit/audit_agency_detail";
+        return "imall/audit/audit_agency_detail";*/
     }
 
     /**
@@ -511,17 +559,29 @@ public class AgencyAuditController extends BaseWebController {
      * @param model
      * @return
      */
+    @ResponseBody
     @RequestMapping(value = "/qualification/detail")
-    public String qualificationDetail(HttpServletRequest request, Model model) {
-        String userId = getSessionModel().getId();
-        auditAgencyBaseVO = auditAgencyBaseVOMap.get(userId);
+    public GenericResult qualificationDetail(HttpServletRequest request, Model model) {
+//        String userId = getSessionModel().getId();
+//        auditAgencyBaseVO = auditAgencyBaseVOMap.get(userId);
         //需要更新数据状态
-        String id = request.getParameter("id");
+        /*String id = request.getParameter("id");
         if (StringUtils.isNotBlank(id)) {
             AgencyBase agencyBase = agencyService.findById(id);
             auditAgencyBaseVO = convertToVO(agencyBase);
-        }
-        SessionModel sessionModel = (SessionModel) request.getSession().getAttribute(Constants.RISEUSER);
+        }*/
+        Map<String, Object> resultMap = new LinkedHashMap<>();
+        LoginUser loginUser = SecurityUtils.getLoginUser();
+        SysUser user = loginUser.getUser();
+        String agencyId = loginUser.getUser().getAgencyId();
+        AgencyBase agencyBase = agencyService.findById(agencyId);
+        AuditAgencyBaseVO auditAgencyBaseVO = convertToVO(agencyBase);
+        resultMap.put("id", auditAgencyBaseVO.getId());
+        resultMap.put("agencyBase", auditAgencyBaseVO);
+        resultMap.put("isAdmin", isAdminByRole(user.getRoles()));
+        resultMap.put("departmentOfLogin", loginUser.getBureauCode());//deptId改为bureauCode
+        return SuccessResult.create().setData(resultMap);
+        /*SessionModel sessionModel = (SessionModel) request.getSession().getAttribute(Constants.RISEUSER);
         String adminsStr = CacheProperties.propertiesMap.get("IMALL.ADMINS");
         if (StringUtils.isNotBlank(adminsStr) && adminsStr.contains(sessionModel.getId())) {
             model.addAttribute("isAdmin", true);
@@ -532,7 +592,7 @@ public class AgencyAuditController extends BaseWebController {
         model.addAttribute("agencyBase", auditAgencyBaseVO);
         model.addAttribute("id", auditAgencyBaseVO.getId());
         model.addAttribute("departmentOfLogin", departmentOfLogin);
-        return "imall/audit/audit_qualification_detail";
+        return "imall/audit/audit_qualification_detail";*/
     }
 
     /**
@@ -542,12 +602,21 @@ public class AgencyAuditController extends BaseWebController {
      * @param model
      * @return
      */
+    @ResponseBody
     @RequestMapping(value = "/authPer/detail")
-    public String authPerDetail(HttpServletRequest request, Model model) {
-        String userId = getSessionModel().getId();
+    public GenericResult authPerDetail(HttpServletRequest request, Model model) {
+        Map<String, Object> resultMap = new LinkedHashMap<>();
+        LoginUser loginUser = SecurityUtils.getLoginUser();
+        SysUser user = loginUser.getUser();
+        String agencyId = loginUser.getUser().getAgencyId();
+        AgencyBase agencyBase = agencyService.findById(agencyId);
+        AuditAgencyBaseVO auditAgencyBaseVO = convertToVO(agencyBase);
+        resultMap.put("agencyBase", auditAgencyBaseVO);
+        return SuccessResult.create().setData(resultMap);
+        /*String userId = getSessionModel().getId();
         auditAgencyBaseVO = auditAgencyBaseVOMap.get(userId);
         model.addAttribute("agencyBase", auditAgencyBaseVO);
-        return "imall/audit/audit_auth_detail";
+        return "imall/audit/audit_auth_detail";*/
     }
 
 
@@ -615,11 +684,15 @@ public class AgencyAuditController extends BaseWebController {
      *
      * @return
      */
+    @ResponseBody
     @RequestMapping(value = "/child/qualification")
-    public String subQualification(HttpServletRequest request, Model model) {
+    public GenericResult subQualification(HttpServletRequest request, Model model) {
+        Map<String, Object> resultMap = new LinkedHashMap<>();
         String childQualification = request.getParameter("childQualification");
-        model.addAttribute("childQualification", childQualification);
-        return "imall/audit/sub_qualification";
+        resultMap.put("childQualification", childQualification);
+        return SuccessResult.create().setData(resultMap);
+//        model.addAttribute("childQualification", childQualification);
+//        return "imall/audit/sub_qualification";
     }
 
     /**
@@ -662,11 +735,23 @@ public class AgencyAuditController extends BaseWebController {
      * @return
      */
     @RequestMapping(value = "/detail")
-    public String auditDetail(HttpServletRequest request, Model model) {
-        String userId = getSessionModel().getId();
+    @ResponseBody
+    public GenericResult auditDetail(HttpServletRequest request, Model model) {
+        /*String userId = getSessionModel().getId();
         auditAgencyBaseVO = auditAgencyBaseVOMap.get(userId);
         model.addAttribute("agencyBase", auditAgencyBaseVO);
-        return "imall/audit/audit_detail";
+        return "imall/audit/audit_detail";*/
+
+        Long userId = SecurityUtils.getLoginUser().getUser().getUserId();
+        auditAgencyBaseVO = auditAgencyBaseVOMap.get(userId);
+        Map<String, Object> resultMap = new LinkedHashMap<>();
+        /*LoginUser loginUser = SecurityUtils.getLoginUser();
+        SysUser user = loginUser.getUser();
+        String agencyId = loginUser.getUser().getAgencyId();
+        AgencyBase agencyBase = agencyService.findById(agencyId);
+        AuditAgencyBaseVO auditAgencyBaseVO = convertToVO(agencyBase);*/
+        resultMap.put("agencyBase", auditAgencyBaseVO);
+        return SuccessResult.create().setData(resultMap);
     }
 
 

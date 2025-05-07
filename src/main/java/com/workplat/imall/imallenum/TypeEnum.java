@@ -3,7 +3,7 @@ package com.workplat.imall.imallenum;
 import lombok.Getter;
 
 /**
- * 注解中传的类型（1.机构，2业主）
+ * 注解中传的类型（0.机构，1业主）
  */
 @Getter
 public enum TypeEnum {

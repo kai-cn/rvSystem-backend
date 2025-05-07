@@ -88,7 +88,12 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 		where dept_name=#{deptName} and parent_id = #{parentId} and del_flag = '0' and rownum <![CDATA[ <= ]]> 1
 	</select>
 
-    <insert id="insertDept" parameterType="SysDept">
+	<select id="selectUserByAgencyId" resultType="com.ruoyi.project.system.domain.SysDept">
+		<include refid="selectDeptVo"/>
+		where agency_id=#{agencyId} and del_flag = '0'
+	</select>
+
+	<insert id="insertDept" parameterType="SysDept">
 	    <selectKey keyProperty="deptId" order="BEFORE" resultType="Long">
 			select seq_sys_dept.nextval as deptId from DUAL
 		</selectKey>

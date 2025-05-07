@@ -123,6 +123,7 @@ public class AgencyApi extends BaseWebController {
      * @param agencyAnnexVO
      * @return
      */
+    @Anonymous
     @CrossOrigin
     @PostMapping(value = "/upload/attachment",produces = "application/json; charset=utf-8")
     public GenericResult uploadAttachment(@RequestBody AgencyAnnexVO agencyAnnexVO){
@@ -141,6 +142,7 @@ public class AgencyApi extends BaseWebController {
      * @param agencyAnnexVO
      * @return
      */
+    @Anonymous
     @CrossOrigin
     @PostMapping(value = "/delete/attachment",produces = "application/json; charset=utf-8")
     public GenericResult deleteAttachment(@RequestBody AgencyAnnexVO agencyAnnexVO){

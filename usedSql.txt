@@ -48,20 +48,63 @@ qualification/category
 
 管理后台： 接口                    表
 机构审核：/agency/audit/index  imall_agency_base_info
+    机构详情：agency/audit/ys/detail/index?id=7f000001fffffffff0f0d97b00000003&curPage=1
+    资质详情：agency/audit/ys/qualification/detail
+    查看子资质：/agency/audit/child/qualification
+    授权人：/agency/audit/ys/authPer/detail
+    # 停用资质：/agency/audit/ys/quality/stopQualification
+    审核通过：/agency/audit/ys/approval?auditId=
+    审核驳回：/agency/audit/failed/win
+    不通过原因：/agency/audit/failed/reason?
+    查看审核信息：/agency/audit/ys/detail
+    上传附件预览：/agency/audit/material/preview/
+        图片打印：/agency/audit/image/print
+        pdf在线预览：/api/attachment/pdf/view/
+        图片下载：流 get /api/attachment/download?fileId=
+        图片加水印：流 /api/attachment/img/mark?fileId=
 我要发布：原来的业主    imall_project_public
     保存一个项目返回项目id给前端：api/imall/project/manage/save/projectPublic
     保存为草稿箱和最后保存  接口：api/imall/project/manageys/draft/update
     符合要求的机构：api/agency/select/agency
-    审核通过：/agency/audit/ys/approval
-    审核驳回：/agency/audit/failed/win
-    查看审核信息：/agency/audit/ys/detail
+    # 项目审核：/project/public/audit/ys/approval
+
 
 项目信息展示：/information/display/ys/index  imall_project_public
-通知公告：/imall/notice   imall_notice_info
+            查看参与机构 /information/display/ys/join/agency?projectId="+id + "&PPstate=" + PPstate + "&selectionMode=" + selectionMode
+            查看项目信息 /information/display/ys/query/project?id="+id
+通知公告：/imall/notice/index   imall_notice_info
+        /imall/notice/notice/type/json
+        /imall/notice/list?noticeType=01
+        /imall/notice/add?noticeType
+        /imall/notice/delete
+        /imall/notice/recover
+        /imall/notice/to/upload
+        /imall/notice/save
+
+        /imall/notice/annex/delete
+        /imall/notice/annex/bind
 账号管理：/imall/account/manage/indexys  imall_login
+        /imall/account/manage/updateIsLocalCompanyById/
+        /imall/account/manage/updateIsRecordedCompanyById/
+        /imall/account/manage/dialog/forbidden
+        /imall/account/manage/forbidden/ys
+        /imall/account/manage/dialog/forbid
+        /imall/account/manage/disable
+        /imall/account/manage/enable/ys
+        /imall/account/manage/delete
 登录记录：/imall/login/record/index  imall_login_record
 消息中心：/imall/message/index imall_message_info
+        /imall/message/getUserInfo?userType=
+        /imall/message/save
+        # /sys/component/appointment/calender/removeById
+        /imall/message/update/status/all?receiverId
+        /imall/message/update/status
+        /imall/message/to/download/
+        /imall/message/delete/upload
+        /imall/message/save/upload
 中介星级评价：/agency/star/index  imall_agency_qualify_info
+            /agency/star/update/star
+          评价 /agency/star/update/{agencyId}
 失信处罚记录：/imall/forbidden/record/index  imall_forbidden_record
 
 业主：
@@ -72,6 +115,7 @@ qualification/category
 
 机构后台：
 我收到的消息：api/imall/project/manageys/optional/project imall_project_public
+              报名：  /api/agency/manage/project/signUp
 信息中心：api/imall/message/list  imall_message_info
 中选项目：api/agency/manage/winBid/project  imall_project_public
 
@@ -79,4 +123,11 @@ qualification/category
 回显机构：api/agency/manage/ys/find/agencyBaseInfo
 重置密码：/agency/audit/reset/password
 修改密码：/agency/audit/set/password
+
+机构报名：post /api/agency/manage/project/signUp
+            {"projectInviteId":,"quotedPrice"}
+
+/api/imall/project/manage/random/check
+随机选取： post /api/imall/project/manage/random/select
+            {"projectId":,"agencyId"}
 

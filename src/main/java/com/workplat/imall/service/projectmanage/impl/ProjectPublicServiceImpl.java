@@ -318,7 +318,7 @@ public class ProjectPublicServiceImpl implements ProjectPublicService {
         if(StringUtils.isNotBlank(qualificationName)){
             params.put("like(qualification.qualityName)", "%" +qualificationName+ "%");
         }
-        params.put("agencyRegisterBase.id",projectPublicPageVO.getEntrustId());
+        params.put("agencyRegisterBase.id", projectPublicPageVO.getEntrustId());
         params.put("editCompleted",false);
         params.put("deleted",false);
         params.put("effect",true);
@@ -659,10 +659,10 @@ public class ProjectPublicServiceImpl implements ProjectPublicService {
             this.updateProjectState(projectPublic);
             //2.更新项目状态为中标
             projectInviteService.updateWinBid(inviteId);
-            //发送消息给机构
-            ProjectInvite projectInvite = projectInviteService.findById(inviteId);
+            //发送消息给机构 暂时不发短信
+            /*ProjectInvite projectInvite = projectInviteService.findById(inviteId);
             AgencyBase agencyBase = agencyService.findById(projectInvite.getAgencyId());
-            messageUtil.sendSelectedMessageToAgency(agencyBase,projectPublic);
+            messageUtil.sendSelectedMessageToAgency(agencyBase,projectPublic);*/
 
 
         }catch (Exception e){

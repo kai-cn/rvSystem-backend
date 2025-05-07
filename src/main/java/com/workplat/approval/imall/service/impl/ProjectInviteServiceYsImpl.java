@@ -79,7 +79,9 @@ public class ProjectInviteServiceYsImpl implements ProjectInviteServiceYs {
             }else {
                 //查询出推荐的中介机构
                 Map<String,Object> params = new HashMap<>();
-                params.put("levelCode",projectPublic.getQualification().getLevelCode());
+                if(projectPublic.getQualification() != null){
+                    params.put("levelCode",projectPublic.getQualification().getLevelCode());
+                }
                 params.put("qualificationLevel",projectPublic.getQualificationLevel());
                 List<String> ids = new ArrayList<>();
                 String agencyIds = projectPublic.getAgencyIds();
