@@ -7,6 +7,7 @@ import java.util.stream.Collectors;
 
 //import com.baomidou.mybatisplus.extension.conditions.query.LambdaQueryChainWrapper;
 //import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
+import com.workplat.imall.entity.AgencyBase;
 import com.workplat.imall.vo.AgencyBaseVO;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -228,7 +229,7 @@ public class SysDeptServiceImpl /*extends ServiceImpl<SysDeptMapper, SysDept>*/ 
     }
 
     @Override
-    public Long insertDeptFromAgency(AgencyBaseVO agencyBaseVO) {
+    public Long insertDeptFromAgency(AgencyBase agencyBase) {
         SysDept info = deptMapper.selectDeptById(agencyParentId);
         Long parentId;
         String  ancestors;
@@ -245,13 +246,13 @@ public class SysDeptServiceImpl /*extends ServiceImpl<SysDeptMapper, SysDept>*/ 
             ancestors = info.getAncestors();
         }
         SysDept sysDept = new SysDept();
-        sysDept.setAgencyId(agencyBaseVO.getId());//关联中介机构id
-        sysDept.setDeptName(agencyBaseVO.getName());
+        sysDept.setAgencyId(agencyBase.getId());//关联中介机构id
+        sysDept.setDeptName(agencyBase.getName());
         sysDept.setParentId(parentId);
         sysDept.setAncestors(ancestors + "," + parentId);
-        sysDept.setLeader(agencyBaseVO.getFaren());
-        sysDept.setEmail(agencyBaseVO.getLinkManEmail());
-        sysDept.setPhone(agencyBaseVO.getFixedTelephone());
+        sysDept.setLeader(agencyBase.getFaren());
+        sysDept.setEmail(agencyBase.getLinkManEmail());
+        sysDept.setPhone(agencyBase.getFixedTelephone());
         sysDept.setStatus(UserConstants.DEPT_NORMAL);
         sysDept.setOrderNum(10);
         /*List<SysDept> list = this.lambdaQuery().eq(SysDept::getParentId, agencyParentId).eq(SysDept::getDelFlag, "0")

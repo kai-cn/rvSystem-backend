@@ -218,7 +218,7 @@ public class LoginInfoServiceImpl implements LoginInfoService{
         } else {
             sysDept.setStatus(status.getCode());
         }
-        sysDept.setUpdateBy(SecurityUtils.getUsername());
+        sysDept.setUpdateBy(SecurityUtils.getLoginUser().getUser().getNickName());
         sysDeptMapper.updateDept(sysDept);
     }
 
@@ -230,7 +230,7 @@ public class LoginInfoServiceImpl implements LoginInfoService{
         } else {
             sysUser.setStatus(status.getCode());
         }
-        sysUser.setUpdateBy(SecurityUtils.getUsername());
+        sysUser.setUpdateBy(SecurityUtils.getLoginUser().getUser().getNickName());
         sysUserService.updateUserStatus(sysUser);
     }
 

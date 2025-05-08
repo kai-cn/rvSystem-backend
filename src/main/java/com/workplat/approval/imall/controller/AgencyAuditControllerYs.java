@@ -391,7 +391,7 @@ public class AgencyAuditControllerYs extends BaseWebController {
         auditAgencyBaseVO = auditAgencyBaseVOMap.get(SecurityUtils.getUserId().toString());
         AgencyReviewInfo agencyReviewInfo = agencyReviewInfoService.findById(auditId);
         agencyReviewInfo.setPersonId(SecurityUtils.getUserId().toString());
-        agencyReviewInfo.setPersonName(SecurityUtils.getUsername());
+        agencyReviewInfo.setPersonName(SecurityUtils.getLoginUser().getUser().getNickName());
         agencyReviewInfoService.approval(agencyReviewInfo);
 //        messageUtil.agencyApprovalMessage(auditAgencyBaseVO); //不需要发送短信
         return SuccessResult.create();
@@ -428,7 +428,7 @@ public class AgencyAuditControllerYs extends BaseWebController {
                                          @RequestParam(value = "qualificationName") String qualificationName){
 //        String userId = getSessionModel().getId();
         String userId = SecurityUtils.getUserId().toString();
-        String username = SecurityUtils.getUsername();
+        String username = SecurityUtils.getLoginUser().getUser().getNickName();
         auditAgencyBaseVO = auditAgencyBaseVOMap.get(userId);
         AgencyQualityAudit agencyQualityAudit = agencyQualityAuditService.findById(auditId);
         agencyQualityAudit.setPersonName(username);

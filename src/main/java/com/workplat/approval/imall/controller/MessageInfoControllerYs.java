@@ -15,6 +15,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseBody;
 
@@ -90,7 +91,7 @@ public class MessageInfoControllerYs extends BaseWebController {
      */
     @RequestMapping("/getUserInfo")
     @ResponseBody
-    public GenericResult getUserInfo(String userType) {
+    public GenericResult getUserInfo(@RequestBody String userType) {
         JSONArray result = messageInfoServiceYs.queryUserMap(userType);
         return SuccessResult.create().setData(result);
     }

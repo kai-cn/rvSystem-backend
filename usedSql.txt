@@ -131,3 +131,5 @@ qualification/category
 随机选取： post /api/imall/project/manage/random/select
             {"projectId":,"agencyId"}
 
+       注册时的资质     api/qualifications/register/info
+

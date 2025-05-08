@@ -2,6 +2,7 @@ package com.workplat.approval.imall.api;
 
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
+import com.ruoyi.common.utils.SecurityUtils;
 import com.workplat.approval.file.service.FileEntityService;
 import com.workplat.approval.imall.constant.ImallConstant;
 import com.workplat.approval.imall.entity.ImallMessageFile;
@@ -122,22 +123,23 @@ public class MessageInfoYsApi {
 //        } catch (Exception e) {
 //            return FailureResult.create("e");
 //        }
-        String userInfo = RMCUtils.userInfo(senderId);
+        /*String userInfo = RMCUtils.userInfo(senderId);
         JSONObject json = JSON.parseObject(userInfo);
         if (json.containsKey("data")) {
             JSONObject data = json.getJSONObject("data");
             if (data.containsKey("name")) {
                 imallMessageInfoVo.setSender(data.getString("name"));
             }
-        }
+        }*/
+        imallMessageInfoVo.setSender(SecurityUtils.getLoginUser().getUser().getNickName());
         //接受用户id,是zhongjie管理员
-        String adminId = CacheProperties.propertiesMap.get("IMALL.ADMINS");
+        /*String adminId = CacheProperties.propertiesMap.get("IMALL.ADMINS");
         if (EmptyUtil.isEmpty(adminId)) {
             return FailureResult.create("接受用户信息错误，请重新登录后重试");
-        }
+        }*/
         ImallMessageInfo imallMessageInfo = new ImallMessageInfo();
-        imallMessageInfoVo.setReceiverId(adminId);
-        
+        imallMessageInfoVo.setReceiverId("7f0000010000000072c7c80f000001d6");//玉山县人民政府办公室
+
         BeanUtils.copyProperties(imallMessageInfoVo, imallMessageInfo);
         imallMessageInfo.setSenderName(imallMessageInfoVo.getSender());
         imallMessageInfo.setCreateDate(new Date());

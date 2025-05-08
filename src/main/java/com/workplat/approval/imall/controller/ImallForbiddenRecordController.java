@@ -36,7 +36,7 @@ public class ImallForbiddenRecordController {
         if (StringUtils.isNotBlank(perPage)) {
             page.setPer(Integer.valueOf(perPage));
         } else {
-            page.setPer(20);
+            page.setPer(10);
         }
         Map<String,Object> params = new HashMap<>();
         params.put("is_deleted",false);

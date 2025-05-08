@@ -44,7 +44,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 			<if test="params.endTime != null and params.endTime != ''"><!-- 结束时间检索 -->
 				AND login_time &lt;= to_date(#{params.endTime}, 'yyyy-mm-dd hh24:mi:ss')
 			</if>
-			<if test="userName != null and userName != ''">
+			<if test="unitName != null and unitName != ''">
 				AND ab.NAME like concat(concat('%',#{unitName}),'%')
 			</if>
 		</where>

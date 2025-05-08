@@ -23,12 +23,16 @@ public class ApplicationNoticeConvert {
         SimpleDateFormat dateTimeFormat = new SimpleDateFormat("yyyy-MM-dd HH:mm");
         ApplicationNoticeVO applicationNoticeVO = new ApplicationNoticeVO();
         BeanUtils.copyProperties(projectPublic, applicationNoticeVO);
-        applicationNoticeVO.setQualificationName(projectPublic.getQualification().getQualityName());
+        if(projectPublic.getQualification() != null) {
+            applicationNoticeVO.setQualificationName(projectPublic.getQualification().getQualityName());
+        }
         String selectionMode = projectPublic.getSelectionMode();
         applicationNoticeVO.setSelectionModeName(CacheDict.dictMap.get(DictionaryConstants.ZJCS_SELECT_MODE).get(selectionMode));
         applicationNoticeVO.setStartPickTime(dateTimeFormat.format(projectPublic.getProjectPublicAudit().getAuditTime()));
         applicationNoticeVO.setSignUpDeadline(TimeUtil.timeCalculation(projectPublic));
-        applicationNoticeVO.setQualificationLevel(CacheDict.dictMap.get(DictionaryConstants.ZJCS_QUALIFICATION_LEVEL).get(projectPublic.getQualificationLevel()));
+        if(StringUtils.isNotBlank(projectPublic.getQualificationLevel())) {
+            applicationNoticeVO.setQualificationLevel(CacheDict.dictMap.get(DictionaryConstants.ZJCS_QUALIFICATION_LEVEL).get(projectPublic.getQualificationLevel()));
+        }
         String timeUnit = projectPublic.getTimeUnit();
         if(StringUtils.isNotBlank(timeUnit)){
             applicationNoticeVO.setTimeUnit(CacheDict.dictMap.get(DictionaryConstants.ZJCS_COMPLETE_TIME_LIMIT).get(timeUnit));

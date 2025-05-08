@@ -160,7 +160,7 @@ public class ProjectPublicServiceYsImpl implements ProjectPublicYsService {
                 //2.审核通过
                 ProjectPublicAudit projectPublicAudit = new ProjectPublicAudit();
                 projectPublicAudit.setPersonId(SecurityUtils.getUserId().toString());
-                projectPublicAudit.setPersonName(SecurityUtils.getUsername());
+                projectPublicAudit.setPersonName(SecurityUtils.getLoginUser().getUser().getNickName());
                 projectPublicAudit.setAdopt(AuditEnum.AUDIT_PASS.getState());
                 projectPublicAudit.setAuditTime(new Date());
                 projectPublicAuditService.saveAudit(projectPublicAudit);
@@ -356,19 +356,18 @@ public class ProjectPublicServiceYsImpl implements ProjectPublicYsService {
         List<ProjectPublic> projectPublics = projectPublicDao.queryForPage(page,params);
         List<ProjectPublicVOYs> result = new ArrayList<>();
         for (ProjectPublic projectPublic : projectPublics) {
+            ProjectPublicVOYs projectVO = new ProjectPublicVOYs();
+            ProjectPublicVOYs projectPublicVOYs = convertToVO(projectVO,projectPublic);
             String qualificationLevel = projectPublic.getQualificationLevel();
             if(StringUtils.isNotBlank(qualificationLevel)){
-                ProjectPublicVOYs projectVO = new ProjectPublicVOYs();
-                ProjectPublicVOYs projectPublicVOYs = convertToVO(projectVO,projectPublic);
-
                 String id = projectPublic.getQualification().getId();
                 Map<String, String> map = new HashMap<>();
                 map.put("id",id);
                 map.put("qualificationLevel",qualificationLevel);
                 Map<String, String> qualityName = qualityLevelService.findQualityName(map);
                 projectPublicVOYs.setQualificationLevelName(qualityName.get(qualificationLevel));
-                result.add(projectPublicVOYs);
             }
+            result.add(projectPublicVOYs);
         }
         Integer num = projectPublicDao.queryForCount(params);
         page.setResultList(result);
@@ -386,8 +385,10 @@ public class ProjectPublicServiceYsImpl implements ProjectPublicYsService {
         projectPublicVOYs.setProjectName(projectName);
         String purchaseNumber = projectPublic.getPurchaseNumber();
         projectPublicVOYs.setPurchaseNumber(purchaseNumber);
-        String qualityName = projectPublic.getQualification().getQualityName();
-        projectPublicVOYs.setQualityName(qualityName);
+        if(projectPublic.getQualification() != null){
+            String qualityName = projectPublic.getQualification().getQualityName();
+            projectPublicVOYs.setQualityName(qualityName);
+        }
         String selectionMode = projectPublic.getSelectionMode();
         projectPublicVOYs.setSelectionMode(selectionMode);
         String serviceAmount = projectPublic.getServiceAmount();

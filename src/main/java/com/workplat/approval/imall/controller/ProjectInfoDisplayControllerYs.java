@@ -70,7 +70,6 @@ public class ProjectInfoDisplayControllerYs extends BaseWebController {
     @ResponseBody
     @RequestMapping(value = "/index")
     public GenericResult index(Page page, HttpServletRequest request/*, Model model*/) throws ParseException {
-        Map<String, Object> resultMap = new LinkedHashMap<>();
         String curPage = request.getParameter("curPage");
         if (StringUtils.isNotBlank(curPage)) {
             page.setCurPage(Integer.valueOf(curPage));
@@ -105,10 +104,9 @@ public class ProjectInfoDisplayControllerYs extends BaseWebController {
         }
         params.put("agencyRegisterBase.state", AgencyEnum.ENABLE.getState());
         Page<ProjectPublicVOYs> resultList = projectPublicYsService.projectPublicInfos(page,params);
-        resultMap.put("resultList", resultList);
 //        model.addAttribute("resultList",resultList);
 //        return "imall/projectinfo/project_info_display";
-        return SuccessResult.create().setData(resultMap);
+        return SuccessResult.create().setData(resultList);
     }
 
     /**

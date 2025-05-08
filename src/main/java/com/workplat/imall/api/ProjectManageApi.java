@@ -1,6 +1,7 @@
 package com.workplat.imall.api;
 
 
+import com.ruoyi.common.utils.SecurityUtils;
 import com.workplat.imall.entity.AgencyBase;
 import com.workplat.imall.entity.AgencyItem;
 import com.workplat.imall.entity.Qualification;
@@ -512,10 +513,11 @@ public class ProjectManageApi {
         if (now.before(deadline)) {
             return FailureResult.create("该项目还在报名中无法选取！");
         }
-        Map<String, String> resultMap = projectPublicService.randomSelectCheck(projectPublic);
+        //不需要过期判断
+        /*Map<String, String> resultMap = projectPublicService.randomSelectCheck(projectPublic);
         if (resultMap.containsKey("errMsg")) {
             return FailureResult.create(resultMap.get("errMsg"));
-        }
+        }*/
         return SuccessResult.create();
     }
 

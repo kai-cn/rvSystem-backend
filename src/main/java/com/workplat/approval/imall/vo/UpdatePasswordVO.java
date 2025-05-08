@@ -25,4 +25,8 @@ public class UpdatePasswordVO {
      * 新密码
      */
     private String passwordNew;
+
+    private String agencyId;
+
+    private String password;
 }

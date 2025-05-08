@@ -36,7 +36,7 @@ public class test {
             AgencyBaseVO agencyBaseVO = new AgencyBaseVO();
             BeanUtils.copyProperties(agencyBase, agencyBaseVO);
             //新增到dept表
-            Long deptId = deptService.insertDeptFromAgency(agencyBaseVO);
+            Long deptId = deptService.insertDeptFromAgency(agencyBase);
             LoginInfo loginInfo = loginInfoService.findByRelationId(agencyBase.getId());
             if(loginInfo != null){
                 LoginInfoVO loginInfoVO = new LoginInfoVO();

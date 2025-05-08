@@ -29,8 +29,8 @@ public class TimeUtil {
             return days;
         }
         Date date = projectPublicAudit.getAuditTime();
-        String entryClose = agencyItem.getEntryClose();
-        if(agencyItem!=null&&StringUtils.isNotBlank(entryClose)){
+        String entryClose;
+        if(agencyItem!=null && StringUtils.isNotBlank(entryClose = agencyItem.getEntryClose())){
             days = entryClose;
         }
         int addDay = 0;
@@ -60,8 +60,8 @@ public class TimeUtil {
         Date date = projectPublic.getProjectPublicAudit().getAuditTime();
         AgencyItem agencyItem = projectPublic.getAgencyItem();
         String days = "";
-        String entryClose = agencyItem.getEntryClose();
-        if(agencyItem!=null&& org.apache.commons.lang.StringUtils.isNotBlank(entryClose)){
+        String entryClose;
+        if(agencyItem!=null && org.apache.commons.lang.StringUtils.isNotBlank(entryClose = agencyItem.getEntryClose())){
             days = entryClose;
         }
         int addDay = 0;

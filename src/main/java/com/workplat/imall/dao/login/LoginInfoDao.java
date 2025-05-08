@@ -141,8 +141,8 @@ public class LoginInfoDao extends BaseDao<LoginInfo> {
                 " a.create_date as createDate, " +
                 " a.relation_id as baseId " +
                 " from imall_login a " +
-                " LEFT join imall_agency_base_info b on b.id = a.relation_id where a.relation_type = '0' AND b.IS_DELETED = '0' and a.IS_DELETED = '0' " +
-                " UNION  " +
+                " LEFT join imall_agency_base_info b on b.id = a.relation_id where  b.IS_DELETED = '0' and a.IS_DELETED = '0' )"  +
+                /*" UNION  " +
                 " select a.id as id ," +
                 " a.username as username," +
                 " b.unit_Name as name, " +
@@ -153,14 +153,14 @@ public class LoginInfoDao extends BaseDao<LoginInfo> {
                 " a.create_date as createDate, " +
                 " a.relation_id as baseId " +
                 " from imall_login a " +
-                " LEFT join imall_agency_register_info b on b.id = a.relation_id where a.relation_type = '1' and b.IS_DELETEd = '0' and a.IS_DELETED = '0' )" +
+                " LEFT join imall_agency_register_info b on b.id = a.relation_id where a.relation_type = '1' and b.IS_DELETEd = '0' and a.IS_DELETED = '0' )" +*/
                 " where 1=1";
         if(params.containsKey("name")){
             sql+=" and name like '%"+params.get("name")+"%'";
         }
-        if(params.containsKey("relationType")){
+        /*if(params.containsKey("relationType")){
             sql+=" and relationType = '"+params.get("relationType")+"'";
-        }
+        }*/
         if(params.containsKey("accountState")){
             sql+=" and accountState = '"+params.get("accountState")+"'";
         }
@@ -227,8 +227,8 @@ public class LoginInfoDao extends BaseDao<LoginInfo> {
                 " a.create_date as createDate, " +
                 " a.relation_id as baseId " +
                 " from imall_login a " +
-                " LEFT join imall_agency_base_info b on b.id = a.relation_id where a.relation_type = '0' AND b.IS_DELETED = '0' and a.IS_DELETED = '0' " +
-                " UNION  " +
+                " LEFT join imall_agency_base_info b on b.id = a.relation_id where  b.IS_DELETED = '0' and a.IS_DELETED = '0' )" +
+                /*" UNION  " +
                 " select a.id as id ," +
                 " a.username as username," +
                 " b.unit_Name as name, " +
@@ -239,14 +239,14 @@ public class LoginInfoDao extends BaseDao<LoginInfo> {
                 " a.create_date as createDate, " +
                 " a.relation_id as baseId " +
                 " from imall_login a " +
-                " LEFT join imall_agency_register_info b on b.id = a.relation_id where a.relation_type = '1' and b.IS_DELETEd = '0' and a.IS_DELETED = '0' )" +
+                " LEFT join imall_agency_register_info b on b.id = a.relation_id where a.relation_type = '1' and b.IS_DELETEd = '0' and a.IS_DELETED = '0' )" +*/
                 " ) WHERE 1=1 ";
         if(params.containsKey("name")){
             sql+=" and name like '%"+params.get("name")+"%'";
         }
-        if(params.containsKey("relationType")){
+        /*if(params.containsKey("relationType")){
             sql+=" and relationType = '"+params.get("relationType")+"'";
-        }
+        }*/
         if(params.containsKey("accountState")){
             sql+=" and accountState = '"+params.get("accountState")+"'";
         }

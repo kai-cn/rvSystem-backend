@@ -51,6 +51,7 @@ public class RegisterServiceImpl implements RegisterService{
     private SysRegisterService sysRegisterService;
 
 
+    @Transactional(rollbackFor = Exception.class)
     @Override
     public void register(RegisterVO registerVO) throws Exception {
         try{
@@ -60,7 +61,7 @@ public class RegisterServiceImpl implements RegisterService{
             }
             AgencyBase agencyBase = agencyService.save(agencyBaseVO);
             //新增到dept表
-            Long deptId = deptService.insertDeptFromAgency(agencyBaseVO);
+            Long deptId = deptService.insertDeptFromAgency(agencyBase);
             registerVO.getAgencyQualificationVOS().forEach(e->{
                 e.setAgencyId(agencyBase.getId());
                 agencyQualificationService.save(e);
@@ -77,7 +78,8 @@ public class RegisterServiceImpl implements RegisterService{
             //保存到user表
             sysRegisterService.registerAgencyUser(loginInfoVO, deptId, agencyBase.getLinkManEmail());
         }catch (Exception e){
-            throw new Exception("注册失败！");
+            e.printStackTrace();
+            throw new Exception("注册失败！原因：" + e.getMessage());
         }
 
     }
@@ -139,7 +141,7 @@ public class RegisterServiceImpl implements RegisterService{
             AgencyBaseVO agencyBaseVO = new AgencyBaseVO();
             BeanUtils.copyProperties(agencyBase, agencyBaseVO);
             //新增到dept表
-            Long deptId = deptService.insertDeptFromAgency(agencyBaseVO);
+            Long deptId = deptService.insertDeptFromAgency(agencyBase);
             LoginInfo loginInfo = loginInfoService.findByRelationId(agencyBase.getId());
             if(loginInfo != null){
                 LoginInfoVO loginInfoVO = new LoginInfoVO();

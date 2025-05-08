@@ -8,6 +8,7 @@ import com.workplat.approval.base.SessionModel;
 import com.workplat.approval.controller.BaseWebController;
 import com.workplat.approval.entity.GlobalDictionary;
 import com.workplat.approval.file.service.FileEntityService;
+import com.workplat.approval.imall.vo.UpdatePasswordVO;
 import com.workplat.approval.manage.system.DictionaryService;
 import com.workplat.approval.manage.system.impl.CacheDict;
 import com.workplat.cache.CacheProperties;
@@ -45,10 +46,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.util.CollectionUtils;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import javax.annotation.Resource;
@@ -249,33 +247,34 @@ public class AgencyAuditController extends BaseWebController {
     /**
      * 重置机构密码
      *
-     * @param agencyId AgencyBaseId
+     * @param
      * @return
      */
     @RequestMapping(value = "/reset/password")
     @ResponseBody
-    public GenericResult resetPassword(String agencyId) {
-        return setPassword(agencyId, "111111");
+    public GenericResult resetPassword(@RequestBody UpdatePasswordVO updatePasswordVO) {
+        updatePasswordVO.setPassword("111111");
+        return setPassword(updatePasswordVO);
     }
 
     /**
      * 重置机构密码
      *
-     * @param agencyId AgencyBaseId
+     * @param
      * @return
      */
     @RequestMapping(value = "/set/password")
     @ResponseBody
-    public GenericResult setPassword(String agencyId, String password) {
-        LoginInfo loginInfo = loginInfoService.findByRelationId(agencyId);
+    public GenericResult setPassword(@RequestBody UpdatePasswordVO updatePasswordVO) {
+        LoginInfo loginInfo = loginInfoService.findByRelationId(updatePasswordVO.getAgencyId());
         if (loginInfo == null) {
             return FailureResult.create("未找到该用户。");
         } else {
-            String encodedPassword = MD5Util.MD5Encode(password);
+            String encodedPassword = MD5Util.MD5Encode(updatePasswordVO.getPassword());
             loginInfo.setPassword(encodedPassword);
             loginInfoService.update(loginInfo);
             //更新user表
-            sysRegisterService.updateAgencyUser(agencyId, password);
+            sysRegisterService.updateAgencyUser(updatePasswordVO.getAgencyId(), updatePasswordVO.getPassword());
             return SuccessResult.create();
         }
     }
@@ -309,7 +308,7 @@ public class AgencyAuditController extends BaseWebController {
                                       @RequestParam(value = "failReason") String failReason) {
         AgencyReviewInfo agencyReviewInfo = agencyReviewInfoService.findById(auditId);
         agencyReviewInfo.setPersonId(SecurityUtils.getUserId().toString());
-        agencyReviewInfo.setPersonName(SecurityUtils.getUsername());
+        agencyReviewInfo.setPersonName(SecurityUtils.getLoginUser().getUser().getNickName());
         agencyReviewInfo.setReason(failReason);
         agencyReviewInfoService.failed(agencyReviewInfo);
 //        messageUtil.agencyFailMessage(auditAgencyBaseVO, failReason);

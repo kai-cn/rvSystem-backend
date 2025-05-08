@@ -5,6 +5,7 @@ import java.util.List;
 //import com.baomidou.mybatisplus.extension.service.IService;
 import com.ruoyi.framework.web.domain.TreeSelect;
 import com.ruoyi.project.system.domain.SysDept;
+import com.workplat.imall.entity.AgencyBase;
 import com.workplat.imall.vo.AgencyBaseVO;
 
 /**
@@ -125,5 +126,5 @@ public interface ISysDeptService /*extends IService<SysDept>*/
      */
     public int deleteDeptById(Long deptId);
 
-    Long insertDeptFromAgency(AgencyBaseVO agencyBaseVO);
+    Long insertDeptFromAgency(AgencyBase agencyBase);
 }

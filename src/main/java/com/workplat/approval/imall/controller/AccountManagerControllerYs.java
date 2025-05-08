@@ -46,7 +46,6 @@ public class AccountManagerControllerYs extends BaseWebController {
     @ResponseBody
     @RequestMapping(value = "/indexys")
     public GenericResult indexys(Page page, HttpServletRequest request, Model model){
-        Map<String, Object> resultMap = new LinkedHashMap<>();
         String curPage = request.getParameter("curPage");
         if (StringUtils.isNotBlank(curPage)) {
             page.setCurPage(Integer.valueOf(curPage));
@@ -79,8 +78,7 @@ public class AccountManagerControllerYs extends BaseWebController {
             params.put("accountState",accountState);
         }
         Page<AccountVO> resultList = loginInfoService.queryAllAccountsYs(page,params);
-        resultMap.put("resultList", resultList);
-        return SuccessResult.create().setData(resultMap);
+        return SuccessResult.create().setData(resultList);
 //        model.addAttribute("resultList",resultList);
 //        return "imall/accountmanage/account_manage_ys";
     }
@@ -167,7 +165,7 @@ public class AccountManagerControllerYs extends BaseWebController {
         String accountId = request.getParameter("id");
         String forbiddenDuration = request.getParameter("forbiddenDuration");
         String forbiddenReason = request.getParameter("forbiddenReason");
-        String userName = SecurityUtils.getUsername();
+        String userName = SecurityUtils.getLoginUser().getUser().getNickName();
 //        String userName = getSessionModel().getName();
         try {
             loginInfoService.accountForbidden(accountId);
@@ -188,7 +186,7 @@ public class AccountManagerControllerYs extends BaseWebController {
     public GenericResult accountDisable(HttpServletRequest request){
         String accountId = request.getParameter("id");
         String forbiddenReason = request.getParameter("forbiddenReason");
-        String userName = SecurityUtils.getUsername();
+        String userName = SecurityUtils.getLoginUser().getUser().getNickName();
 //        String userName = getSessionModel().getName();
         try {
             loginInfoService.accountForbidden(accountId);
