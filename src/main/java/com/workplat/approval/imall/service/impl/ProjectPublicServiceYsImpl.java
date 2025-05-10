@@ -162,7 +162,7 @@ public class ProjectPublicServiceYsImpl implements ProjectPublicYsService {
                 projectPublicAudit.setPersonId(SecurityUtils.getUserId().toString());
                 projectPublicAudit.setPersonName(SecurityUtils.getLoginUser().getUser().getNickName());
                 projectPublicAudit.setAdopt(AuditEnum.AUDIT_PASS.getState());
-                projectPublicAudit.setAuditTime(new Date());
+                projectPublicAudit.setAuditTime(new Date());//审核时间
                 projectPublicAuditService.saveAudit(projectPublicAudit);
 
                 projectPublic.setProjectPublicAudit(projectPublicAudit);
@@ -172,8 +172,7 @@ public class ProjectPublicServiceYsImpl implements ProjectPublicYsService {
                     //3.发送邀请
                     projectInviteServiceYs.saveInviteBySelect(projectPublic);
                 }catch (Exception e){
-                    e.printStackTrace();
-                    throw new Exception("审核和发送邀请失败！");
+                    throw new Exception("发送邀请失败！");
                 }
 
                 //生成默认的审核信息
@@ -197,7 +196,6 @@ public class ProjectPublicServiceYsImpl implements ProjectPublicYsService {
             }
 
         }catch (Exception e){
-            e.printStackTrace();
             throw new Exception("保存信息失败！");
         }
     }

@@ -510,9 +510,9 @@ public class ProjectManageApi {
         ProjectPublic projectPublic = projectPublicService.findById(projectId);
         Date now = new Date();
         Date deadline = TimeUtil.timeCalculationDate(projectPublic);
-        if (now.before(deadline)) {
+        /*if (now.before(deadline)) {
             return FailureResult.create("该项目还在报名中无法选取！");
-        }
+        }*/
         //不需要过期判断
         /*Map<String, String> resultMap = projectPublicService.randomSelectCheck(projectPublic);
         if (resultMap.containsKey("errMsg")) {
@@ -577,7 +577,7 @@ public class ProjectManageApi {
         // new end
         ProjectPublic projectPublic = projectPublicService.findById(projectId);
         try {
-            //更新这项目状态为进行中
+            //更新这项目状态为进行中 > 选取结束
             projectPublicService.selectAgency(projectPublic, inviteId);
             //3.记录选取信息
             logInfoService.recordLog(inviteId, weiTuoId, SelectEnum.RANDOM_SELECTION.getCode());

@@ -36,25 +36,28 @@ public class AgencyDaoYs extends BaseDao<AgencyBase> {
         if(params.containsKey("starRating")){
             sql+=" and b.star_rating >= "+params.get("starRating");
         }
-        String qualificationLevel = params.get("qualificationLevel").toString();
-        if("1".equals(qualificationLevel)){
-            //甲级
-            sql+=" and b.qualification_level ='1' ";
-        } else if("2".equals(qualificationLevel)){
-            //甲1级包括甲级，甲1级
-            sql+=" and b.qualification_level in ('1','2') ";
-        } else if("3".equals(qualificationLevel)){
-            //甲2级包括甲级，甲1级，甲2级
-            sql+=" and b.qualification_level in ('1','2','3') ";
-        } else if("4".equals(qualificationLevel)){
-            //乙级包括甲级，甲1级，甲2级，乙级
-            sql+=" and b.qualification_level in ('1','2','3','4') ";
-        }else if("5".equals(qualificationLevel)){
-            //丙级包括甲级，甲1级，甲2级，乙级，丙级
-            sql+=" and b.qualification_level in ('1','2','3','4','5') ";
-        }else if("6".equals(qualificationLevel)){
-            //丁级包括甲级，甲1级，甲2级，乙级，丙级，丁级
-            sql+=" and b.qualification_level in ('1','2','3','4','5','6') ";
+        Object obj = params.get("qualificationLevel");
+        String qualificationLevel;
+        if(obj != null && StringUtils.isNotBlank(qualificationLevel = obj.toString())){
+            if("1".equals(qualificationLevel)){
+                //甲级
+                sql+=" and b.qualification_level ='1' ";
+            } else if("2".equals(qualificationLevel)){
+                //甲1级包括甲级，甲1级
+                sql+=" and b.qualification_level in ('1','2') ";
+            } else if("3".equals(qualificationLevel)){
+                //甲2级包括甲级，甲1级，甲2级
+                sql+=" and b.qualification_level in ('1','2','3') ";
+            } else if("4".equals(qualificationLevel)){
+                //乙级包括甲级，甲1级，甲2级，乙级
+                sql+=" and b.qualification_level in ('1','2','3','4') ";
+            }else if("5".equals(qualificationLevel)){
+                //丙级包括甲级，甲1级，甲2级，乙级，丙级
+                sql+=" and b.qualification_level in ('1','2','3','4','5') ";
+            }else if("6".equals(qualificationLevel)){
+                //丁级包括甲级，甲1级，甲2级，乙级，丙级，丁级
+                sql+=" and b.qualification_level in ('1','2','3','4','5','6') ";
+            }
         }
 
         if(params.containsKey("isLocalCompany")){

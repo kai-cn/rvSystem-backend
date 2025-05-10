@@ -1,5 +1,6 @@
 package com.workplat.approval.imall.service.impl;
 
+import com.ruoyi.common.utils.SecurityUtils;
 import com.workplat.approval.file.service.FileEntityService;
 import com.workplat.approval.imall.constant.ImallConstant;
 import com.workplat.approval.imall.dao.MessageInfoDao;
@@ -23,6 +24,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.text.SimpleDateFormat;
 import java.util.*;
+import java.util.stream.Collectors;
 
 @Transactional
 @Service
@@ -96,22 +98,33 @@ public class MessageInfoServiceYsImpl implements MessageInfoServiceYs {
     @Override
     public void save(ImallMessageInfoVo imallMessageInfoVo) {
         //多个接收者用","分隔开
-        String receiverIds = imallMessageInfoVo.getReceiverId();
-        String[] receiverIdArr = receiverIds.split(",");
-        List<ImallMessageInfo> list = new ArrayList<>();
-        //放到list中后批量保存
-        for (String s : receiverIdArr) {
-            ImallMessageInfo imallMessageInfo = new ImallMessageInfo();
-            imallMessageInfo.setCreateDate(new Date());
-            imallMessageInfo.setContent(imallMessageInfoVo.getContent());
-            imallMessageInfo.setReceiverId(s);
-            imallMessageInfo.setSenderName(imallMessageInfoVo.getSender());
-            imallMessageInfo.setSenderId(imallMessageInfoVo.getSenderId());
-            imallMessageInfo.setStatus(ImallConstant.MESSAGE_STATE_0);
-            imallMessageInfo.setState(ImallConstant.MESSAGE_STATE_0);
-            list.add(imallMessageInfo);
+        List<String> receiverIdArr = imallMessageInfoVo.getReceiverId();
+        if(receiverIdArr != null && !receiverIdArr.isEmpty()) {
+            /*String[] receiverIdArr;
+            if(receiverIds.contains(",")) {
+                receiverIdArr = receiverIds.split(",");
+            } else {
+                receiverIdArr = new String[]{receiverIds};
+            }*/
+            receiverIdArr = receiverIdArr.stream().distinct().collect(Collectors.toList());
+            //发送者为当前登录人
+            String nickName = SecurityUtils.getLoginUser().getUser().getNickName();
+            String agencyId = SecurityUtils.getLoginUser().getUser().getAgencyId();
+            List<ImallMessageInfo> list = new ArrayList<>();
+            //放到list中后批量保存
+            for (String s : receiverIdArr) {
+                ImallMessageInfo imallMessageInfo = new ImallMessageInfo();
+                imallMessageInfo.setCreateDate(new Date());
+                imallMessageInfo.setContent(imallMessageInfoVo.getContent());
+                imallMessageInfo.setReceiverId(s);
+                imallMessageInfo.setSenderName(nickName);
+                imallMessageInfo.setSenderId(agencyId);
+                imallMessageInfo.setStatus(ImallConstant.MESSAGE_STATE_0);
+                imallMessageInfo.setState(ImallConstant.MESSAGE_STATE_0);
+                list.add(imallMessageInfo);
+            }
+            messageInfoDao.saveAll(list);
         }
-        messageInfoDao.saveAll(list);
     }
 
     @Override

@@ -27,10 +27,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 /**
  * 中介超市消息中心接口
@@ -47,6 +44,9 @@ public class MessageInfoYsApi {
     private FileEntityService fileEntityService;
     @Autowired
     private YsFileApi ysFileApi;
+
+    private String ysrmzfbgs = "7f0000010000000072c7c80f000001d6";
+    private static List<String> receiverIdAdmin = new ArrayList<>(Arrays.asList("7f0000010000000072c7c80f000001d6","7f000001000000004d548874000002c8","7f00000100000000464a90c2ffffff85"));
 
     /**
      * 获取当前用户收到的消息
@@ -138,7 +138,7 @@ public class MessageInfoYsApi {
             return FailureResult.create("接受用户信息错误，请重新登录后重试");
         }*/
         ImallMessageInfo imallMessageInfo = new ImallMessageInfo();
-        imallMessageInfoVo.setReceiverId("7f0000010000000072c7c80f000001d6");//玉山县人民政府办公室
+        imallMessageInfo.setReceiverId(ysrmzfbgs);//管理员设为玉山县人民政府办公室 3个玉山的账号
 
         BeanUtils.copyProperties(imallMessageInfoVo, imallMessageInfo);
         imallMessageInfo.setSenderName(imallMessageInfoVo.getSender());
@@ -174,8 +174,8 @@ public class MessageInfoYsApi {
         if (EmptyUtil.isEmpty(imallMessageInfoVo.getSender())) {
             return FailureResult.create("接受用户信息错误，请重新登录后重试");
         }
-        ImallMessageInfo imallMessageInfo = new ImallMessageInfo();
-        String userInfo = RMCUtils.userInfo(senderId);
+        imallMessageInfoVo.setSender(SecurityUtils.getLoginUser().getUser().getNickName());
+        /*String userInfo = RMCUtils.userInfo(senderId);
         JSONObject json = JSON.parseObject(userInfo);
         if (json.containsKey("data")) {
             JSONObject data = json.getJSONObject("data");
@@ -183,17 +183,25 @@ public class MessageInfoYsApi {
                 imallMessageInfoVo.setSender(data.getString("name"));
 //                imallMessageInfo.setSenderName(data.getString("name"));
             }
-        }
+        }*/
         //接受用户id,是zhongjie管理员
-        String adminId = CacheProperties.propertiesMap.get("IMALL.ADMINS");
+        /*String adminId = CacheProperties.propertiesMap.get("IMALL.ADMINS");
         if (EmptyUtil.isEmpty(adminId)) {
             return FailureResult.create("接受用户信息错误，请重新登录后重试");
+        }*/
+
+        for (String receiverId : receiverIdAdmin) {
+            ImallMessageInfo imallMessageInfo = new ImallMessageInfo();
+            imallMessageInfo.setReceiverId(receiverId);//管理员设为玉山县人民政府办公室 3个玉山的账号
+
+            BeanUtils.copyProperties(imallMessageInfoVo, imallMessageInfo);
+            imallMessageInfo.setSenderName(imallMessageInfoVo.getSender());
+            imallMessageInfo.setCreateDate(new Date());
+            imallMessageInfo.setStatus(ImallConstant.MESSAGE_STATE_0);
+            imallMessageInfo.setState(ImallConstant.MESSAGE_STATE_0);
+            String messageId = messageInfoServiceYs.saveInfo(imallMessageInfo);
+            saveUploadFile(messageId, file);
         }
-        imallMessageInfoVo.setReceiverId(adminId);
-        BeanUtils.copyProperties(imallMessageInfoVo, imallMessageInfo);
-        imallMessageInfo.setSenderName(imallMessageInfoVo.getSender());
-        String messageId = messageInfoServiceYs.saveInfo(imallMessageInfo);
-        saveUploadFile(messageId, file);
         return SuccessResult.create().setAttr("message", "保存成功。");
     }
 

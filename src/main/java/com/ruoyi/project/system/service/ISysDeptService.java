@@ -127,4 +127,6 @@ public interface ISysDeptService /*extends IService<SysDept>*/
     public int deleteDeptById(Long deptId);
 
     Long insertDeptFromAgency(AgencyBase agencyBase);
+
+    List<AgencyBase> selectAgencyList();
 }

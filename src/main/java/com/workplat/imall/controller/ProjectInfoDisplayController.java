@@ -20,12 +20,15 @@ import com.workplat.imall.vo.manage.AuditAgencyBaseVO;
 import com.workplat.imall.vo.manage.AuditAuthVO;
 import com.workplat.imall.vo.manage.AuditQualityVO;
 import com.workplat.imall.vo.manage.BaseInfoVO;
+import com.workplat.restapi.model.GenericResult;
+import com.workplat.restapi.model.SuccessResult;
 import org.apache.commons.lang.StringUtils;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseBody;
 
 import javax.servlet.http.HttpServletRequest;
 import java.util.ArrayList;
@@ -67,7 +70,7 @@ public class ProjectInfoDisplayController {
      */
     @RequestMapping(value = "/index")
     public String index(Page page, HttpServletRequest request, Model model){
-        page.setPer(15);
+        page.setPer(10);
         Map<String,Object> params = new HashMap<>(16);
         String projectName = request.getParameter("projectName");
         String purchaseNumber = request.getParameter("purchaseNumber");
@@ -148,12 +151,14 @@ public class ProjectInfoDisplayController {
     /**
      * 取消报名
      */
+    @ResponseBody
     @RequestMapping("/agency/update/enrollmentStatus")
-    public void updateEnrollmentStatus(Page page, HttpServletRequest request, Model model) {
+    public GenericResult updateEnrollmentStatus(Page page, HttpServletRequest request, Model model) {
         String projectInviteId = request.getParameter("projectInviteId");
         ProjectInvite projectInvite = projectInviteService.findById(projectInviteId);
         projectInvite.setEnrollmentStatus("0");
         projectInviteService.update(projectInvite);
+       return SuccessResult.create();
     }
 
 

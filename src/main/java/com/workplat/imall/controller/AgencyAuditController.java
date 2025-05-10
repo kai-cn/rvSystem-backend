@@ -132,7 +132,7 @@ public class AgencyAuditController extends BaseWebController {
         if (StringUtils.isNotBlank(perPage)) {
             page.setPer(Integer.valueOf(perPage));
         } else {
-            page.setPer(15);
+            page.setPer(10);
         }
 
         Map<String, Object> params = new HashMap<>(16);
@@ -233,11 +233,11 @@ public class AgencyAuditController extends BaseWebController {
     @RequestMapping(value = "/approval", produces = "application/json;charset=utf-8")
     @ResponseBody
     public GenericResult approval(@RequestParam(value = "auditId") String auditId) {
-        String userId = getSessionModel().getId();
+        String userId = SecurityUtils.getUserId().toString();
         auditAgencyBaseVO = auditAgencyBaseVOMap.get(userId);
         AgencyReviewInfo agencyReviewInfo = agencyReviewInfoService.findById(auditId);
-        agencyReviewInfo.setPersonId(getSessionModel().getId());
-        agencyReviewInfo.setPersonName(getSessionModel().getName());
+        agencyReviewInfo.setPersonId(SecurityUtils.getUserId().toString());
+        agencyReviewInfo.setPersonName(SecurityUtils.getLoginUser().getUser().getNickName());
         agencyReviewInfoService.approval(agencyReviewInfo);
         messageUtil.agencyApprovalMessage(auditAgencyBaseVO);
         return SuccessResult.create();
@@ -325,11 +325,11 @@ public class AgencyAuditController extends BaseWebController {
     @ResponseBody
     public GenericResult qualityApproval(@RequestParam(value = "auditId") String auditId,
                                          @RequestParam(value = "qualificationName") String qualificationName) {
-        String userId = getSessionModel().getId();
+        String userId = SecurityUtils.getUserId().toString();
         auditAgencyBaseVO = auditAgencyBaseVOMap.get(userId);
         AgencyQualityAudit agencyQualityAudit = agencyQualityAuditService.findById(auditId);
-        agencyQualityAudit.setPersonName(getSessionModel().getName());
-        agencyQualityAudit.setPersonId(getSessionModel().getId());
+        agencyQualityAudit.setPersonName(SecurityUtils.getLoginUser().getUser().getNickName());
+        agencyQualityAudit.setPersonId(SecurityUtils.getUserId().toString());
         agencyQualityAuditService.approval(agencyQualityAudit);
         messageUtil.qualificationApprovalMessage(auditAgencyBaseVO, qualificationName);
         return SuccessResult.create();
@@ -365,11 +365,11 @@ public class AgencyAuditController extends BaseWebController {
     public GenericResult qualFailedReason(@RequestParam(value = "auditId") String auditId,
                                           @RequestParam(value = "failReason") String failReason,
                                           @RequestParam(value = "qualificationName") String qualificationName) {
-        String userId = getSessionModel().getId();
+        String userId = SecurityUtils.getUserId().toString();
         auditAgencyBaseVO = auditAgencyBaseVOMap.get(userId);
         AgencyQualityAudit agencyQualityAudit = agencyQualityAuditService.findById(auditId);
-        agencyQualityAudit.setPersonId(getSessionModel().getId());
-        agencyQualityAudit.setPersonName(getSessionModel().getName());
+        agencyQualityAudit.setPersonId(SecurityUtils.getUserId().toString());
+        agencyQualityAudit.setPersonName(SecurityUtils.getLoginUser().getUser().getNickName());
         agencyQualityAudit.setReason(failReason);
         agencyQualityAuditService.failed(agencyQualityAudit);
         messageUtil.qualificationFailMessage(auditAgencyBaseVO, qualificationName, failReason);
@@ -490,7 +490,7 @@ public class AgencyAuditController extends BaseWebController {
         AuditAgencyBaseVO auditAgencyBaseVO = convertToVO(agencyBase);
         LoginUser loginUser = SecurityUtils.getLoginUser();
         SysUser user = loginUser.getUser();
-//        String userId = getSessionModel().getId();
+//        String userId = SecurityUtils.getUserId().toString();
 //        synchronized (this) {
 //            auditAgencyBaseVOMap.put(userId, auditAgencyBaseVO);
 //        }
@@ -541,7 +541,7 @@ public class AgencyAuditController extends BaseWebController {
         resultMap.put("currency", currency);
         return SuccessResult.create().setData(resultMap);
 
-//        String id = getSessionModel().getId();
+//        String id = SecurityUtils.getUserId().toString();
 //        auditAgencyBaseVO = auditAgencyBaseVOMap.get(id);
 
         /*String departmentOfLogin = getSessionModel().getBureauCode();
@@ -561,7 +561,7 @@ public class AgencyAuditController extends BaseWebController {
     @ResponseBody
     @RequestMapping(value = "/qualification/detail")
     public GenericResult qualificationDetail(HttpServletRequest request, Model model) {
-//        String userId = getSessionModel().getId();
+//        String userId = SecurityUtils.getUserId().toString();
 //        auditAgencyBaseVO = auditAgencyBaseVOMap.get(userId);
         //需要更新数据状态
         /*String id = request.getParameter("id");
@@ -612,7 +612,7 @@ public class AgencyAuditController extends BaseWebController {
         AuditAgencyBaseVO auditAgencyBaseVO = convertToVO(agencyBase);
         resultMap.put("agencyBase", auditAgencyBaseVO);
         return SuccessResult.create().setData(resultMap);
-        /*String userId = getSessionModel().getId();
+        /*String userId = SecurityUtils.getUserId().toString();
         auditAgencyBaseVO = auditAgencyBaseVOMap.get(userId);
         model.addAttribute("agencyBase", auditAgencyBaseVO);
         return "imall/audit/audit_auth_detail";*/
@@ -736,7 +736,7 @@ public class AgencyAuditController extends BaseWebController {
     @RequestMapping(value = "/detail")
     @ResponseBody
     public GenericResult auditDetail(HttpServletRequest request, Model model) {
-        /*String userId = getSessionModel().getId();
+        /*String userId = SecurityUtils.getUserId().toString();
         auditAgencyBaseVO = auditAgencyBaseVOMap.get(userId);
         model.addAttribute("agencyBase", auditAgencyBaseVO);
         return "imall/audit/audit_detail";*/

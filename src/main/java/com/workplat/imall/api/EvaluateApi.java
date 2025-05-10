@@ -107,7 +107,7 @@ public class EvaluateApi extends BaseWebController {
         int count = commonEvaluateService.countByAgencyAllScore(scoreMap);
         //分页
         Page page = new Page();
-        page.setPer(5);
+        page.setPer(10);
         page.setCurPage(1);
         List<CommonEvaluateDataVo> agencyAllScore = commonEvaluateService.findByAgencyAllScore(page, scoreMap);
         //机构信息

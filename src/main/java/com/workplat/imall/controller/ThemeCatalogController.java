@@ -1,6 +1,7 @@
 package com.workplat.imall.controller;
 
 import com.google.common.collect.Maps;
+import com.ruoyi.common.utils.SecurityUtils;
 import com.workplat.approval.controller.BaseWebController;
 import com.workplat.common.Page;
 import com.workplat.imall.entity.AgencyBase;
@@ -56,7 +57,7 @@ public class ThemeCatalogController extends BaseWebController {
      */
     @RequestMapping(value = "/index")
     public String manage(Page page, HttpServletRequest request, Model model) {
-        page.setPer(15);
+        page.setPer(10);
         Map<String, Object> params = new HashMap<>(16);
         params.put("IS_deleted", false);
         String catalogName = request.getParameter("catalogName");
@@ -92,7 +93,7 @@ public class ThemeCatalogController extends BaseWebController {
     @RequestMapping(value = "/item/add/json")
     @ResponseBody
     public GenericResult itemAdd(ThemeCatalog themeCatalog, HttpServletRequest request, Model model) {
-        themeCatalog.setCreateBy(getSessionModel().getName());
+        themeCatalog.setCreateBy(SecurityUtils.getLoginUser().getUser().getNickName());
         intermediaryThemeService.save(themeCatalog);
         return SuccessResult.create();
     }

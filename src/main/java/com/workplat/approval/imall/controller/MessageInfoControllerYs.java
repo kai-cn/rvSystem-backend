@@ -1,5 +1,6 @@
 package com.workplat.approval.imall.controller;
 
+import com.ruoyi.common.utils.SecurityUtils;
 import com.workplat.approval.controller.BaseWebController;
 import com.workplat.approval.imall.entity.ImallMessageInfo;
 import com.workplat.approval.imall.service.MessageInfoServiceYs;
@@ -63,8 +64,8 @@ public class MessageInfoControllerYs extends BaseWebController {
     @RequestMapping("/inbox")
     public String inbox(Model model, Page page, String senderName, String content) {
         page.setPer(10);
-        Page<ImallMessageInfoVo> list = messageInfoServiceYs.listInbox(page, senderName, content, getSessionModel().getId());
-        String id = getSessionModel().getId();
+        Page<ImallMessageInfoVo> list = messageInfoServiceYs.listInbox(page, senderName, content, SecurityUtils.getUserId().toString());
+        String id = SecurityUtils.getUserId().toString();
         model.addAttribute("userId", id);
         model.addAttribute("resultLists", list);
         return "/imall/message/message_inbox";
@@ -91,9 +92,12 @@ public class MessageInfoControllerYs extends BaseWebController {
      */
     @RequestMapping("/getUserInfo")
     @ResponseBody
-    public GenericResult getUserInfo(@RequestBody String userType) {
+    public GenericResult getUserInfo(@RequestBody(required = false) String userType) {
         JSONArray result = messageInfoServiceYs.queryUserMap(userType);
-        return SuccessResult.create().setData(result);
+        if(!result.isEmpty()) {
+            return SuccessResult.create().setData(result);
+        }
+        return SuccessResult.create();
     }
 
     /**
@@ -104,13 +108,10 @@ public class MessageInfoControllerYs extends BaseWebController {
      */
     @RequestMapping("/save")
     @ResponseBody
-    public GenericResult save(ImallMessageInfoVo imallMessageInfoVo) {
+    public GenericResult save(@RequestBody ImallMessageInfoVo imallMessageInfoVo) {
         if (imallMessageInfoVo == null) {
             return FailureResult.create("数据异常，保存失败。");
         } else {
-            //发送者为当前登录人
-            imallMessageInfoVo.setSender(getSessionModel().getName());
-            imallMessageInfoVo.setSenderId(getSessionModel().getId());
             messageInfoServiceYs.save(imallMessageInfoVo);
             return SuccessResult.create().setAttr("message", "保存成功。");
         }

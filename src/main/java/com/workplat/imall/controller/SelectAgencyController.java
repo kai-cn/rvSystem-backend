@@ -38,7 +38,7 @@ public class SelectAgencyController {
      */
 //    @RequestMapping(value = "/random/index")
 //    public String randomSelectAgencyIndex(Page page, HttpServletRequest request, Model model){
-//        page.setPer(15);
+//        page.setPer(10);
 //        Map<String,String> params = new HashMap<>(16);
 //        String projectName = request.getParameter("projectName");
 //        String purchaseNumber = request.getParameter("purchaseNumber");

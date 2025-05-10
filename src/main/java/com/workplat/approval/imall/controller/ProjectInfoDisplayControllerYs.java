@@ -78,7 +78,7 @@ public class ProjectInfoDisplayControllerYs extends BaseWebController {
         if (StringUtils.isNotBlank(perPage)) {
             page.setPer(Integer.valueOf(perPage));
         } else {
-            page.setPer(15);
+            page.setPer(10);
         }
         Map<String,Object> params = new HashMap<>(16);
         String projectName = request.getParameter("projectName");
@@ -118,7 +118,7 @@ public class ProjectInfoDisplayControllerYs extends BaseWebController {
      */
     @RequestMapping(value = "/overdue/project")
     public String overdueProject(Page page, HttpServletRequest request, Model model) throws ParseException {
-        page.setPer(15);
+        page.setPer(10);
         String curPage = request.getParameter("curPage");
         if(StringUtils.isNotBlank(curPage)){
             page.setCurPage(Integer.valueOf(curPage));

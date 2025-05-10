@@ -93,7 +93,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 		where agency_id=#{agencyId} and del_flag = '0'
 	</select>
 
-	<insert id="insertDept" parameterType="SysDept">
+    <insert id="insertDept" parameterType="SysDept">
 	    <selectKey keyProperty="deptId" order="BEFORE" resultType="Long">
 			select seq_sys_dept.nextval as deptId from DUAL
 		</selectKey>
@@ -167,5 +167,10 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 	<delete id="deleteDeptById" parameterType="Long">
 		update sys_dept set del_flag = '2' where dept_id = #{deptId}
 	</delete>
+
+	<select id="selectAgencyList" resultType="com.workplat.imall.entity.AgencyBase">
+		SELECT b.* FROM IMALL_AGENCY_BASE_INFO b LEFT JOIN SYS_DEPT d on b.id = d.AGENCY_ID WHERE IS_DELETED = 0 and CREATE_DATE
+		<![CDATA[ < ]]> TO_DATE('2025-05-01', 'YYYY-MM-DD') and DEPT_ID is null;
+	</select>
 
 </mapper>

@@ -51,7 +51,7 @@ public class EvaluateMetaDataController extends BaseWebController {
     @RequestMapping(value = "/index")
     public String manage(Page page, HttpServletRequest request, Model model) {
 
-        page.setPer(15);
+        page.setPer(10);
 
         Map<String, Object> params = new HashMap<>(16);
         params.put("IS_deleted", false);
@@ -107,7 +107,7 @@ public class EvaluateMetaDataController extends BaseWebController {
     @ResponseBody
     public GenericResult itemAdd(EvaluateMetaData evaluateMetaData, HttpServletRequest request, Model model) {
         SessionModel sessionModel = (SessionModel) request.getSession().getAttribute(Constants.RISEUSER);
-//        String name = getSessionModel().getName();
+//        String name = SecurityUtils.getLoginUser().getUser().getNickName();
         evaluateMetaData.setCreateBy(sessionModel.getName());
         evaluatemetadataservice.save(evaluateMetaData);
         return SuccessResult.create();

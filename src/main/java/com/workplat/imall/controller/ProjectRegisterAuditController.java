@@ -1,5 +1,6 @@
 package com.workplat.imall.controller;
 
+import com.ruoyi.common.utils.SecurityUtils;
 import com.workplat.approval.base.SessionModel;
 import com.workplat.approval.controller.BaseWebController;
 import com.workplat.cache.CacheProperties;
@@ -62,7 +63,7 @@ public class ProjectRegisterAuditController extends BaseWebController {
             model.addAttribute("isAdmin", false);
         }
 
-        page.setPer(15);
+        page.setPer(10);
         Map<String,Object> params = new HashMap<>(16);
         String unitName = request.getParameter("unitName");
         if(StringUtils.isNotBlank(unitName)){
@@ -117,8 +118,8 @@ public class ProjectRegisterAuditController extends BaseWebController {
         //审核通过
         projectAudit.setAdopt("1");
         projectAudit.setAuditTime(new Date());
-        projectAudit.setPersonId(getSessionModel().getId());
-        projectAudit.setPersonName(getSessionModel().getName());
+        projectAudit.setPersonId(SecurityUtils.getUserId().toString());
+        projectAudit.setPersonName(SecurityUtils.getLoginUser().getUser().getNickName());
         projectAuditService.update(projectAudit);
         return SuccessResult.create();
     }
@@ -153,8 +154,8 @@ public class ProjectRegisterAuditController extends BaseWebController {
         projectAudit.setAdopt("2");
         projectAudit.setReason(reason);
         projectAudit.setAuditTime(new Date());
-        projectAudit.setPersonId(getSessionModel().getId());
-        projectAudit.setPersonName(getSessionModel().getName());
+        projectAudit.setPersonId(SecurityUtils.getUserId().toString());
+        projectAudit.setPersonName(SecurityUtils.getLoginUser().getUser().getNickName());
         projectAuditService.update(projectAudit);
         return SuccessResult.create();
     }

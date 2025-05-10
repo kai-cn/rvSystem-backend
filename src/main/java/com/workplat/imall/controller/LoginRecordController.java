@@ -32,7 +32,7 @@ public class LoginRecordController extends BaseWebController {
             throw new RuntimeException(e);
         }
 
-        page.setPer(15);
+        page.setPer(10);
 
         Map<String,Object> map = new HashMap<>();
         String accountNo = request.getParameter("accountNo");

@@ -76,7 +76,7 @@ public class IndustryEvaluateController extends BaseWebController {
      */
     @RequestMapping(value = "/await/list")
     public String awaitEvaluateList(Page page, Model model, HttpServletRequest request) {
-        page.setPer(15);
+        page.setPer(10);
 
         String name = request.getParameter("name");
         String evaluateType = request.getParameter("evaluateType");
@@ -155,7 +155,7 @@ public class IndustryEvaluateController extends BaseWebController {
      */
     @RequestMapping(value = "/already/list")
     public String lastEvaluteList(Page page, Model model, HttpServletRequest request) {
-        page.setPer(15);
+        page.setPer(10);
 
         String name = request.getParameter("name");
         String evaluateType = request.getParameter("evaluateType");

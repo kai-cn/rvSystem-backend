@@ -34,7 +34,7 @@ public class ImallQualityLevelController {
 
     @RequestMapping(value = "/index")
     public String index(Page page, HttpServletRequest request, Model model){
-        page.setPer(20);
+        page.setPer(10);
         Map<String,Object> params = new HashMap<>();
         String qualityName = request.getParameter("qualityName");
         if(StringUtils.isNotBlank(qualityName)){

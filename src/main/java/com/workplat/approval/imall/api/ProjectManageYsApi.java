@@ -24,14 +24,12 @@ import com.workplat.imall.vo.projectmanage.ProjectPublicVO;
 import com.workplat.restapi.model.FailureResult;
 import com.workplat.restapi.model.GenericResult;
 import com.workplat.restapi.model.SuccessResult;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 import static com.workplat.imall.imallenum.TypeEnum.AGENCY_TYPE;
 import static com.workplat.imall.imallenum.TypeEnum.PROJECT_TYPE;
@@ -39,6 +37,7 @@ import static com.workplat.imall.imallenum.TypeEnum.PROJECT_TYPE;
 /**
  * 中介超市项目管理接口
  */
+@Slf4j
 @RestController
 @RequestMapping(value = "/api/imall/project/manageys")
 public class ProjectManageYsApi {
@@ -80,6 +79,8 @@ public class ProjectManageYsApi {
         try{
             projectPublicYsService.update(projectPublicVO);
         }catch (Exception e){
+            e.printStackTrace();
+            log.error(Arrays.toString(e.getStackTrace()));
             return FailureResult.create(e.getMessage());
         }
         return SuccessResult.create();

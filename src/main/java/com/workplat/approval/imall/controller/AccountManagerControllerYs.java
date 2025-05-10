@@ -57,7 +57,7 @@ public class AccountManagerControllerYs extends BaseWebController {
             page.setPer(10);
         }
         Map<String,Object> params = new HashMap<>();
-        String name = request.getParameter("name");
+        String name = request.getParameter("agencyName");
         if(!StringUtils.isEmpty(name)){
             params.put("name",name);
         }
@@ -166,7 +166,7 @@ public class AccountManagerControllerYs extends BaseWebController {
         String forbiddenDuration = request.getParameter("forbiddenDuration");
         String forbiddenReason = request.getParameter("forbiddenReason");
         String userName = SecurityUtils.getLoginUser().getUser().getNickName();
-//        String userName = getSessionModel().getName();
+//        String userName = SecurityUtils.getLoginUser().getUser().getNickName();
         try {
             loginInfoService.accountForbidden(accountId);
             forbiddenRecordService.save(accountId,forbiddenDuration,forbiddenReason,userName);
@@ -187,7 +187,7 @@ public class AccountManagerControllerYs extends BaseWebController {
         String accountId = request.getParameter("id");
         String forbiddenReason = request.getParameter("forbiddenReason");
         String userName = SecurityUtils.getLoginUser().getUser().getNickName();
-//        String userName = getSessionModel().getName();
+//        String userName = SecurityUtils.getLoginUser().getUser().getNickName();
         try {
             loginInfoService.accountForbidden(accountId);
             forbiddenRecordService.save(accountId,"4",forbiddenReason,userName);

@@ -58,7 +58,7 @@ public class EvaluateConfController extends BaseWebController {
      */
     @RequestMapping(value = "/index")
     public String manage(Page page, HttpServletRequest request, Model model) {
-        page.setPer(15);
+        page.setPer(10);
 
         Map<String, Object> params = new HashMap<>(16);
         params.put("IS_deleted", false);

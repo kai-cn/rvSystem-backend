@@ -11,7 +11,7 @@ public class ImallMessageInfoVo {
     /**
      * 接收者
      */
-    private String receiverId;
+    private List<String> receiverId;
 
     /**
      * 消息内容
@@ -56,11 +56,11 @@ public class ImallMessageInfoVo {
         this.id = id;
     }
 
-    public String getReceiverId() {
+    public List<String> getReceiverId() {
         return receiverId;
     }
 
-    public void setReceiverId(String receiverId) {
+    public void setReceiverId(List<String> receiverId) {
         this.receiverId = receiverId;
     }
 

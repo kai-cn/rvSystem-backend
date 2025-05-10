@@ -22,6 +22,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -78,7 +79,7 @@ public class RegisterServiceImpl implements RegisterService{
             //保存到user表
             sysRegisterService.registerAgencyUser(loginInfoVO, deptId, agencyBase.getLinkManEmail());
         }catch (Exception e){
-            e.printStackTrace();
+            log.error(Arrays.toString(e.getStackTrace()));
             throw new Exception("注册失败！原因：" + e.getMessage());
         }
 
@@ -156,5 +157,33 @@ public class RegisterServiceImpl implements RegisterService{
         return true;
     }
 
-
+    @Override
+    public boolean syncToRuoYi2() {
+        List<String> list = Arrays.asList("7f000001000000005a7f192a000030bf",
+                "7f000001000000005405e09900001479",
+                "7f0000010000000058ad9103000027e3",
+                "7f000001ffffffff98ee372a000011c5",
+                "7f000001000000005704e75300001ad5");
+//        List<AgencyBase> list = deptService.selectAgencyList();
+//        List<AgencyBase> list = agencyService.queryForList();
+//        list = list.stream().filter(item -> item.getRegisterAddr().startsWith("玉山县")).collect(Collectors.toList());
+        for (String id : list) {
+            AgencyBase agencyBase = agencyService.findById(id);
+            AgencyBaseVO agencyBaseVO = new AgencyBaseVO();
+            BeanUtils.copyProperties(agencyBase, agencyBaseVO);
+            //新增到dept表
+            Long deptId = deptService.insertDeptFromAgency(agencyBase);
+            LoginInfo loginInfo = loginInfoService.findByRelationId(agencyBase.getId());
+            if(loginInfo != null){
+                LoginInfoVO loginInfoVO = new LoginInfoVO();
+                BeanUtils.copyProperties(loginInfo, loginInfoVO);
+                loginInfoVO.setPassword("111111");//初始密码
+                //保存到user表
+                sysRegisterService.registerAgencyUser(loginInfoVO, deptId, agencyBase.getLinkManEmail());
+            } else {
+                log.error(agencyBase.toString());
+            }
+        }
+        return true;
+    }
 }

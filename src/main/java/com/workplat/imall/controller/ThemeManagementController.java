@@ -59,7 +59,7 @@ public class ThemeManagementController extends BaseWebController {
     @Logger("项目列表")
     @RequestMapping(value = "/list")
     public String themeManagementList(Page page, HttpServletRequest request, Model model) {
-        page.setPer(15);
+        page.setPer(10);
 
         String catalogId = request.getParameter("catalogId");
         String name = request.getParameter("name");

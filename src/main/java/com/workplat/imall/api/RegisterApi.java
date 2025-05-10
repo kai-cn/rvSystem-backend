@@ -100,4 +100,17 @@ public class RegisterApi {
         return SuccessResult.create();
     }
 
+    @Anonymous
+    @ApiOperation(value = "同步机构和用户到若依表")
+    @CrossOrigin
+    @PostMapping(value = "/syncToRuoYi2",produces = "application/json; charset=utf-8")
+    public GenericResult syncToRuoYi2(){
+        try{
+            registerService.syncToRuoYi2();
+        }catch (Exception e){
+            return FailureResult.create(e.getMessage());
+        }
+        return SuccessResult.create();
+    }
+
 }

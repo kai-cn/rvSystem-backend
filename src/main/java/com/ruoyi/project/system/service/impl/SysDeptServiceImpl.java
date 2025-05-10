@@ -1,6 +1,7 @@
 package com.ruoyi.project.system.service.impl;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.Iterator;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -262,6 +263,11 @@ public class SysDeptServiceImpl /*extends ServiceImpl<SysDeptMapper, SysDept>*/ 
 
         deptMapper.insertDept(sysDept);
         return sysDept.getDeptId();
+    }
+
+    @Override
+    public List<AgencyBase> selectAgencyList() {
+        return deptMapper.selectAgencyList();
     }
 
     /**

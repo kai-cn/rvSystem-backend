@@ -1,5 +1,6 @@
 package com.ruoyi.framework.security.service;
 
+import com.workplat.imall.entity.login.LoginInfo;
 import com.workplat.imall.vo.login.LoginInfoVO;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -128,6 +129,8 @@ public class SysRegisterService
         sysUser.setEmail(linkManEmail);
         sysUser.setDeptId(deptId);
         sysUser.setAgencyId(loginInfoVO.getRelationId());
+        sysUser.setStatus(loginInfoVO.getState());
+        sysUser.setDelFlag(loginInfoVO.isDeleted() ? "2" : "0");
         boolean regFlag = userService.registerUser(sysUser);
         if (regFlag)
         {

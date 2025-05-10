@@ -11,10 +11,7 @@ import org.springframework.stereotype.Repository;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.text.SimpleDateFormat;
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 @Repository
 public class MessageInfoDao extends BaseDao<ImallMessageInfo> {
@@ -53,7 +50,7 @@ public class MessageInfoDao extends BaseDao<ImallMessageInfo> {
             ImallMessageInfoVo imallMessageInfoVo = new ImallMessageInfoVo();
             Object[] objs = (Object[]) result;
             imallMessageInfoVo.setId(objs[1] == null ? "" : objs[1].toString());
-            imallMessageInfoVo.setReceiverId(objs[2] == null ? "" : objs[2].toString());
+            imallMessageInfoVo.setReceiverId(Collections.singletonList(objs[2] == null ? "" : objs[2].toString()));
             imallMessageInfoVo.setReceiverName(objs[3] == null ? "" : objs[3].toString());
             imallMessageInfoVo.setSender(objs[4] == null ? "" : objs[4].toString());
             imallMessageInfoVo.setCreateDate(dateTimeFormat.format(objs[5]));
@@ -95,8 +92,8 @@ public class MessageInfoDao extends BaseDao<ImallMessageInfo> {
             sb.append("select id,unit_name from imall_agency_register_info where is_deleted = 0");
         } else {
             sb.append("select id ,name from imall_agency_base_info where is_deleted = 0");
-            sb.append(" union all ");
-            sb.append("select id,unit_name from imall_agency_register_info where is_deleted = 0");
+            /*sb.append(" union all ");
+            sb.append("select id,unit_name from imall_agency_register_info where is_deleted = 0");*/
         }
 //        String sql = "select id ,name from imall_agency_base_info where is_deleted = 0" +
 //                " union all " +

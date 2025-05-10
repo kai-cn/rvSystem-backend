@@ -74,7 +74,7 @@ public class AgencyStarRatingController extends BaseWebController {
         if (StringUtils.isNotBlank(perPage)) {
             page.setPer(Integer.valueOf(perPage));
         } else {
-            page.setPer(15);
+            page.setPer(10);
         }
 
         Map<String, Object> params = new HashMap<>(16);

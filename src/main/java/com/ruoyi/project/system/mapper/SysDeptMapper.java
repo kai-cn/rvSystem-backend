@@ -3,6 +3,7 @@ package com.ruoyi.project.system.mapper;
 import java.util.List;
 
 //import com.baomidou.mybatisplus.core.mapper.BaseMapper;
+import com.workplat.imall.entity.AgencyBase;
 import org.apache.ibatis.annotations.Param;
 import com.ruoyi.project.system.domain.SysDept;
 
@@ -119,4 +120,6 @@ public interface SysDeptMapper /*extends BaseMapper<SysDept>*/
     public int deleteDeptById(Long deptId);
 
     SysDept  selectUserByAgencyId(String agencyId);
+
+    List<AgencyBase> selectAgencyList();
 }

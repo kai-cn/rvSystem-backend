@@ -70,8 +70,12 @@ qualification/category
 
 
 项目信息展示：/information/display/ys/index  imall_project_public
-            查看参与机构 /information/display/ys/join/agency?projectId="+id + "&PPstate=" + PPstate + "&selectionMode=" + selectionMode
+
+            查看参与机构 /information/display/ys/join/agency?projectId=7f000001ffffffffb19b914900001fb5&PPstate=0&selectionMode=1&purchaseNumber=&projectName=&state=&curPage=1
+            取消报名：/information/display/agency/update/enrollmentStatus?projectInviteId=
             查看项目信息 /information/display/ys/query/project?id="+id
+            机构详情：/information/display/agency/detail/index?id=7f000001ffffffffab8b3bc700001a6e
+
 通知公告：/imall/notice/index   imall_notice_info
         /imall/notice/notice/type/json
         /imall/notice/list?noticeType=01
@@ -102,6 +106,9 @@ qualification/category
         /imall/message/to/download/
         /imall/message/delete/upload
         /imall/message/save/upload
+
+        收件箱：/imall/message/inbox
+
 中介星级评价：/agency/star/index  imall_agency_qualify_info
             /agency/star/update/star
           评价 /agency/star/update/{agencyId}

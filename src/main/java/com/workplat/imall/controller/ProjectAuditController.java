@@ -1,5 +1,6 @@
 package com.workplat.imall.controller;
 
+import com.ruoyi.common.utils.SecurityUtils;
 import com.workplat.approval.controller.BaseWebController;
 import com.workplat.approval.file.service.FileEntityService;
 import com.workplat.common.Page;
@@ -73,7 +74,7 @@ public class ProjectAuditController extends BaseWebController {
      */
     @RequestMapping(value = "/index")
     public String index(Page page, HttpServletRequest request, Model model) throws ParseException {
-        page.setPer(15);
+        page.setPer(10);
         Map<String, Object> params = new HashMap<>(16);
         String purchaseNumber = request.getParameter("purchaseNumber");
         if (StringUtils.isNotBlank(purchaseNumber)) {
@@ -207,8 +208,8 @@ public class ProjectAuditController extends BaseWebController {
     public GenericResult approval(@RequestParam(value = "auditId") String auditId,
                                   @RequestParam(value = "projectPublicId") String projectPublicId) {
         ProjectPublicAudit projectPublicAudit = projectPublicAuditService.findById(auditId);
-        projectPublicAudit.setPersonId(getSessionModel().getId());
-        projectPublicAudit.setPersonName(getSessionModel().getName());
+        projectPublicAudit.setPersonId(SecurityUtils.getUserId().toString());
+        projectPublicAudit.setPersonName(SecurityUtils.getLoginUser().getUser().getNickName());
         projectPublicAudit.setAdopt(AuditEnum.AUDIT_PASS.getState());
         try{
             projectPublicAuditService.audit(projectPublicAudit);
@@ -249,8 +250,8 @@ public class ProjectAuditController extends BaseWebController {
     public GenericResult failedReason(@RequestParam(value = "auditId") String auditId,
                                       @RequestParam(value = "failReason") String failReason){
         ProjectPublicAudit projectPublicAudit = projectPublicAuditService.findById(auditId);
-        projectPublicAudit.setPersonId(getSessionModel().getId());
-        projectPublicAudit.setPersonName(getSessionModel().getName());
+        projectPublicAudit.setPersonId(SecurityUtils.getUserId().toString());
+        projectPublicAudit.setPersonName(SecurityUtils.getLoginUser().getUser().getNickName());
         projectPublicAudit.setAdopt(AuditEnum.AUDIT_FAIL.getState());
         projectPublicAudit.setReason(failReason);
         try{

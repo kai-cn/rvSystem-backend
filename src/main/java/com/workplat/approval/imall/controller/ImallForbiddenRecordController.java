@@ -50,7 +50,7 @@ public class ImallForbiddenRecordController {
 
     @RequestMapping(value = "/forbid/index")
     public String indexForbid(Page page, HttpServletRequest request, Model model){
-        page.setPer(20);
+        page.setPer(10);
         Map<String,Object> params = new HashMap<>();
         params.put("is_deleted",false);
         params.put("forbidden_duration","4");

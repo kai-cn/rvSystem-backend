@@ -19,4 +19,5 @@ public interface RegisterService {
 
     boolean syncToRuoYi();
 
+    boolean syncToRuoYi2();
 }

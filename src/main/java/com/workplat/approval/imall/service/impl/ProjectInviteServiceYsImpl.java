@@ -82,7 +82,9 @@ public class ProjectInviteServiceYsImpl implements ProjectInviteServiceYs {
                 if(projectPublic.getQualification() != null){
                     params.put("levelCode",projectPublic.getQualification().getLevelCode());
                 }
-                params.put("qualificationLevel",projectPublic.getQualificationLevel());
+                if(!StringUtils.isEmpty(projectPublic.getQualificationLevel())){
+                    params.put("qualificationLevel", projectPublic.getQualificationLevel());
+                }
                 List<String> ids = new ArrayList<>();
                 String agencyIds = projectPublic.getAgencyIds();
                 if(!StringUtils.isEmpty(agencyIds)){

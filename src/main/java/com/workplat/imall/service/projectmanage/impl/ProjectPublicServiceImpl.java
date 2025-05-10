@@ -655,7 +655,7 @@ public class ProjectPublicServiceImpl implements ProjectPublicService {
     @Override
     public void selectAgency(ProjectPublic projectPublic, String inviteId) throws  Exception {
         try{
-            //1.更新项目状态为进行中
+            //1.更新项目状态为进行中 > 选取结束
             this.updateProjectState(projectPublic);
             //2.更新项目状态为中标
             projectInviteService.updateWinBid(inviteId);

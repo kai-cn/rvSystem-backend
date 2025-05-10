@@ -73,7 +73,7 @@ public class IntermediaryManageController extends BaseWebController {
      */
     @RequestMapping(value = "/intermediary/list")
     public String intermediaryItemList(Page page, HttpServletRequest request, Model model){
-        page.setPer(15);
+        page.setPer(10);
         Map<String,Object> params = new HashMap<>(16);
         String serviceName = request.getParameter("serviceName");
         String deptId = request.getParameter("bureauId");

@@ -125,9 +125,9 @@ public class SecurityUtils
         return userId != null && 1L == userId;
     }
 
-
+    //管理员和业主
     public static boolean isAdminByRole(List<SysRole> roleList) {
-        return roleList != null && !roleList.isEmpty() && roleList.stream().anyMatch(role -> "admin".equals(role.getRoleKey()));
+        return roleList != null && !roleList.isEmpty() && roleList.stream().anyMatch(role -> "admin".equals(role.getRoleKey()) || "principal".equals(role.getRoleKey()));
     }
 
     /**

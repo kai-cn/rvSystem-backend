@@ -1,5 +1,6 @@
 package com.workplat.approval.imall.controller;
 
+import com.ruoyi.common.utils.SecurityUtils;
 import com.workplat.approval.controller.BaseWebController;
 import com.workplat.approval.imall.service.ProjectInviteServiceYs;
 import com.workplat.approval.imall.service.ProjectPublicYsService;
@@ -80,7 +81,7 @@ public class ProjectAuditControllerYs extends BaseWebController {
      */
     @RequestMapping(value = "/index")
     public String index(Page page, HttpServletRequest request, Model model) throws ParseException {
-        page.setPer(15);
+        page.setPer(10);
         String curPage = request.getParameter("curPage");
         if(StringUtils.isNotBlank(curPage)){
             page.setCurPage(Integer.valueOf(curPage));
@@ -209,8 +210,8 @@ public class ProjectAuditControllerYs extends BaseWebController {
     public GenericResult approval(@RequestParam(value = "auditId") String auditId,
                                   @RequestParam(value = "projectPublicId") String projectPublicId) {
         ProjectPublicAudit projectPublicAudit = projectPublicAuditService.findById(auditId);
-        projectPublicAudit.setPersonId(getSessionModel().getId());
-        projectPublicAudit.setPersonName(getSessionModel().getName());
+        projectPublicAudit.setPersonId(SecurityUtils.getUserId().toString());
+        projectPublicAudit.setPersonName(SecurityUtils.getLoginUser().getUser().getNickName());
         projectPublicAudit.setAdopt(AuditEnum.AUDIT_PASS.getState());
         try{
             ProjectPublic projectPublic = projectPublicService.findById(projectPublicId);

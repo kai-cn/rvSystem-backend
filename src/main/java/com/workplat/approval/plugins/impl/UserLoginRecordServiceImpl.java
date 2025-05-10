@@ -38,7 +38,7 @@ public class UserLoginRecordServiceImpl implements UserLoginRecordService {
         params.put("behaviorLog","1");
         params.put("sort(createDate)","desc");
         Page page = new Page();
-        page.setPer(5);
+        page.setPer(10);
         List<UserLoginRecord> recordList = userLoginRecordDao.queryForPage(page,params);
         //如果有登录成功 不禁用
         int errorCount = 0,maxErrorTime = 5;

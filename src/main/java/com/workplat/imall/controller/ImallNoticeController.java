@@ -97,9 +97,12 @@ public class ImallNoticeController extends BaseWebController {
         Map<String, String> noticeTypeMap = CacheDict.dictMap.get(DictionaryConstants.IMALL_NOTICE_TYPE);
 
         String noticeType = request.getParameter("noticeType");
+        if(StringUtils.isBlank(noticeType)){
+           return FailureResult.create("通知类型参数不能为空！");
+        }
         String title = request.getParameter("title");
 
-        page.setPer(15);
+        page.setPer(10);
 
         Map<String, Object> params = new HashMap<>(16);
 
