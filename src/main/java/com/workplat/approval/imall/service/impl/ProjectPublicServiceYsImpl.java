@@ -81,12 +81,16 @@ public class ProjectPublicServiceYsImpl implements ProjectPublicYsService {
     public void update(ProjectPublicVO projectPublicVO) throws Exception {
         try{
             ProjectPublic projectPublic = findById(projectPublicVO.getId());
+            if(projectPublic == null){
+                throw new RuntimeException("项目信息不存在!请重新发布项目");
+            }
             //记录关联的中介事项
             AgencyItemVO agencyItemVO = projectPublicVO.getAgencyItemVO();
-            if(!org.springframework.util.StringUtils.isEmpty(agencyItemVO)){
-                String agencyItemId = agencyItemVO.getId();
-                AgencyItem agencyItem = intermediaryService.queryById(agencyItemId);
-                projectPublic.setAgencyItem(agencyItem);
+            if(agencyItemVO != null && agencyItemVO.getId() != null){
+                AgencyItem agencyItem = intermediaryService.queryById(agencyItemVO.getId());
+                if(agencyItem != null){
+                    projectPublic.setAgencyItem(agencyItem);
+                }
             }
             //设置服务采购编码不然会被覆盖
             projectPublicVO.setPurchaseNumber(projectPublic.getPurchaseNumber());
@@ -172,6 +176,8 @@ public class ProjectPublicServiceYsImpl implements ProjectPublicYsService {
                     //3.发送邀请
                     projectInviteServiceYs.saveInviteBySelect(projectPublic);
                 }catch (Exception e){
+                    e.printStackTrace();
+                    log.error(Arrays.toString(e.getStackTrace()));
                     throw new Exception("发送邀请失败！");
                 }
 
@@ -196,7 +202,9 @@ public class ProjectPublicServiceYsImpl implements ProjectPublicYsService {
             }
 
         }catch (Exception e){
-            throw new Exception("保存信息失败！");
+            e.printStackTrace();
+            log.error(Arrays.toString(e.getStackTrace()));
+            throw new Exception("保存信息失败！原因：" + e.getMessage());
         }
     }
 

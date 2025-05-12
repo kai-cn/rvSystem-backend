@@ -227,6 +227,9 @@ public class AgencyServiceImpl implements AgencyService{
             params.put("levelCode",levelCode);
         }
         params.put("deleted", false);
+        if(StringUtils.isNotBlank(agencyBasePageVO.getStarRating())){
+            params.put("starRating", agencyBasePageVO.getStarRating());
+        }
         List<AgencyBaseListVO> agencyBaseListVOS = splicingServiceType(agencyDao.queryForPageSql(agencyBasePageVO,params));
         agencyBasePageVO.setResultList(agencyBaseListVOS);
         Integer pageNum = agencyDao.queryForCountSql(params);
@@ -367,7 +370,7 @@ public class AgencyServiceImpl implements AgencyService{
             params.put("isLocalCompany","1");
         }
         Qualification qualification = qualificationCategoryService.findById(qualificationId);
-        if(!org.springframework.util.StringUtils.isEmpty(qualification)){
+        if(qualification != null){
             params.put("levelCode",qualification.getLevelCode());
             params.put("qualificationLevel",qualificationLevel);
         }

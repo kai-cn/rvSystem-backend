@@ -79,6 +79,7 @@ public class RegisterServiceImpl implements RegisterService{
             //保存到user表
             sysRegisterService.registerAgencyUser(loginInfoVO, deptId, agencyBase.getLinkManEmail());
         }catch (Exception e){
+            e.printStackTrace();
             log.error(Arrays.toString(e.getStackTrace()));
             throw new Exception("注册失败！原因：" + e.getMessage());
         }

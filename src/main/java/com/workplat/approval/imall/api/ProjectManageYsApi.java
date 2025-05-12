@@ -70,6 +70,9 @@ public class ProjectManageYsApi {
     @CrossOrigin
     @PostMapping(value = "/draft/update",produces = "application/json; charset=utf-8")
     public GenericResult draftUpdate(@RequestBody ProjectPublicVO projectPublicVO){
+        if(StringUtils.isBlank(projectPublicVO.getId())){
+            return FailureResult.create("id不能为空！");
+        }
         //1.校验排除机构的数目不能超过5个（玉山需求）
         // 2023-09-06改为10个
         List<AgencyBaseVO> agencyBaseVOS = excludeAgencyList(projectPublicVO.getAgencyIds());
@@ -79,7 +82,6 @@ public class ProjectManageYsApi {
         try{
             projectPublicYsService.update(projectPublicVO);
         }catch (Exception e){
-            log.error(Arrays.toString(e.getStackTrace()));
             return FailureResult.create(e.getMessage());
         }
         return SuccessResult.create();

@@ -49,6 +49,9 @@ public class AgencyDao extends BaseDao<AgencyBase> {
         if(params.containsKey("name")){
             sql+=" and a.name like '%"+params.get("name").toString()+"%'";
         }
+        if(params.containsKey("starRating")){
+            sql+=" and to_number(a.star_rating)  >= "+params.get("starRating").toString()+ " ";
+        }
         sql+= "order by a.CREATE_DATE DESC";
         if (page !=null){
             sql  = "select  a2.* FROM (SELECT ROWNUM AS rn,a1.*  FROM ("+sql+")a1)a2 where rn<='"+(page.getCurPage()*page.getPer())+"' AND rn> '"+(page.getCurPage()-1)*page.getPer()+"'";
@@ -81,6 +84,9 @@ public class AgencyDao extends BaseDao<AgencyBase> {
         }
         if(params.containsKey("name")){
             sql+=" and a.name like '%"+params.get("name").toString()+"%'";
+        }
+        if(params.containsKey("starRating")){
+            sql+=" and to_number(a.star_rating)  >= "+params.get("starRating").toString()+ " ";
         }
         List<Integer> list=em.createNativeQuery(sql).getResultList();
         return Integer.parseInt(String.valueOf(list.get(0)));
