@@ -14,6 +14,17 @@ public class ImallMessagePageVO extends Page {
      */
     private String content;
 
+
+    private int perPage;
+
+    public int getPerPage() {
+        return perPage;
+    }
+
+    public void setPerPage(int perPage) {
+        this.perPage = perPage;
+    }
+
     public String getReceiverId() {
         return receiverId;
     }

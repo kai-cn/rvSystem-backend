@@ -3,6 +3,7 @@ package com.workplat.approval.imall.api;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
 import com.ruoyi.common.utils.SecurityUtils;
+import com.ruoyi.common.utils.StringUtils;
 import com.workplat.approval.file.service.FileEntityService;
 import com.workplat.approval.imall.constant.ImallConstant;
 import com.workplat.approval.imall.entity.ImallMessageFile;
@@ -27,6 +28,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import javax.servlet.http.HttpServletRequest;
 import java.util.*;
 
 /**
@@ -61,6 +63,7 @@ public class MessageInfoYsApi {
         if (receiverId == null) {
             return FailureResult.create("当前用户信息错误，请重新登录后重试");
         }
+        imallMessagePageVO.setPer(imallMessagePageVO.getPerPage());
         ImallMessagePageVO page = messageInfoServiceYs.listByReceiverId(receiverId, imallMessagePageVO);
         return SuccessResult.create().setData(page);
     }

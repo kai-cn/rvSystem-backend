@@ -79,7 +79,6 @@ public class ProjectManageYsApi {
         try{
             projectPublicYsService.update(projectPublicVO);
         }catch (Exception e){
-            e.printStackTrace();
             log.error(Arrays.toString(e.getStackTrace()));
             return FailureResult.create(e.getMessage());
         }

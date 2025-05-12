@@ -15,6 +15,7 @@ import com.workplat.restapi.model.SuccessResult;
 import org.apache.commons.lang.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -166,15 +167,14 @@ public class AccountManagerControllerYs extends BaseWebController {
         String forbiddenDuration = request.getParameter("forbiddenDuration");
         String forbiddenReason = request.getParameter("forbiddenReason");
         String userName = SecurityUtils.getLoginUser().getUser().getNickName();
-//        String userName = SecurityUtils.getLoginUser().getUser().getNickName();
         try {
-            loginInfoService.accountForbidden(accountId);
-            forbiddenRecordService.save(accountId,forbiddenDuration,forbiddenReason,userName);
+            loginInfoService.doForbidden(accountId, forbiddenDuration, forbiddenReason, userName);
         }catch (Exception e){
             return FailureResult.create(e.getMessage());
         }
         return SuccessResult.create();
     }
+
 
     /**
      * 禁用账号
@@ -187,10 +187,8 @@ public class AccountManagerControllerYs extends BaseWebController {
         String accountId = request.getParameter("id");
         String forbiddenReason = request.getParameter("forbiddenReason");
         String userName = SecurityUtils.getLoginUser().getUser().getNickName();
-//        String userName = SecurityUtils.getLoginUser().getUser().getNickName();
         try {
-            loginInfoService.accountForbidden(accountId);
-            forbiddenRecordService.save(accountId,"4",forbiddenReason,userName);
+            loginInfoService.doForbidden(accountId, "4", forbiddenReason, userName);
         }catch (Exception e){
             return FailureResult.create(e.getMessage());
         }
@@ -202,6 +200,7 @@ public class AccountManagerControllerYs extends BaseWebController {
      * @param request
      * @return
      */
+    @Transactional(rollbackFor = Exception.class)
     @RequestMapping(value = "/enable/ys")
     @ResponseBody
     public GenericResult accountEnable(HttpServletRequest request){

@@ -128,4 +128,5 @@ public interface LoginInfoService {
     void updateLoginInfo(LoginInfo loginInfo);
 
 
+    void doForbidden(String accountId, String forbiddenDuration, String forbiddenReason, String userName) throws Exception;
 }

@@ -8,6 +8,7 @@ import com.ruoyi.project.system.domain.SysUser;
 import com.ruoyi.project.system.mapper.SysDeptMapper;
 import com.ruoyi.project.system.service.ISysUserService;
 import com.workplat.approval.exception.BusinessException;
+import com.workplat.approval.imall.service.ForbiddenRecordService;
 import com.workplat.common.Page;
 import com.workplat.imall.dao.login.LoginInfoDao;
 import com.workplat.imall.entity.AgencyBase;
@@ -82,6 +83,8 @@ public class LoginInfoServiceImpl implements LoginInfoService{
     private ISysUserService sysUserService;
     @Autowired
     private SysDeptMapper sysDeptMapper;
+    @Autowired
+    private ForbiddenRecordService forbiddenRecordService;
 
     @Override
     public void save(LoginInfoVO loginInfoVO) {
@@ -162,6 +165,13 @@ public class LoginInfoServiceImpl implements LoginInfoService{
         return page;
     }
 
+    @Transactional(rollbackFor = Exception.class)
+    @Override
+    public void doForbidden(String accountId, String forbiddenDuration, String forbiddenReason, String userName) throws Exception {
+        this.accountForbidden(accountId);
+        forbiddenRecordService.save(accountId, forbiddenDuration, forbiddenReason, userName);
+    }
+
     /**
      * 禁用账号
      *
@@ -176,7 +186,7 @@ public class LoginInfoServiceImpl implements LoginInfoService{
             loginInfo.setState(AccountStateEnum.FORBIDDEN.getState());
             loginInfoDao.update(loginInfo);
             //禁用用户
-            updateSysUserStatus(UserStatus.DISABLE, false);
+            updateSysUserStatus(loginInfo.getRelationId(), UserStatus.DISABLE, false);
 
             //2.将机构设置成失效
             String type = loginInfo.getRelationType();
@@ -203,16 +213,21 @@ public class LoginInfoServiceImpl implements LoginInfoService{
             }
 
             //禁用部门
-            updateDeptStatus(UserStatus.DISABLE, false);
+            updateDeptStatus(loginInfo.getRelationId(), UserStatus.DISABLE, false);
         }catch (Exception e){
+            e.printStackTrace();
             throw new Exception("禁用账号失败！");
         }
 
     }
 
-    private void updateDeptStatus(UserStatus status, boolean delete) {
+    private void updateDeptStatus(String agencyId, UserStatus status, boolean delete) {
         SysDept sysDept = new SysDept();
-        sysDept.setDeptId(SecurityUtils.getDeptId());
+        SysDept dept = sysDeptMapper.selectUserByAgencyId(agencyId);
+        if(dept == null){
+            return;
+        }
+        sysDept.setDeptId(dept.getDeptId());
         if(delete){
             sysDept.setDelFlag("1");
         } else {
@@ -222,9 +237,10 @@ public class LoginInfoServiceImpl implements LoginInfoService{
         sysDeptMapper.updateDept(sysDept);
     }
 
-    private void updateSysUserStatus(UserStatus status, boolean delete) {
+    private void updateSysUserStatus(String agencyId, UserStatus status, boolean delete) {
         SysUser sysUser = new SysUser();
-        sysUser.setUserId(SecurityUtils.getUserId());
+        SysUser user = sysUserService.selectUserByAgencyId(agencyId);
+        sysUser.setUserId(user.getUserId());
         if(delete){
             sysUser.setDelFlag("2");
         } else {
@@ -249,7 +265,7 @@ public class LoginInfoServiceImpl implements LoginInfoService{
             loginInfoDao.update(loginInfo);
 
             //启用用户
-            updateSysUserStatus(UserStatus.OK, false);
+            updateSysUserStatus(loginInfo.getRelationId(), UserStatus.OK, false);
             //2.将机构设置成生效
             String type = loginInfo.getRelationType();
             if(TypeEnum.AGENCY_TYPE.getValue().equals(type)){
@@ -274,9 +290,10 @@ public class LoginInfoServiceImpl implements LoginInfoService{
                 });
             }
 
-            updateDeptStatus(UserStatus.OK, false);
+            updateDeptStatus(loginInfo.getRelationId(), UserStatus.OK, false);
             //启用部门
         }catch (Exception e){
+            e.printStackTrace();
             throw new Exception("启用账号失败！");
         }
     }
@@ -340,6 +357,7 @@ public class LoginInfoServiceImpl implements LoginInfoService{
             sysDeptMapper.deleteDeptById(sysDept.getDeptId());
 
         }catch (Exception e){
+            e.printStackTrace();
             throw new Exception("账号删除失败！");
         }
     }
