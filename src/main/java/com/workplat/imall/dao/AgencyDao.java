@@ -43,8 +43,11 @@ public class AgencyDao extends BaseDao<AgencyBase> {
                 " and b.is_deleted='0' and current_timestamp <= TO_TIMESTAMP(b.VALIDITY_ENDTIME, 'YYYY-MM-DD HH24:MI:SS')" +
                 " and a.agency_state = '0' ";
 //                " and iqa.is_adopt= '1' ";
-        if(params.containsKey("levelCode")){
+        /*if(params.containsKey("levelCode")){
             sql+=" and c.level_code like '"+params.get("levelCode").toString()+"%'";
+        }*/
+        if(params.containsKey("levelCode")){
+            sql+=" and instr(b.child_qualification,'"+params.get("levelCode").toString()+"')>0";
         }
         if(params.containsKey("name")){
             sql+=" and a.name like '%"+params.get("name").toString()+"%'";
