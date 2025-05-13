@@ -11,6 +11,7 @@ import com.workplat.imall.entity.ImallNotice;
 import com.workplat.imall.entity.ImallNoticeFile;
 import com.workplat.imall.service.ImallNoticeFileService;
 import com.workplat.imall.service.ImallNoticeService;
+import com.workplat.imall.vo.notice.ImallNoticeVo;
 import com.workplat.nosql.entity.FileEntity;
 import com.workplat.restapi.model.FailureResult;
 import com.workplat.restapi.model.GenericResult;
@@ -20,16 +21,11 @@ import com.alibaba.fastjson2.JSONObject;
 import org.apache.commons.lang.StringUtils;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
-import java.util.HashMap;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 /**
  * @author CSpy(陈宇鹏)
@@ -158,24 +154,27 @@ public class ImallNoticeController extends BaseWebController {
      */
     @RequestMapping("/save")
     @ResponseBody
-    public GenericResult saveNotice(ImallNotice imallNotice, String bureauId, String noticeType) {
-        Bureau publisher = bureauService.findByBureauCode(bureauId);
+    public GenericResult saveNotice(@RequestBody ImallNoticeVo vo) {
+        Bureau publisher = bureauService.findByBureauCode(vo.getBureauId());
+        ImallNotice imallNotice = new ImallNotice();
         imallNotice.setPublisher(publisher);
-        imallNotice.setType(noticeType);
+        imallNotice.setTitle(vo.getTitle());
+        imallNotice.setContent(vo.getContent());
+        imallNotice.setType(vo.getNoticeType());
+        imallNotice.setCreateDate(new Date());
         noticeService.save(imallNotice);
-        return SuccessResult.create();
+        return SuccessResult.create().setData(imallNotice.getId());
     }
 
 
     /**
      * 删除通知
-     * @param noticeId
      * @return
      */
     @RequestMapping("/delete")
     @ResponseBody
-    public GenericResult deleteNotice(String noticeId) {
-        ImallNotice notice = noticeService.loadNoticeById(noticeId);
+    public GenericResult deleteNotice(@RequestBody ImallNoticeVo vo) {
+        ImallNotice notice = noticeService.loadNoticeById(vo.getNoticeId());
         notice.setDeleted(true);
         noticeService.update(notice);
         return SuccessResult.create();
@@ -183,13 +182,12 @@ public class ImallNoticeController extends BaseWebController {
 
     /**
      * 恢复通知
-     * @param noticeId
      * @return
      */
     @RequestMapping("/recover")
     @ResponseBody
-    public GenericResult recoverNotice(String noticeId) {
-        ImallNotice notice = noticeService.loadNoticeById(noticeId);
+    public GenericResult recoverNotice(@RequestBody ImallNoticeVo vo) {
+        ImallNotice notice = noticeService.loadNoticeById(vo.getNoticeId());
         notice.setDeleted(false);
         noticeService.update(notice);
         return SuccessResult.create();
@@ -223,11 +221,11 @@ public class ImallNoticeController extends BaseWebController {
 
     @RequestMapping(value = "/annex/bind")
     @ResponseBody
-    public GenericResult annexBind(String noticeId, String fileId) {
+    public GenericResult annexBind(@RequestBody ImallNoticeVo vo) {
 
 
-        ImallNotice notice = noticeService.loadNoticeById(noticeId);
-        FileEntity fileEntity = fileEntityService.findById(fileId);
+        ImallNotice notice = noticeService.loadNoticeById(vo.getNoticeId());
+        FileEntity fileEntity = fileEntityService.findById(vo.getFileId());
         ImallNoticeFile noticeFile = new ImallNoticeFile();
         noticeFile.setNotice(notice);
         noticeFile.setFileName(fileEntity.getFileName());
@@ -240,15 +238,14 @@ public class ImallNoticeController extends BaseWebController {
     /**
      * 删除材料
      *
-     * @param fileIds
      * @return
      */
     @RequestMapping(value = "/annex/delete")
     @ResponseBody
-    public GenericResult annexFileDelete(String fileIds) {
+    public GenericResult annexFileDelete(@RequestBody ImallNoticeVo vo) {
 
         JSONArray array = new JSONArray();
-        String[] fileId = fileIds.split(",");
+        String[] fileId = vo.getFileIds().split(",");
 
         for (String id : fileId) {
             try {

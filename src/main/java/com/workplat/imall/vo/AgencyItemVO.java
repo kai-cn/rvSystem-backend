@@ -111,6 +111,10 @@ public class AgencyItemVO {
     private String remarks;
 
 
+    /**
+     * 资质层级代码（0001 0001 0001）
+     */
+    private String levelCode;
 
 
 }

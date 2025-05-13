@@ -151,6 +151,9 @@ public class Convert {
 //            PolicyBasisVO policyBasisVO = convertPolicyBasisVO(policyBasis);
 //            agencyItemVO.setPolicyBasisVO(policyBasisVO);
 //        }
+        if(agencyItem.getQualification() != null){
+            agencyItemVO.setLevelCode(agencyItem.getQualification().getLevelCode());
+        }
         return agencyItemVO;
     }
 

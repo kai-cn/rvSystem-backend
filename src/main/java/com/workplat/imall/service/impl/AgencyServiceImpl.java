@@ -372,7 +372,9 @@ public class AgencyServiceImpl implements AgencyService{
         Qualification qualification = qualificationCategoryService.findById(qualificationId);
         if(qualification != null){
             params.put("levelCode",qualification.getLevelCode());
-            params.put("qualificationLevel",qualificationLevel);
+            if(StringUtils.isNotBlank(qualificationLevel)) {
+                params.put("qualificationLevel",qualificationLevel);
+            }
         }
         List<String> ids = new ArrayList<>();
         List<AgencyBaseVO> agencyBaseVOS = agencyBasePageVO.getExcludeAgency();
@@ -381,6 +383,8 @@ public class AgencyServiceImpl implements AgencyService{
         }
         if(!CollectionUtils.isEmpty(ids)){
             params.put("ids",ids);
+        } else if(!CollectionUtils.isEmpty(agencyBasePageVO.getIds())){
+            params.put("ids",agencyBasePageVO.getIds());
         }
         // 择优选取
         if(preferential!= null){

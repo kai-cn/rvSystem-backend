@@ -48,6 +48,26 @@ public class ImallMessageInfoVo {
      */
     private List<ImallMessageFile> messageFiles;
 
+    private String messageId;
+
+    private String fileId;
+
+    public String getMessageId() {
+        return messageId;
+    }
+
+    public void setMessageId(String messageId) {
+        this.messageId = messageId;
+    }
+
+    public String getFileId() {
+        return fileId;
+    }
+
+    public void setFileId(String fileId) {
+        this.fileId = fileId;
+    }
+
     public String getId() {
         return id;
     }

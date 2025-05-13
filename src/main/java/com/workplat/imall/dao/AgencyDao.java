@@ -40,7 +40,7 @@ public class AgencyDao extends BaseDao<AgencyBase> {
                 " left join imall_agency_audit d on a.review_info_id = d.id " +
                 " where d.is_adopt='1' " +
                 " and a.is_deleted='0'" +
-                " and b.is_deleted='0'" +
+                " and b.is_deleted='0' and current_timestamp <= TO_TIMESTAMP(b.VALIDITY_ENDTIME, 'YYYY-MM-DD HH24:MI:SS')" +
                 " and a.agency_state = '0' ";
 //                " and iqa.is_adopt= '1' ";
         if(params.containsKey("levelCode")){
@@ -49,8 +49,8 @@ public class AgencyDao extends BaseDao<AgencyBase> {
         if(params.containsKey("name")){
             sql+=" and a.name like '%"+params.get("name").toString()+"%'";
         }
-        if(params.containsKey("starRating")){
-            sql+=" and to_number(a.star_rating)  >= "+params.get("starRating").toString()+ " ";
+        if(params.containsKey("starRating")){ // 对资质等级过滤
+            sql+=" and to_number(b.star_rating)  >= "+params.get("starRating").toString()+ " ";
         }
         sql+= "order by a.CREATE_DATE DESC";
         if (page !=null){
@@ -78,7 +78,7 @@ public class AgencyDao extends BaseDao<AgencyBase> {
                 " left join imall_agency_qualify_info b on a.id = b.agency_id " +
                 " left join imall_qualification_info c on b.quali_id = c.id " +
                 " left join imall_agency_audit d on a.review_info_id = d.id " +
-                " where d.is_adopt='1' and a.is_deleted='0' and b.is_deleted='0' and a.agency_state = '0' ";
+                " where d.is_adopt='1' and a.is_deleted='0' and b.is_deleted='0' and current_timestamp <= TO_TIMESTAMP(b.VALIDITY_ENDTIME, 'YYYY-MM-DD HH24:MI:SS') and a.agency_state = '0' ";
         if(params.containsKey("levelCode")){
             sql+=" and c.level_code like '"+params.get("levelCode").toString()+"%'";
         }
@@ -86,7 +86,7 @@ public class AgencyDao extends BaseDao<AgencyBase> {
             sql+=" and a.name like '%"+params.get("name").toString()+"%'";
         }
         if(params.containsKey("starRating")){
-            sql+=" and to_number(a.star_rating)  >= "+params.get("starRating").toString()+ " ";
+            sql+=" and to_number(b.star_rating)  >= "+params.get("starRating").toString()+ " ";
         }
         List<Integer> list=em.createNativeQuery(sql).getResultList();
         return Integer.parseInt(String.valueOf(list.get(0)));
@@ -131,15 +131,15 @@ public class AgencyDao extends BaseDao<AgencyBase> {
                 " a.linkman_name as linkManName, " +
                 " a.linkman_phone as linkManPhone, " +
                 " a.CREATE_DATE as createDate," +
-                " b.star_rating as starRating " +
+                " a.star_rating as starRating " +
                 " from imall_agency_base_info a " +
                 " left join imall_agency_qualify_info b on a.id = b.agency_id " +
                 " left join imall_qualification_info c on b.quali_id = c.id " +
                 " left join imall_agency_audit d on a.review_info_id = d.id " +
-                " INNER JOIN imall_login l on l.RELATION_ID = a.ID"+
+                " INNER JOIN imall_login l on l.RELATION_ID = a.ID and l.is_deleted='0'"+
                 " left join imall_forbidden_record r on r.LOGIN_INFO_ID = l.ID"+
 //                " left join imall_quality_audit e on b.QUALITY_AUDIT_ID = e.ID " +
-                " where d.is_adopt='1' and a.is_deleted='0' and b.is_deleted='0' and a.agency_state = '0' and (r.id is null or current_timestamp > r.RELEASE_DATE)";
+                " where d.is_adopt='1' and a.is_deleted='0' and b.is_deleted='0' and current_timestamp <= TO_TIMESTAMP(b.VALIDITY_ENDTIME, 'YYYY-MM-DD HH24:MI:SS') and a.agency_state = '0' and (r.id is null or current_timestamp > r.RELEASE_DATE)";
         if(params.containsKey("levelCode")){
             sql+=" and instr(b.child_qualification,'"+params.get("levelCode").toString()+"')>0";
         }
@@ -189,10 +189,10 @@ public class AgencyDao extends BaseDao<AgencyBase> {
         if(params.containsKey("preferential")){
             boolean preferential = (boolean)params.get("preferential");
             if(preferential){
-                sql+="and a.star_rating > 3 ";
+                sql+="and b.star_rating > 3 ";
             }
         }
-        sql+= "order by a.CREATE_DATE DESC";
+        sql+= " order by a.CREATE_DATE DESC";
 //        if (page != null){
 //            sql  = "select  a2.* FROM (SELECT ROWNUM AS rn,a1.*  FROM ("+sql+")a1)a2 where rn<='"+(page.getCurPage()*page.getPer())+"' AND rn> '"+(page.getCurPage()-1)*page.getPer()+"'";
 //        }
@@ -267,9 +267,9 @@ public class AgencyDao extends BaseDao<AgencyBase> {
                 " left join imall_agency_qualify_info b on a.id = b.agency_id " +
                 " left join imall_qualification_info c on b.quali_id = c.id " +
                 " left join imall_agency_audit d on a.review_info_id = d.id " +
-                " INNER JOIN imall_login l on l.RELATION_ID = a.ID"+
+                " INNER JOIN imall_login l on l.RELATION_ID = a.ID and l.is_deleted='0'"+
                 " left join imall_forbidden_record r on r.LOGIN_INFO_ID = l.ID"+
-                " where d.is_adopt='1' and a.is_deleted='0' and b.is_deleted='0' and a.agency_state = '0' and (r.id is null or current_timestamp > r.RELEASE_DATE)";
+                " where d.is_adopt='1' and a.is_deleted='0' and b.is_deleted='0' and current_timestamp <= TO_TIMESTAMP(b.VALIDITY_ENDTIME, 'YYYY-MM-DD HH24:MI:SS') and a.agency_state = '0' and (r.id is null or current_timestamp > r.RELEASE_DATE)";
         if(params.containsKey("levelCode")){
             sql+=" and instr(b.child_qualification,'"+params.get("levelCode").toString()+"')>0";
         }
@@ -320,7 +320,7 @@ public class AgencyDao extends BaseDao<AgencyBase> {
         if(params.containsKey("preferential")){
             boolean preferential = (boolean)params.get("preferential");
             if(preferential){
-                sql+="and a.star_rating > 3 ";
+                sql+="and b.star_rating > 3 ";
             }
         }
         List<Integer> list=em.createNativeQuery(sql).getResultList();
@@ -380,7 +380,7 @@ public class AgencyDao extends BaseDao<AgencyBase> {
                 " left join imall_agency_audit d on a.review_info_id = d.id " +
                 " where d.is_adopt='1' " +
                 " and a.is_deleted='0' " +
-                " and b.is_deleted='0' " +
+                " and b.is_deleted='0'  and current_timestamp <= TO_TIMESTAMP(b.VALIDITY_ENDTIME, 'YYYY-MM-DD HH24:MI:SS')" +
                 " and a.agency_state = '0' ";
 //                " and iqa.is_adopt='1' ";
         if(params.containsKey("levelCode")){
@@ -415,7 +415,7 @@ public class AgencyDao extends BaseDao<AgencyBase> {
         if(params.containsKey("preferential")){
             boolean preferential = (boolean)params.get("preferential");
             if(preferential){
-                sql+="and a.star_rating > 3 ";
+                sql+="and b.star_rating > 3 ";
             }
         }
         if(params.containsKey("ids")){
@@ -433,7 +433,7 @@ public class AgencyDao extends BaseDao<AgencyBase> {
         if(params.containsKey("preferential")){
             boolean preferential = (boolean)params.get("preferential");
             if(preferential){
-                sql+="and a.star_rating > 3 ";
+                sql+="and b.star_rating > 3 ";
             }
         }
         sql+= " order by a.CREATE_DATE DESC";

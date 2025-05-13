@@ -157,6 +157,7 @@ public class AgencyStarRatingController extends BaseWebController {
             agencyQualification.setStarRating(starRating);
             agencyQualificationService.update(agencyQualification);
         } catch (Exception e) {
+            e.printStackTrace();
             return FailureResult.create(e.getMessage());
         }
         return SuccessResult.create().setAttr("message", "更新成功。");

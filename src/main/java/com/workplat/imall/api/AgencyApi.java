@@ -43,7 +43,11 @@ public class AgencyApi extends BaseWebController {
     @CrossOrigin
     @PostMapping(value = "/show/pageInfo",produces = "application/json; charset=utf-8")
     public GenericResult showPageInfo(@RequestBody AgencyBasePageVO agencyBasePageVO){
-        agencyBasePageVO.setPer(10);
+        if(agencyBasePageVO.getPerPage() != null && agencyBasePageVO.getPerPage() > 0){
+            agencyBasePageVO.setPer(agencyBasePageVO.getPerPage());
+        } else {
+            agencyBasePageVO.setPer(10);
+        }
         agencyBasePageVO = agencyService.findPageInfo(agencyBasePageVO);
         return SuccessResult.create().setData(agencyBasePageVO);
     }
@@ -112,7 +116,11 @@ public class AgencyApi extends BaseWebController {
     @CrossOrigin
     @PostMapping(value = "/select/agency",produces = "application/json; charset=utf-8")
     public GenericResult showSelectAgency(@RequestBody AgencyBasePageVO agencyBasePageVO){
-        agencyBasePageVO.setPer(10);
+        if(agencyBasePageVO.getPerPage() != null && agencyBasePageVO.getPerPage() > 0){
+            agencyBasePageVO.setPer(agencyBasePageVO.getPerPage());
+        } else {
+            agencyBasePageVO.setPer(10);
+        }
         agencyBasePageVO = agencyService.showSelectAgency(agencyBasePageVO);
         return SuccessResult.create().setData(agencyBasePageVO);
     }

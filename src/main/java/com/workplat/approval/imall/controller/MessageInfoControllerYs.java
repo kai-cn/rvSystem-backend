@@ -163,14 +163,12 @@ public class MessageInfoControllerYs extends BaseWebController {
     /**
      * 保存消息文件关系
      *
-     * @param messageId
-     * @param fileId
      * @return
      */
     @RequestMapping("/save/upload")
     @ResponseBody
-    public GenericResult saveUpload(String messageId, String fileId) {
-        FileEntity fileEntity = messageInfoServiceYs.saveUpload(messageId, fileId);
+    public GenericResult saveUpload( @RequestBody ImallMessageInfoVo vo) {
+        FileEntity fileEntity = messageInfoServiceYs.saveUpload(vo.getMessageId(), vo.getFileId());
         return SuccessResult.create().setData(fileEntity).setAttr("file_id", fileEntity.getId());
     }
 

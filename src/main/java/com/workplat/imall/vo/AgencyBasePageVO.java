@@ -33,6 +33,8 @@ public class AgencyBasePageVO extends Page {
      */
     private List<AgencyBaseVO> excludeAgency;
 
+    private List<String> ids;
+
     /**
      * 是否本地化
      */
@@ -47,5 +49,7 @@ public class AgencyBasePageVO extends Page {
      * 星级评价
      */
     private String starRating;
+
+    private Integer perPage;
 
 }
