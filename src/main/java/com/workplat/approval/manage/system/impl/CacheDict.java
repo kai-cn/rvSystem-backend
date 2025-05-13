@@ -57,12 +57,23 @@ public class CacheDict {
                     return int1.compareTo(int2);
 
                 } catch (Exception e) {
-                    key1 = collator.getCollationKey(element1.toString().toLowerCase());
-                    key2 = collator.getCollationKey(element2.toString().toLowerCase());
+                    e.printStackTrace();
+                    if(element1 != null){
+                        key1 = collator.getCollationKey(element1.toString().toLowerCase());
+                    }
+                    if(element2 != null){
+                        key2 = collator.getCollationKey(element2.toString().toLowerCase());
+                    }
                 }
-                return key1.compareTo(key2);
+                if(key1 != null){
+                    return key1.compareTo(key2);
+                } else {
+                    return 0;
+                }
             });
-            sortedMap.putAll(dictMapString);
+            if(!dictMapString.isEmpty()) {
+                sortedMap.putAll(dictMapString);
+            }
             return sortedMap;
         }
     }
