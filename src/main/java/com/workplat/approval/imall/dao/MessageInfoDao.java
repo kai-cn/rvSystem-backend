@@ -23,9 +23,7 @@ public class MessageInfoDao extends BaseDao<ImallMessageInfo> {
         sb.append("select * from (select ROWNUM rowNo,id,receiver_id,receiverName,sender_name,create_date,status,content from (");
         String sql = "select * from (select a.id,a.receiver_id,b.name as receiverName,a.sender_name,a.create_date,a.status,a.content from imall_message_info a " +
                 " inner join imall_agency_base_info b on a.receiver_id = b.id " +
-                " union all " +
-                " select a.id,a.receiver_id,b.unit_name as receiverName,a.sender_name,a.create_date,a.status,a.content from imall_message_info a " +
-                " inner join imall_agency_register_info b on a.receiver_id = b.id ) where 1=1 ";
+                ") where 1=1 ";
         sb.append(sql);
         //接收人名称
         if (param.containsKey("receiverName")) {
@@ -64,9 +62,7 @@ public class MessageInfoDao extends BaseDao<ImallMessageInfo> {
     public int listCount(Map<String, Object> param) {
         String sql = "select count(1) from (select a.id,a.receiver_id,b.name as receiverName,a.sender_name,a.create_date,A .\"CONTENT\" AS neirong,a.state from imall_message_info a " +
                 " inner join imall_agency_base_info b on a.receiver_id = b.id " +
-                " union all " +
-                " select a.id,a.receiver_id,b.unit_name as receiverName,a.sender_name,a.create_date,A .\"CONTENT\" AS neirong,a.state from imall_message_info a " +
-                " inner join imall_agency_register_info b on a.receiver_id = b.id) where 1=1 ";
+                " ) where 1=1 ";
         //接收人名称
         if (param.containsKey("receiverName")) {
             sql += " and receiverName like '%" + param.get("receiverName") + "%'";
