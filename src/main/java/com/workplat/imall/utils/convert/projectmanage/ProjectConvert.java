@@ -97,7 +97,9 @@ public class ProjectConvert {
         }
 
         //显示业主名称
-        projectPublicVO.setEntrustName(projectPublic.getAgencyRegisterBase().getUnitName());
+        if(projectPublic.getAgencyRegisterBase() != null) {
+            projectPublicVO.setEntrustName(projectPublic.getAgencyRegisterBase().getUnitName());
+        }
         projectPublicVO.setRemark(projectPublic.getRemark());
         return projectPublicVO;
     }

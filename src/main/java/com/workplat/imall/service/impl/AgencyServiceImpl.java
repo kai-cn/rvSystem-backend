@@ -271,7 +271,9 @@ public class AgencyServiceImpl implements AgencyService{
             projectInviteVO.setProjectId(projectPublic.getId());
             projectInviteVO.setReleaseTime(dateTimeFormat.format(projectPublic.getProjectPublicAudit().getAuditTime()));
             projectInviteVO.setProjectName(projectPublic.getProjectName());
-            projectInviteVO.setUnitName(projectPublic.getAgencyRegisterBase().getUnitName());
+            if(projectPublic.getAgencyRegisterBase() != null) {
+                projectInviteVO.setUnitName(projectPublic.getAgencyRegisterBase().getUnitName());
+            }
 //            projectInviteVO.setWinBidTime(dateTimeFormat.format(invite.getApplyTime()));
             list.add(projectInviteVO);
         }

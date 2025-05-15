@@ -248,7 +248,10 @@ public class ProjectAuditControllerYs extends BaseWebController {
         ProjectPublicVOYs projectPublicVOYs = new ProjectPublicVOYs();
         String id = projectPublic.getId();
         projectPublicVOYs.setId(id);
-        String unitName = projectPublic.getAgencyRegisterBase().getUnitName();
+        String unitName = "";
+        if(projectPublic.getAgencyRegisterBase() != null) {
+            unitName = projectPublic.getAgencyRegisterBase().getUnitName();
+        }
         projectPublicVOYs.setUnitName(unitName);
         String projectName = projectPublic.getProjectName();
         projectPublicVOYs.setProjectName(projectName);
