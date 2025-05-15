@@ -12,6 +12,7 @@ import com.workplat.common.Constants;
 import com.workplat.imall.entity.*;
 import com.workplat.imall.service.*;
 import com.workplat.imall.utils.MessageUtil;
+import com.workplat.imall.vo.AgencyAnnexVO;
 import com.workplat.imall.vo.manage.AuditAgencyBaseVO;
 import com.workplat.imall.vo.manage.AuditAuthVO;
 import com.workplat.imall.vo.manage.AuditQualityVO;
@@ -79,7 +80,7 @@ public class AgencyAuditControllerYs extends BaseWebController {
         String id = request.getParameter("id");
         String curPage = request.getParameter("curPage");
         AgencyBase agencyBase = agencyService.findById(id);
-        auditAgencyBaseVO = convertToVO(agencyBase);
+        AuditAgencyBaseVO auditAgencyBaseVO = convertToVO(agencyBase);
 
         //处理json死循环
         /*agencyBase.getQualificationList().forEach(qualification -> {
@@ -108,9 +109,9 @@ public class AgencyAuditControllerYs extends BaseWebController {
 
 
 //        String userId = SecurityUtils.getUserId().toString();
-        synchronized (this){
+        /*synchronized (this){
             auditAgencyBaseVOMap.put(String.valueOf(userId), auditAgencyBaseVO);
-        }
+        }*/
         resultMap.put("curPage",curPage);
         resultMap.put("id", id);
         resultMap.put("agencyBase", auditAgencyBaseVO);
@@ -312,13 +313,20 @@ public class AgencyAuditControllerYs extends BaseWebController {
             BaseInfoVO baseInfoVO = new BaseInfoVO();
             BeanUtils.copyProperties(a, baseInfoVO);
             baseInfoVO.setAgencyAnnexeNum(a.getAgencyAnnexes().size());
+            List<AgencyAnnexVO> annexVOList = new ArrayList<>();
+            a.getAgencyAnnexes().forEach(agencyAnnex -> {
+                AgencyAnnexVO agencyAnnexVO = new AgencyAnnexVO();
+                BeanUtils.copyProperties(agencyAnnex, agencyAnnexVO);
+                annexVOList.add(agencyAnnexVO);
+                baseInfoVO.setAgencyAnnexes(annexVOList);
+            });
             baseInfoVOS.add(baseInfoVO);
         });
-        baseInfoDirectories.forEach(item -> {
+        /*baseInfoDirectories.forEach(item -> {
             item.getAgencyAnnexes().forEach(item1 -> {
                 item1.setBaseInfoDirectory(null);
             });
-        });
+        });*/
         return baseInfoVOS;
     }
 
