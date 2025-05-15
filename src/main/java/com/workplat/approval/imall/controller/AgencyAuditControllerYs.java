@@ -330,7 +330,9 @@ public class AgencyAuditControllerYs extends BaseWebController {
         String[] strArray = serviceType.split(",");
         for (int i = 0; i < strArray.length; i++) {
             Qualification qualification = qualificationCategoryService.findByLevelCode(strArray[i]);
-            serviceName.append(qualification.getQualityName()).append(",");
+            if(StringUtils.isNotBlank(qualification.getQualityName())) {
+                serviceName.append(qualification.getQualityName()).append(",");
+            }
         }
         String serviceNameStr = serviceName.toString();
         return serviceNameStr.substring(0, serviceNameStr.length() - 1);
