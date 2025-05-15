@@ -375,6 +375,8 @@ public class AgencyServiceImpl implements AgencyService{
             if(StringUtils.isNotBlank(qualificationLevel)) {
                 params.put("qualificationLevel",qualificationLevel);
             }
+        } else if(StringUtils.isNotBlank(agencyBasePageVO.getLevelCode())) {
+            params.put("levelCode", agencyBasePageVO.getLevelCode());
         }
         List<String> ids = new ArrayList<>();
         List<AgencyBaseVO> agencyBaseVOS = agencyBasePageVO.getExcludeAgency();

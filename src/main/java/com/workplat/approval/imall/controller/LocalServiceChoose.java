@@ -23,8 +23,8 @@ import java.util.Map;
 @RequestMapping(value = "/local/service/choose")
 public class LocalServiceChoose {
     protected Logger logger = LoggerFactory.getLogger(LocalServiceChoose.class);
-    private static final String CACHE_NAME = "YSLocalServiceKey";
-    private static final String CACHE_RATE_NAME = "YSStarRatingKey";
+    public static final String CACHE_NAME = "YSLocalServiceKey";
+    public static final String CACHE_RATE_NAME = "YSStarRatingKey";
 
     @Resource
     RedisUtil redisUtil;

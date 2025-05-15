@@ -82,8 +82,11 @@ public class AgencyDao extends BaseDao<AgencyBase> {
                 " left join imall_qualification_info c on b.quali_id = c.id " +
                 " left join imall_agency_audit d on a.review_info_id = d.id " +
                 " where d.is_adopt='1' and a.is_deleted='0' and b.is_deleted='0' and current_timestamp <= TO_TIMESTAMP(b.VALIDITY_ENDTIME, 'YYYY-MM-DD HH24:MI:SS') and a.agency_state = '0' ";
-        if(params.containsKey("levelCode")){
+        /*if(params.containsKey("levelCode")){
             sql+=" and c.level_code like '"+params.get("levelCode").toString()+"%'";
+        }*/
+        if(params.containsKey("levelCode")){
+            sql+=" and instr(b.child_qualification,'"+params.get("levelCode").toString()+"')>0";
         }
         if(params.containsKey("name")){
             sql+=" and a.name like '%"+params.get("name").toString()+"%'";
