@@ -7,7 +7,7 @@ ruoyi:
   # 版权年份
   copyrightYear: 2023
   # 文件路径 示例（ Windows配置D:/ruoyi/uploadPath，Linux配置 /home/ruoyi/uploadPath）
-  profile: D:/ruoyi/uploadPath
+  profile: /mnt/workspace/imallfile
   # 获取ip地址开关
   addressEnabled: false
   # 验证码类型 math 数字计算 char 字符验证
@@ -16,7 +16,7 @@ ruoyi:
 # 开发环境配置
 server:
   # 服务器的HTTP端口，默认为8080
-  port: 9999
+  port: 8091
   servlet:
     # 应用的访问路径
     context-path: /
@@ -68,13 +68,13 @@ spring:
     # redis 配置
   redis:
     # 地址
-    host: 172.30.100.102
+    host: 10.175.106.12
     # 端口，默认为6379
     port: 6379
     # 数据库索引
-    database: 0
+    database: 1
     # 密码
-    password: redis321
+    password: ys_redis
     # 连接超时时间
     timeout: 10s
     lettuce:
@@ -126,11 +126,11 @@ spring:
 #      uri: mongodb://username:password@localhost:27017/YSSP
 #      # 或者
 #      host: 127.0.0.1
-      host: 172.30.100.107
+      host: 10.175.106.10
       port: 27017
-      database: admin
-      username: mongo
-      password: Mongo#2023
+      database: yssp
+      username: workplat
+      password: zg123!@#rj
       connectionsPerHost: 100
       connectTimeout: 10000
       maxWaitTime: 120000
@@ -190,7 +190,7 @@ swagger:
   # 是否开启swagger
   enabled: true
   # 请求前缀
-  pathMapping: /dev-api
+  pathMapping: /api
 
 # 防止XSS攻击
 xss:
@@ -212,15 +212,8 @@ gen:
   # 表前缀（生成类名不会包含表前缀，多个用逗号分隔）
   tablePrefix: sys_
 
-# minio配置
-oss:
-  endpoint: http://172.30.100.102:9002
-  accessKey: jtwl_access_key
-  secretKey: minio.prod
-  bucketName: developer
-
 
 system:
-  filepath: D\:\\imallfile
+  filepath: /mnt/workspace/imallfile
 
 
