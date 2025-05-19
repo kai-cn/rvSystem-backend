@@ -7,7 +7,7 @@ ruoyi:
   # 版权年份
   copyrightYear: 2023
   # 文件路径 示例（ Windows配置D:/ruoyi/uploadPath，Linux配置 /home/ruoyi/uploadPath）
-  profile: /mnt/workspace/imallfile
+  profile: D:/ruoyi/uploadPath
   # 获取ip地址开关
   addressEnabled: false
   # 验证码类型 math 数字计算 char 字符验证
@@ -16,7 +16,7 @@ ruoyi:
 # 开发环境配置
 server:
   # 服务器的HTTP端口，默认为8080
-  port: 8091
+  port: 9999
   servlet:
     # 应用的访问路径
     context-path: /
@@ -51,8 +51,8 @@ spring:
   messages:
     # 国际化资源文件路径
     basename: i18n/messages
-  profiles:
-    active: druid
+#  profiles:
+#    active: druid-dev
   # 文件上传
   servlet:
     multipart:
@@ -68,13 +68,13 @@ spring:
     # redis 配置
   redis:
     # 地址
-    host: 10.175.106.12
+    host: 172.30.100.102
     # 端口，默认为6379
     port: 6379
     # 数据库索引
-    database: 1
+    database: 0
     # 密码
-    password: ys_redis
+    password: redis321
     # 连接超时时间
     timeout: 10s
     lettuce:
@@ -106,8 +106,8 @@ spring:
             persistence-unit:
               name: plat-persistence
     hibernate:
-      # 自动生成数据表（已注释掉）
-#       ddl-auto: update
+    # 自动生成数据表（已注释掉）
+    #       ddl-auto: update
     open-in-view: true
 
   # 事务管理配置
@@ -122,15 +122,15 @@ spring:
         enabled: true
 
     mongodb:
-#      uri: mongodb://localhost:27017/YSSP
-#      uri: mongodb://username:password@localhost:27017/YSSP
-#      # 或者
-#      host: 127.0.0.1
-      host: 10.175.106.10
+      #      uri: mongodb://localhost:27017/YSSP
+      #      uri: mongodb://username:password@localhost:27017/YSSP
+      #      # 或者
+      #      host: 127.0.0.1
+      host: 172.30.100.107
       port: 27017
-      database: yssp
-      username: workplat
-      password: zg123!@#rj
+      database: admin
+      username: mongo
+      password: Mongo#2023
       connectionsPerHost: 100
       connectTimeout: 10000
       maxWaitTime: 120000
@@ -151,7 +151,7 @@ token:
   # 令牌密钥
   secret: abcdefghijklmnopqrstuvwxyz
   # 令牌有效期（默认30分钟）
-  expireTime: 30
+  expireTime: 120
 
 # MyBatis配置
 mybatis:
@@ -190,7 +190,7 @@ swagger:
   # 是否开启swagger
   enabled: true
   # 请求前缀
-  pathMapping: /api
+  pathMapping: /dev-api
 
 # 防止XSS攻击
 xss:
@@ -212,8 +212,13 @@ gen:
   # 表前缀（生成类名不会包含表前缀，多个用逗号分隔）
   tablePrefix: sys_
 
+# minio配置
+oss:
+  endpoint: http://172.30.100.102:9002
+  accessKey: jtwl_access_key
+  secretKey: minio.prod
+  bucketName: developer
+
 
 system:
-  filepath: /mnt/workspace/imallfile
-
-
+  filepath: D\:\\imallfile
