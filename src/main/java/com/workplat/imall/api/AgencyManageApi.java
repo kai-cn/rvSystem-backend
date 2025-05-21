@@ -14,6 +14,7 @@ import com.workplat.imall.interceptors.InterceptRequest;
 import com.workplat.imall.service.AgencyService;
 import com.workplat.imall.service.BaseInfoDirectoryService;
 import com.workplat.imall.service.EvaluateInfoService;
+import com.workplat.imall.service.TechnicianPersonnelService;
 import com.workplat.imall.service.agencymanage.AgencyManageService;
 import com.workplat.imall.service.login.LoginInfoService;
 import com.workplat.imall.service.loginfo.LogInfoService;
@@ -75,6 +76,8 @@ public class AgencyManageApi {
     private ComplaintService complaintService;
     @Autowired
     private LogInfoService logInfoService;
+    @Autowired
+    private TechnicianPersonnelService technicianPersonnelService;
 
 
     /*************机构端显示审核不通的原因*************/
@@ -367,6 +370,61 @@ public class AgencyManageApi {
     public GenericResult deleteAuthPersonnelInfo(@RequestBody AuthPersonnelVO authPersonnelVO) {
         try {
             agencyManageService.deleteAuthPersonnel(authPersonnelVO);
+        } catch (Exception e) {
+            return FailureResult.create(e.getMessage());
+        }
+        return SuccessResult.create();
+    }
+
+
+    /**
+     * 修改技术人员信息
+     *
+     * @param technicianPersonnelVO
+     * @return
+     */
+    @InterceptRequest(type = AGENCY_TYPE)
+    @CrossOrigin
+    @PostMapping(value = "/update/TechPersonnelInfo", produces = "application/json; charset=utf-8")
+    public GenericResult updateTechPersonnelInfo(@RequestBody TechnicianPersonnelVO technicianPersonnelVO) {
+        try {
+            technicianPersonnelService.update(technicianPersonnelVO);
+        } catch (Exception e) {
+            return FailureResult.create(e.getMessage());
+        }
+        return SuccessResult.create();
+    }
+
+    /**
+     * 保存技术人员信息
+     *
+     * @param technicianPersonnelVO
+     * @return
+     */
+    @InterceptRequest(type = AGENCY_TYPE)
+    @CrossOrigin
+    @PostMapping(value = "/save/TechPersonnelInfo", produces = "application/json; charset=utf-8")
+    public GenericResult saveTechPersonnelInfo(@RequestBody TechnicianPersonnelVO technicianPersonnelVO) {
+        try {
+            technicianPersonnelService.save(technicianPersonnelVO);
+        } catch (Exception e) {
+            return FailureResult.create(e.getMessage());
+        }
+        return SuccessResult.create();
+    }
+
+    /**
+     * 删除技术人员信息
+     *
+     * @param technicianPersonnelVO
+     * @return
+     */
+    @InterceptRequest(type = AGENCY_TYPE)
+    @CrossOrigin
+    @PostMapping(value = "/delete/TechPersonnelInfo", produces = "application/json; charset=utf-8")
+    public GenericResult deleteTechPersonnelInfo(@RequestBody TechnicianPersonnelVO technicianPersonnelVO) {
+        try {
+            technicianPersonnelService.delete(technicianPersonnelVO);
         } catch (Exception e) {
             return FailureResult.create(e.getMessage());
         }

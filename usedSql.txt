@@ -75,7 +75,7 @@ qualification/category
             取消报名：/information/display/agency/update/enrollmentStatus?projectInviteId=
             查看项目信息 /information/display/ys/query/project?id="+id
             机构详情：/information/display/agency/detail/index?id=7f000001ffffffffab8b3bc700001a6e
-
+            删除项目：/api/imall/project/manage/batch/delete
 通知公告：/imall/notice/index   imall_notice_info
         /imall/notice/notice/type/json
         /imall/notice/list?noticeType=01

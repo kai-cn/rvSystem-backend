@@ -3,16 +3,16 @@ package com.workplat.approval.imall.controller;
 import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.framework.security.LoginUser;
 import com.ruoyi.project.system.domain.SysUser;
-import com.workplat.approval.base.SessionModel;
 import com.workplat.approval.controller.BaseWebController;
 import com.workplat.approval.imall.service.QualityLevelService;
 import com.workplat.approval.manage.system.impl.CacheDict;
 import com.workplat.cache.CacheProperties;
-import com.workplat.common.Constants;
 import com.workplat.imall.entity.*;
 import com.workplat.imall.service.*;
 import com.workplat.imall.utils.MessageUtil;
 import com.workplat.imall.vo.AgencyAnnexVO;
+import com.workplat.imall.vo.AttachmentVO;
+import com.workplat.imall.vo.TechnicianPersonnelVO;
 import com.workplat.imall.vo.manage.AuditAgencyBaseVO;
 import com.workplat.imall.vo.manage.AuditAuthVO;
 import com.workplat.imall.vo.manage.AuditQualityVO;
@@ -33,6 +33,7 @@ import javax.servlet.http.HttpServletRequest;
 import java.util.*;
 
 import static com.ruoyi.common.utils.SecurityUtils.isAdminByRole;
+import static com.workplat.imall.utils.Convert.convertToAttachmentVOList;
 
 
 @Controller
@@ -301,6 +302,17 @@ public class AgencyAuditControllerYs extends BaseWebController {
             auditAuthVOS.add(auditAuthVO);
         });
         auditAgencyBaseVO.setAuditAuthVOS(auditAuthVOS);
+
+        List<TechnicianPersonnelVO> techAuthVOS = new ArrayList<>();
+        agencyBase.getTechnicianPersonnels().forEach(technicianPersonnel -> {
+            TechnicianPersonnelVO technicianPersonnelVO = new TechnicianPersonnelVO();
+            BeanUtils.copyProperties(technicianPersonnel, technicianPersonnelVO);
+            List<AttachmentVO> attachmentVOS = convertToAttachmentVOList(technicianPersonnel.getAttachments());
+            technicianPersonnelVO.setAttachmentVOList(attachmentVOS);
+            techAuthVOS.add(technicianPersonnelVO);
+        });
+        auditAgencyBaseVO.setTechAuthVOS(techAuthVOS);
+
         List<BaseInfoDirectory> baseInfoDirectories = baseInfoDirectoryService.findByBaseInfoId(agencyBase.getId());
         List<BaseInfoVO> baseInfoVOS = convertBaseInfoVO(baseInfoDirectories);
         auditAgencyBaseVO.setBaseInfoDirectories(baseInfoVOS);

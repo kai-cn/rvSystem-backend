@@ -17,5 +17,7 @@ public class RegisterVO {
     private List<AuthPersonnelVO> authPersonnelVOS;
     @Valid
     private LoginInfoVO loginInfoVO;
+    @Valid
+    private List<TechnicianPersonnelVO> techPersonnelVOS;
 
 }

@@ -31,17 +31,19 @@ public class AgencyDao extends BaseDao<AgencyBase> {
                 " a.unit_type as unitType,  " +
                 " a.register_dept_area as registerDeptArea,  " +
                 " a.CREATE_DATE as createDate," +
-                " a.shxydm as shxydm," +
-                " a.star_rating as starRating " +
+                " a.shxydm as shxydm" +
+//                " a.star_rating as starRating " +
                 " from imall_agency_base_info a " +
                 " left join imall_agency_qualify_info b on a.id = b.agency_id " +
 //                " left join imall_quality_audit iqa on iqa.id = b.quality_audit_id " +
                 " left join imall_qualification_info c on b.quali_id = c.id " +
                 " left join imall_agency_audit d on a.review_info_id = d.id " +
+                " INNER JOIN imall_login l on l.RELATION_ID = a.ID and l.is_deleted='0'"+
+                " left join imall_forbidden_record r on r.LOGIN_INFO_ID = l.ID"+
                 " where d.is_adopt='1' " +
                 " and a.is_deleted='0'" +
                 " and b.is_deleted='0' and current_timestamp <= TO_TIMESTAMP(b.VALIDITY_ENDTIME, 'YYYY-MM-DD HH24:MI:SS')" +
-                " and a.agency_state = '0' ";
+                " and a.agency_state = '0' and (r.id is null or current_timestamp > r.RELEASE_DATE)";
 //                " and iqa.is_adopt= '1' ";
         /*if(params.containsKey("levelCode")){
             sql+=" and c.level_code like '"+params.get("levelCode").toString()+"%'";
@@ -52,10 +54,13 @@ public class AgencyDao extends BaseDao<AgencyBase> {
         if(params.containsKey("name")){
             sql+=" and a.name like '%"+params.get("name").toString()+"%'";
         }
-        if(params.containsKey("starRating")){ // 对资质等级过滤
-            sql+=" and to_number(b.star_rating)  >= "+params.get("starRating").toString()+ " ";
+        if(params.containsKey("isLocalCompany")){
+            sql+=" and a.is_local_company = "+params.get("isLocalCompany");
         }
-        sql+= "order by a.CREATE_DATE DESC";
+//        if(params.containsKey("starRating")){ // 对资质等级过滤
+//            sql+=" and to_number(b.star_rating)  >= "+params.get("starRating").toString()+ " ";
+//        }
+        sql+= " order by a.CREATE_DATE DESC";
         if (page !=null){
             sql  = "select  a2.* FROM (SELECT ROWNUM AS rn,a1.*  FROM ("+sql+")a1)a2 where rn<='"+(page.getCurPage()*page.getPer())+"' AND rn> '"+(page.getCurPage()-1)*page.getPer()+"'";
         }
@@ -69,7 +74,7 @@ public class AgencyDao extends BaseDao<AgencyBase> {
             agencyBaseListVO.setUnitType(CacheDict.dictMap.get(DictionaryConstants.IMALL_ORGANIZATION_CODE).get(objs[3].toString()));
             agencyBaseListVO.setRegisterAddr(objs[4] == null ? "" : objs[4].toString());
             agencyBaseListVO.setShxydm(objs[6] == null ? "" : objs[6].toString());
-            agencyBaseListVO.setStarRating(objs[7] == null ? "" : objs[7].toString());
+//            agencyBaseListVO.setStarRating(objs[7] == null ? "" : objs[7].toString());
             agencyBaseListVOS.add(agencyBaseListVO);
         }
         return agencyBaseListVOS;
@@ -81,7 +86,9 @@ public class AgencyDao extends BaseDao<AgencyBase> {
                 " left join imall_agency_qualify_info b on a.id = b.agency_id " +
                 " left join imall_qualification_info c on b.quali_id = c.id " +
                 " left join imall_agency_audit d on a.review_info_id = d.id " +
-                " where d.is_adopt='1' and a.is_deleted='0' and b.is_deleted='0' and current_timestamp <= TO_TIMESTAMP(b.VALIDITY_ENDTIME, 'YYYY-MM-DD HH24:MI:SS') and a.agency_state = '0' ";
+                " INNER JOIN imall_login l on l.RELATION_ID = a.ID and l.is_deleted='0'"+
+                " left join imall_forbidden_record r on r.LOGIN_INFO_ID = l.ID"+
+                " where d.is_adopt='1' and a.is_deleted='0' and b.is_deleted='0' and current_timestamp <= TO_TIMESTAMP(b.VALIDITY_ENDTIME, 'YYYY-MM-DD HH24:MI:SS') and a.agency_state = '0' and (r.id is null or current_timestamp > r.RELEASE_DATE)";
         /*if(params.containsKey("levelCode")){
             sql+=" and c.level_code like '"+params.get("levelCode").toString()+"%'";
         }*/
@@ -91,9 +98,12 @@ public class AgencyDao extends BaseDao<AgencyBase> {
         if(params.containsKey("name")){
             sql+=" and a.name like '%"+params.get("name").toString()+"%'";
         }
-        if(params.containsKey("starRating")){
-            sql+=" and to_number(b.star_rating)  >= "+params.get("starRating").toString()+ " ";
+        if(params.containsKey("isLocalCompany")){
+            sql+=" and a.is_local_company = "+params.get("isLocalCompany");
         }
+//        if(params.containsKey("starRating")){
+//            sql+=" and to_number(b.star_rating)  >= "+params.get("starRating").toString()+ " ";
+//        }
         List<Integer> list=em.createNativeQuery(sql).getResultList();
         return Integer.parseInt(String.valueOf(list.get(0)));
 
@@ -136,8 +146,8 @@ public class AgencyDao extends BaseDao<AgencyBase> {
                 " a.register_addr as registerAddr, " +
                 " a.linkman_name as linkManName, " +
                 " a.linkman_phone as linkManPhone, " +
-                " a.CREATE_DATE as createDate," +
-                " a.star_rating as starRating " +
+                " a.CREATE_DATE as createDate" +
+//                " a.star_rating as starRating " +
                 " from imall_agency_base_info a " +
                 " left join imall_agency_qualify_info b on a.id = b.agency_id " +
                 " left join imall_qualification_info c on b.quali_id = c.id " +
@@ -152,9 +162,9 @@ public class AgencyDao extends BaseDao<AgencyBase> {
         if(params.containsKey("isLocalCompany")){
             sql+=" and a.is_local_company = "+params.get("isLocalCompany");
         }
-        if(params.containsKey("starRating")){
-            sql+=" and b.star_rating >= "+params.get("starRating");
-        }
+//        if(params.containsKey("starRating")){
+//            sql+=" and b.star_rating >= "+params.get("starRating");
+//        }
         if(params.containsKey("qualificationLevel")) {
             Object obj = params.get("qualificationLevel");
             String qualificationLevel;
@@ -192,12 +202,12 @@ public class AgencyDao extends BaseDao<AgencyBase> {
             }
             sql = sql+param+")\n";
         }
-        if(params.containsKey("preferential")){
-            boolean preferential = (boolean)params.get("preferential");
-            if(preferential){
-                sql+="and b.star_rating > 3 ";
-            }
-        }
+//        if(params.containsKey("preferential")){
+//            boolean preferential = (boolean)params.get("preferential");
+//            if(preferential){
+//                sql+="and b.star_rating > 3 ";
+//            }
+//        }
         sql+= " order by a.CREATE_DATE DESC";
 //        if (page != null){
 //            sql  = "select  a2.* FROM (SELECT ROWNUM AS rn,a1.*  FROM ("+sql+")a1)a2 where rn<='"+(page.getCurPage()*page.getPer())+"' AND rn> '"+(page.getCurPage()-1)*page.getPer()+"'";
@@ -212,7 +222,7 @@ public class AgencyDao extends BaseDao<AgencyBase> {
             agencyBaseListVO.setRegisterAddr(objs[2] == null ? "" : objs[2].toString());
             agencyBaseListVO.setLinkManName(objs[3] == null ? "" : objs[3].toString());
             agencyBaseListVO.setLinkManPhone(objs[4] == null ? "" : objs[4].toString());
-            agencyBaseListVO.setStarRating(objs[6] == null ? "" : objs[6].toString());
+//            agencyBaseListVO.setStarRating(objs[6] == null ? "" : objs[6].toString());
             Object levelCodeObj = params.get("levelCode");
             String levelCode;
             if(levelCodeObj != null && StringUtils.isNotBlank(levelCode = levelCodeObj.toString()))
@@ -282,9 +292,9 @@ public class AgencyDao extends BaseDao<AgencyBase> {
         if(params.containsKey("isLocalCompany")){
             sql+=" and a.is_local_company = "+params.get("isLocalCompany");
         }
-        if(params.containsKey("starRating")){
-            sql+=" and b.star_rating >= "+params.get("starRating");
-        }
+//        if(params.containsKey("starRating")){
+//            sql+=" and b.star_rating >= "+params.get("starRating");
+//        }
         if(params.containsKey("qualificationLevel")){
             Object obj = params.get("qualificationLevel");
             String qualificationLevel;
@@ -323,12 +333,12 @@ public class AgencyDao extends BaseDao<AgencyBase> {
             }
             sql = sql+param+")\n";
         }
-        if(params.containsKey("preferential")){
-            boolean preferential = (boolean)params.get("preferential");
-            if(preferential){
-                sql+="and b.star_rating > 3 ";
-            }
-        }
+//        if(params.containsKey("preferential")){
+//            boolean preferential = (boolean)params.get("preferential");
+//            if(preferential){
+//                sql+="and b.star_rating > 3 ";
+//            }
+//        }
         List<Integer> list=em.createNativeQuery(sql).getResultList();
         int i = 0;
         for(Object o : list){
@@ -418,12 +428,12 @@ public class AgencyDao extends BaseDao<AgencyBase> {
         if(params.containsKey("isLocalCompany")){
             sql+=" and a.is_local_company = "+params.get("isLocalCompany");
         }
-        if(params.containsKey("preferential")){
-            boolean preferential = (boolean)params.get("preferential");
-            if(preferential){
-                sql+="and b.star_rating > 3 ";
-            }
-        }
+//        if(params.containsKey("preferential")){
+//            boolean preferential = (boolean)params.get("preferential");
+//            if(preferential){
+//                sql+="and b.star_rating > 3 ";
+//            }
+//        }
         if(params.containsKey("ids")){
             List<String> ids = (ArrayList)params.get("ids");
             String param = " and a.id not in (";
@@ -436,12 +446,12 @@ public class AgencyDao extends BaseDao<AgencyBase> {
             }
             sql = sql+param+")\n";
         }
-        if(params.containsKey("preferential")){
-            boolean preferential = (boolean)params.get("preferential");
-            if(preferential){
-                sql+="and b.star_rating > 3 ";
-            }
-        }
+//        if(params.containsKey("preferential")){
+//            boolean preferential = (boolean)params.get("preferential");
+//            if(preferential){
+//                sql+="and b.star_rating > 3 ";
+//            }
+//        }
         sql+= " order by a.CREATE_DATE DESC";
         List list = em.createNativeQuery(sql).getResultList();
         List<AgencyBase> agencyBases = new ArrayList<>();
@@ -572,7 +582,7 @@ public class AgencyDao extends BaseDao<AgencyBase> {
         String sql =" select " +
                 " a.id as id," +
                 " a.name as name," +
-                " a.star_rating as starRating," +
+//                " a.star_rating as starRating," +
                 " ipi.id as invitId  " +
                 " from imall_agency_base_info a " +
                 " left join imall_agency_audit c on a.review_info_id = c.id " +
@@ -590,8 +600,8 @@ public class AgencyDao extends BaseDao<AgencyBase> {
             Object[] objs = (Object[]) o;
             agencyBaseVO.setId(objs[0].toString());
             agencyBaseVO.setName(objs[1] == null ? "" : objs[1].toString());
-            agencyBaseVO.setStarRating(objs[2] == null ? "" : objs[2].toString());
-            agencyBaseVO.setProjectInviteId(objs[3].toString());
+//            agencyBaseVO.setStarRating(objs[2] == null ? "" : objs[2].toString());
+            agencyBaseVO.setProjectInviteId(objs[2].toString());
             agencyBaseVOS.add(agencyBaseVO);
         }
         return agencyBaseVOS;

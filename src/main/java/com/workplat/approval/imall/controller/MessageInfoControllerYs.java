@@ -1,6 +1,7 @@
 package com.workplat.approval.imall.controller;
 
 import com.ruoyi.common.utils.SecurityUtils;
+import com.ruoyi.project.system.domain.SysRole;
 import com.workplat.approval.controller.BaseWebController;
 import com.workplat.approval.imall.entity.ImallMessageInfo;
 import com.workplat.approval.imall.service.MessageInfoServiceYs;
@@ -15,6 +16,7 @@ import net.sf.json.JSONArray;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.util.CollectionUtils;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -22,6 +24,7 @@ import org.springframework.web.bind.annotation.ResponseBody;
 
 import javax.servlet.http.HttpServletRequest;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 @Controller
@@ -93,6 +96,11 @@ public class MessageInfoControllerYs extends BaseWebController {
     @RequestMapping("/getUserInfo")
     @ResponseBody
     public GenericResult getUserInfo(@RequestBody(required = false) String userType) {
+        List<SysRole> roles = SecurityUtils.getLoginUser().getUser().getRoles();
+        boolean adminByRole = SecurityUtils.isAdminByRole(roles);
+        if (!adminByRole) {
+            userType = "2";//非管理员，只查询业主
+        }
         JSONArray result = messageInfoServiceYs.queryUserMap(userType);
         if(!result.isEmpty()) {
             return SuccessResult.create().setData(result);
@@ -112,6 +120,9 @@ public class MessageInfoControllerYs extends BaseWebController {
         if (imallMessageInfoVo == null) {
             return FailureResult.create("数据异常，保存失败。");
         } else {
+            if(CollectionUtils.isEmpty(imallMessageInfoVo.getReceiverId())) {
+                return FailureResult.create("请先选择消息的接收人！");
+            }
             messageInfoServiceYs.save(imallMessageInfoVo);
             return SuccessResult.create().setAttr("message", "保存成功。");
         }

@@ -20,11 +20,14 @@ public class MessageInfoDao extends BaseDao<ImallMessageInfo> {
 
     public List<ImallMessageInfoVo> list(Map<String, Object> param, Page page) {
         StringBuilder sb = new StringBuilder();
-        sb.append("select * from (select ROWNUM rowNo,id,receiver_id,receiverName,sender_name,create_date,status,content from (");
-        String sql = "select * from (select a.id,a.receiver_id,b.name as receiverName,a.sender_name,a.create_date,a.status,a.content from imall_message_info a " +
+        sb.append("select * from (select ROWNUM rowNo,id,receiver_id,receiverName,sender_id,sender_name,create_date,status,content from (");
+        String sql = "select * from (select a.id,a.receiver_id,b.name as receiverName,a.sender_id,a.sender_name,a.create_date,a.status,a.content from imall_message_info a " +
                 " inner join imall_agency_base_info b on a.receiver_id = b.id " +
                 ") where 1=1 ";
         sb.append(sql);
+        if (param.containsKey("senderId")) {
+            sb.append(" and (sender_id = '" + param.get("senderId") + "' or receiver_id = '" + param.get("senderId") + "')");
+        }
         //接收人名称
         if (param.containsKey("receiverName")) {
             sb.append(" and receiverName like '%" + param.get("receiverName") + "%'");
@@ -50,19 +53,23 @@ public class MessageInfoDao extends BaseDao<ImallMessageInfo> {
             imallMessageInfoVo.setId(objs[1] == null ? "" : objs[1].toString());
             imallMessageInfoVo.setReceiverId(Collections.singletonList(objs[2] == null ? "" : objs[2].toString()));
             imallMessageInfoVo.setReceiverName(objs[3] == null ? "" : objs[3].toString());
-            imallMessageInfoVo.setSender(objs[4] == null ? "" : objs[4].toString());
-            imallMessageInfoVo.setCreateDate(dateTimeFormat.format(objs[5]));
-            imallMessageInfoVo.setStatus(objs[6] == null ? "" : objs[6].toString());
-            imallMessageInfoVo.setContent(objs[7] == null ? "" : objs[7].toString());
+            imallMessageInfoVo.setSenderId(objs[4] == null ? "" : objs[4].toString());
+            imallMessageInfoVo.setSender(objs[5] == null ? "" : objs[5].toString());
+            imallMessageInfoVo.setCreateDate(dateTimeFormat.format(objs[6]));
+            imallMessageInfoVo.setStatus(objs[7] == null ? "" : objs[7].toString());
+            imallMessageInfoVo.setContent(objs[8] == null ? "" : objs[8].toString());
             imallMessageInfoVos.add(imallMessageInfoVo);
         }
         return imallMessageInfoVos;
     }
 
     public int listCount(Map<String, Object> param) {
-        String sql = "select count(1) from (select a.id,a.receiver_id,b.name as receiverName,a.sender_name,a.create_date,A .\"CONTENT\" AS neirong,a.state from imall_message_info a " +
+        String sql = "select count(1) from (select a.id,a.receiver_id,b.name as receiverName,a.sender_id,a.sender_name,a.create_date,A .\"CONTENT\" AS neirong,a.state from imall_message_info a " +
                 " inner join imall_agency_base_info b on a.receiver_id = b.id " +
                 " ) where 1=1 ";
+        if (param.containsKey("senderId")) {
+            sql += " and (sender_id = '" + param.get("senderId") + "' or receiver_id = '" + param.get("senderId") + "')";
+        }
         //接收人名称
         if (param.containsKey("receiverName")) {
             sql += " and receiverName like '%" + param.get("receiverName") + "%'";
@@ -83,7 +90,7 @@ public class MessageInfoDao extends BaseDao<ImallMessageInfo> {
     public JSONArray queryUser(String userType) {
         StringBuilder sb = new StringBuilder();
         if ("1".equals(userType)) {
-            sb.append("select id ,name from imall_agency_base_info where is_deleted = 0");
+            sb.append("select id ,name from imall_agency_base_info where is_deleted = 0 and agencyType = '0' ");
         } else if ("2".equals(userType)) {
             sb.append("select id,unit_name from imall_agency_register_info where is_deleted = 0");
         } else {

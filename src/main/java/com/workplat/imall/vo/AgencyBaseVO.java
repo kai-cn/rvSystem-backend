@@ -77,7 +77,7 @@ public class AgencyBaseVO {
     /**
      * 注册资本币种
      */
-    @NotBlank(message = "注册币种不能为空")
+//    @NotBlank(message = "注册币种不能为空")
     private String currency;
 
 
@@ -108,28 +108,28 @@ public class AgencyBaseVO {
     /**
      * 注册地行政区划
      */
-    @NotBlank(message = "注册地行政区划不能为空")
+//    @NotBlank(message = "注册地行政区划不能为空")
     private String registerRegion;
 
 
     /**
      * 注册地邮件
      */
-    @NotBlank(message = "注册地邮编不能为空")
-    @Length(max = 255,message = "注册地邮编太长")
+//    @NotBlank(message = "注册地邮编不能为空")
+//    @Length(max = 255,message = "注册地邮编太长")
     private String registerEmail;
 
     /**
      * 注册地址
      */
-    @NotBlank(message = "注册地址不能为空")
-    @Length(max = 127,message = "注册地址太长")
+//    @NotBlank(message = "注册地址不能为空")
+//    @Length(max = 127,message = "注册地址太长")
     private String registerAddr;
 
     /**
      *登记部门行政区划
      */
-    @NotBlank(message = "登记部门行政区划不能为空")
+//    @NotBlank(message = "登记部门行政区划不能为空")
     private String registerDeptArea;
 
     /**
@@ -142,21 +142,21 @@ public class AgencyBaseVO {
     /**
      * 办公地行政区划
      */
-    @NotBlank(message = "办公地行政区划不能为空")
+//    @NotBlank(message = "办公地行政区划不能为空")
     private String officeRegionArea;
 
     /**
      * 办公地邮编
      */
-    @NotBlank(message = "办公地邮编不能为空")
-    @Length(max = 255,message = "办公地邮编太长")
+//    @NotBlank(message = "办公地邮编不能为空")
+//    @Length(max = 255,message = "办公地邮编太长")
     private String officeEmail;
 
     /**
      * 注册资本(万元)
      */
-    @NotBlank(message = "注册资本不能为空")
-    @Length(max = 255,message = "注册资本太长")
+//    @NotBlank(message = "注册资本不能为空")
+//    @Length(max = 255,message = "注册资本太长")
     private String regCapital;
 
     /**

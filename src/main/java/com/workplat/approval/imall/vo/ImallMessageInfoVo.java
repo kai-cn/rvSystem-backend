@@ -46,7 +46,7 @@ public class ImallMessageInfoVo {
     /**
      * 附件
      */
-    private List<ImallMessageFile> messageFiles;
+    private List<ImallMessageFileVO> messageFiles;
 
     private String messageId;
 
@@ -132,11 +132,11 @@ public class ImallMessageInfoVo {
         this.status = status;
     }
 
-    public List<ImallMessageFile> getMessageFiles() {
+    public List<ImallMessageFileVO> getMessageFiles() {
         return messageFiles;
     }
 
-    public void setMessageFiles(List<ImallMessageFile> messageFiles) {
+    public void setMessageFiles(List<ImallMessageFileVO> messageFiles) {
         this.messageFiles = messageFiles;
     }
 }

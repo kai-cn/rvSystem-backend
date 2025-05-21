@@ -1,9 +1,6 @@
 package com.workplat.approval.imall.api;
 
-import com.alibaba.fastjson.JSON;
-import com.alibaba.fastjson.JSONObject;
 import com.ruoyi.common.utils.SecurityUtils;
-import com.ruoyi.common.utils.StringUtils;
 import com.workplat.approval.file.service.FileEntityService;
 import com.workplat.approval.imall.constant.ImallConstant;
 import com.workplat.approval.imall.entity.ImallMessageFile;
@@ -12,13 +9,11 @@ import com.workplat.approval.imall.service.MessageInfoServiceYs;
 import com.workplat.approval.imall.vo.ImallMessageInfoVo;
 import com.workplat.approval.imall.vo.ImallMessagePageVO;
 import com.workplat.approval.plat.api.YsFileApi;
-import com.workplat.cache.CacheProperties;
 import com.workplat.nosql.entity.FileEntity;
 import com.workplat.restapi.model.FailureResult;
 import com.workplat.restapi.model.GenericResult;
 import com.workplat.restapi.model.SuccessResult;
 import com.workplat.utils.EmptyUtil;
-import com.workplat.utils.RMCUtils;
 import io.swagger.annotations.ApiImplicitParam;
 import io.swagger.annotations.ApiImplicitParams;
 import io.swagger.annotations.ApiOperation;
@@ -28,8 +23,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
-import javax.servlet.http.HttpServletRequest;
 import java.util.*;
+
+import static com.workplat.imall.utils.ImallConstants.*;
 
 /**
  * 中介超市消息中心接口
@@ -47,8 +43,7 @@ public class MessageInfoYsApi {
     @Autowired
     private YsFileApi ysFileApi;
 
-    private String ysrmzfbgs = "7f0000010000000072c7c80f000001d6";
-    private static List<String> receiverIdAdmin = new ArrayList<>(Arrays.asList("7f0000010000000072c7c80f000001d6","7f000001000000004d548874000002c8","7f00000100000000464a90c2ffffff85"));
+    private static List<String> receiverIdAdmin = new ArrayList<>(Arrays.asList(YSXZFB,YSGLZX,YSXSJJ));
 
     /**
      * 获取当前用户收到的消息
@@ -141,7 +136,7 @@ public class MessageInfoYsApi {
             return FailureResult.create("接受用户信息错误，请重新登录后重试");
         }*/
         ImallMessageInfo imallMessageInfo = new ImallMessageInfo();
-        imallMessageInfo.setReceiverId(ysrmzfbgs);//管理员设为玉山县人民政府办公室 3个玉山的账号
+        imallMessageInfo.setReceiverId(YSXZFB);//管理员设为玉山县人民政府办公室 3个玉山的账号
 
         BeanUtils.copyProperties(imallMessageInfoVo, imallMessageInfo);
         imallMessageInfo.setSenderName(imallMessageInfoVo.getSender());

@@ -36,6 +36,8 @@ import org.springframework.util.CollectionUtils;
 import java.text.SimpleDateFormat;
 import java.util.*;
 
+import static com.workplat.imall.imallenum.TypeEnum.AGENCY_TYPE;
+
 @Service
 @Transactional(rollbackFor = Exception.class)
 public class AgencyServiceImpl implements AgencyService{
@@ -118,6 +120,7 @@ public class AgencyServiceImpl implements AgencyService{
         //转换
         AgencyBase agencyBase = Convert.convertAgencyBaseDao(agencyBaseVO);
         agencyBase.setAgencyReviewInfo(agencyReviewInfo);
+        agencyBase.setAgencyType(AGENCY_TYPE.getValue());//机构
         //保存主表信息
         agencyDao.save(agencyBase);
         //保存每个目录下的上传文件
@@ -227,9 +230,12 @@ public class AgencyServiceImpl implements AgencyService{
             params.put("levelCode",levelCode);
         }
         params.put("deleted", false);
-        if(StringUtils.isNotBlank(agencyBasePageVO.getStarRating())){
-            params.put("starRating", agencyBasePageVO.getStarRating());
+        if(StringUtils.isNotBlank(agencyBasePageVO.getIsLocalCompany()) && "1".equals(agencyBasePageVO.getIsLocalCompany())){
+            params.put("isLocalCompany","1");
         }
+        /*if(StringUtils.isNotBlank(agencyBasePageVO.getStarRating())){
+            params.put("starRating", agencyBasePageVO.getStarRating());
+        }*/
         List<AgencyBaseListVO> agencyBaseListVOS = splicingServiceType(agencyDao.queryForPageSql(agencyBasePageVO,params));
         agencyBasePageVO.setResultList(agencyBaseListVOS);
         Integer pageNum = agencyDao.queryForCountSql(params);
@@ -363,11 +369,11 @@ public class AgencyServiceImpl implements AgencyService{
         String qualificationId = agencyBasePageVO.getQualificationId();
         String qualificationLevel = agencyBasePageVO.getQualificationLevel();
         String isLocalCompany = agencyBasePageVO.getIsLocalCompany();
-        Boolean preferential = agencyBasePageVO.getPreferential();
+        /*Boolean preferential = agencyBasePageVO.getPreferential();
         String starRating = agencyBasePageVO.getStarRating();
         if(StringUtils.isNotBlank(starRating)){
             params.put("starRating",starRating);
-        }
+        }*/
         if(StringUtils.isNotBlank(isLocalCompany) && "1".equals(isLocalCompany)){
             params.put("isLocalCompany","1");
         }
@@ -391,9 +397,9 @@ public class AgencyServiceImpl implements AgencyService{
             params.put("ids",agencyBasePageVO.getIds());
         }
         // 择优选取
-        if(preferential!= null){
+        /*if(preferential){
             params.put("preferential",preferential);
-        }
+        }*/
         List<AgencyBaseListVO> agencyBaseListVOS = agencyDao.showSelectAgencySql(agencyBasePageVO,params);
         Integer num = agencyDao.countSelectAgency(params);
         agencyBasePageVO.setResultList(agencyBaseListVOS);
@@ -497,7 +503,7 @@ public class AgencyServiceImpl implements AgencyService{
             }
             agencyQualifications.forEach(item->{
                 // 增加null判断
-                if(null != item.getParentQualification() && item.getAgencyQualityAudit().getAdopt().equals(AuditEnum.AUDIT_PASS.getState())){
+                if(null != item.getParentQualification() /*&& item.getAgencyQualityAudit().getAdopt().equals(AuditEnum.AUDIT_PASS.getState())*/){
                     String serviceType = item.getParentQualification().getQualityName();
                     serviceTypes.add(serviceType);
                 }

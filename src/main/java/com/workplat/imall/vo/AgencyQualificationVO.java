@@ -63,8 +63,8 @@ public class AgencyQualificationVO {
     /**
      * 资质证书编号
      */
-    @NotBlank(message = "资质证书编号不能为空")
-    @Length(max = 255,message = "资质证书编号太长")
+//    @NotBlank(message = "资质证书编号不能为空")
+//    @Length(max = 255,message = "资质证书编号太长")
     private String certificateNumber;
 
     /**
@@ -150,7 +150,7 @@ public class AgencyQualificationVO {
     /**
      * 资质等级（甲级，乙级，丙级，丁级）
      */
-    @NotBlank(message = "资质等级不能为空")
+//    @NotBlank(message = "资质等级不能为空")
     private String qualificationLevel;
 
     /**

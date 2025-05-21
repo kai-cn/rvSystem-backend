@@ -4,7 +4,6 @@ import com.ruoyi.common.utils.SecurityUtils;
 import com.ruoyi.framework.security.LoginUser;
 import com.ruoyi.framework.security.service.SysRegisterService;
 import com.ruoyi.project.system.domain.SysUser;
-import com.workplat.approval.base.SessionModel;
 import com.workplat.approval.controller.BaseWebController;
 import com.workplat.approval.entity.GlobalDictionary;
 import com.workplat.approval.file.service.FileEntityService;
@@ -12,9 +11,9 @@ import com.workplat.approval.imall.vo.UpdatePasswordVO;
 import com.workplat.approval.manage.system.DictionaryService;
 import com.workplat.approval.manage.system.impl.CacheDict;
 import com.workplat.cache.CacheProperties;
-import com.workplat.common.Constants;
 import com.workplat.common.Page;
 import com.workplat.imall.dao.AgencyQualificationDao;
+import com.workplat.imall.dao.PrincipalQualificationDao;
 import com.workplat.imall.entity.*;
 import com.workplat.imall.entity.login.LoginInfo;
 import com.workplat.imall.imallenum.AuditEnum;
@@ -107,6 +106,9 @@ public class AgencyAuditController extends BaseWebController {
     @Autowired
     private SysRegisterService sysRegisterService;
 
+    @Autowired
+    private PrincipalQualificationDao principalQualificationDao;
+
     //审核标识
     public static final String AUDIT_PASS = "1";
     public static final String FAIL_PASS = "2";
@@ -120,7 +122,7 @@ public class AgencyAuditController extends BaseWebController {
     @ResponseBody
     @RequestMapping(value = "/index")
     public GenericResult manage(Page page, HttpServletRequest request/*, Model model*/) throws ParseException {
-        // todo 中介超市管理员重置密码
+        //  中介超市管理员重置密码
         Map<String, Object> resultMap = new LinkedHashMap<>();
 //        SessionModel sessionModel = (SessionModel) request.getSession().getAttribute(Constants.RISEUSER);
 //        String adminsStr = CacheProperties.propertiesMap.get("IMALL.ADMINS");
@@ -182,14 +184,32 @@ public class AgencyAuditController extends BaseWebController {
             }
 
         }
+
+
         SysUser user = SecurityUtils.getLoginUser().getUser();
+        String agencyId = user.getAgencyId();
+//        sb.append("and EXISTS(select 1 from IMALL_PRINCIPAL_QUALIFICATION b where ")
+//                .append(" b.ISDELETE=0 and b.id = a.parentQualification.id and b.principal_id = '" + agencyId + "' ) ");
+        Map<String, Object> queryParams = new HashMap<>();
+        queryParams.put("ISDELETE", "0");
+        queryParams.put("principal_id", agencyId);
+        List<PrincipalQualification> principalQualificationList = principalQualificationDao.queryForList(queryParams);
+        if(principalQualificationList != null && !principalQualificationList.isEmpty()) {
+            List<String> qualiIds = principalQualificationList.stream().map(PrincipalQualification::getServiceTypeId).collect(Collectors.toList());
+            if(StringUtils.isBlank(sb.toString()))
+            {
+                sb.append(sql);
+            }
+            sb.append("and a.parentQualification in ('" + String.join("','", qualiIds) + "')");
+        }
+
         boolean isAdmin = isAdminByRole(user.getRoles());
         resultMap.put("isAdmin", isAdmin);
         //当前登录人所属部门的code 用于过滤不属于这个部门审核的机构
-        if (!isAdmin) {
-            /*model.addAttribute("isAdmin", false);
+        /*if (!isAdmin) {
+            *//*model.addAttribute("isAdmin", false);
             String bureauCode = getSessionModel().getBureauCode();
-            List<String> agencyIds = agencyQualificationService.findAgencyIdByBureauCode(bureauCode);*/
+            List<String> agencyIds = agencyQualificationService.findAgencyIdByBureauCode(bureauCode);*//*
             //先查询所有
             List<String> agencyIds = agencyQualificationService.findAllAgencyId();
             if (!CollectionUtils.isEmpty(agencyIds)) {
@@ -197,12 +217,12 @@ public class AgencyAuditController extends BaseWebController {
                 {
                     sb.append(sql);
                 }
-                /*sb.append("and EXISTS(select 1 from Qualification b where b.deptId = '").append(bureauCode)
-                        .append("' and b.deleted=0 and b.id = a.parentQualification.id) ");*/
+                *//*sb.append("and EXISTS(select 1 from Qualification b where b.deptId = '").append(bureauCode)
+                        .append("' and b.deleted=0 and b.id = a.parentQualification.id) ");*//*
                 sb.append("and EXISTS(select 1 from Qualification b where ")
                         .append(" b.deleted=0 and b.id = a.parentQualification.id) ");
             }
-        }
+        }*/
         if(StringUtils.isNotBlank(sb.toString()))
         {
             params.put("sqlstring", " id in ("+sb.toString()+")");

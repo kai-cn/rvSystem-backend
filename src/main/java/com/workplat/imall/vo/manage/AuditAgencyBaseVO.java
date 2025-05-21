@@ -1,6 +1,7 @@
 package com.workplat.imall.vo.manage;
 
 import com.workplat.imall.entity.AgencyReviewInfo;
+import com.workplat.imall.vo.TechnicianPersonnelVO;
 import lombok.Data;
 
 import java.util.List;
@@ -168,6 +169,11 @@ public class AuditAgencyBaseVO {
      * 授权人
      */
     private List<AuditAuthVO> auditAuthVOS;
+
+    /**
+     * 授权人
+     */
+    private List<TechnicianPersonnelVO> techAuthVOS;
 
     /**
      * 审核信息

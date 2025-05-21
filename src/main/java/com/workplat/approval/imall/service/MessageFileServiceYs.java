@@ -1,6 +1,9 @@
 package com.workplat.approval.imall.service;
 
 import com.workplat.approval.imall.entity.ImallMessageFile;
+import com.workplat.approval.imall.vo.ImallMessageFileVO;
+
+import java.util.List;
 
 public interface MessageFileServiceYs {
 
@@ -22,4 +25,6 @@ public interface MessageFileServiceYs {
      * @param file
      */
     void delete(ImallMessageFile file);
+
+    List<ImallMessageFileVO> findByMessageId(List<String> messageIds);
 }

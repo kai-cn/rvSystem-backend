@@ -7,10 +7,7 @@ import com.workplat.approval.exception.BusinessException;
 import com.workplat.imall.entity.AgencyBase;
 import com.workplat.imall.entity.login.LoginInfo;
 import com.workplat.imall.imallenum.LoginEnum;
-import com.workplat.imall.service.AgencyQualificationService;
-import com.workplat.imall.service.AgencyService;
-import com.workplat.imall.service.AuthPersonnelService;
-import com.workplat.imall.service.RegisterService;
+import com.workplat.imall.service.*;
 import com.workplat.imall.service.login.LoginInfoService;
 import com.workplat.imall.vo.AgencyBaseVO;
 import com.workplat.imall.vo.RegisterVO;
@@ -41,6 +38,8 @@ public class RegisterServiceImpl implements RegisterService{
 
     @Autowired
     private AuthPersonnelService authPersonnelService;
+    @Autowired
+    private TechnicianPersonnelService technicianPersonnelService;
 
     @Autowired
     private LoginInfoService loginInfoService;
@@ -70,6 +69,10 @@ public class RegisterServiceImpl implements RegisterService{
             registerVO.getAuthPersonnelVOS().forEach(a->{
                 a.setAgencyId(agencyBase.getId());
                 authPersonnelService.save(a);
+            });
+            registerVO.getTechPersonnelVOS().forEach(a->{
+                a.setAgencyId(agencyBase.getId());
+                technicianPersonnelService.save(a);
             });
             //保存登录用户信息
             LoginInfoVO loginInfoVO = registerVO.getLoginInfoVO();

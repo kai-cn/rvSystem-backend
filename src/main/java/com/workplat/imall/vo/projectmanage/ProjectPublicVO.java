@@ -172,7 +172,7 @@ public class ProjectPublicVO {
      * 合同约定完成时限单位
      */
 
-    private String timeUnit;
+    private String timeUnit = "2"; //默认自然日
 
     /**
      * 合同约定完成时限

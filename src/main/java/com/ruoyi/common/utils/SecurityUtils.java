@@ -127,7 +127,15 @@ public class SecurityUtils
 
     //管理员和业主
     public static boolean isAdminByRole(List<SysRole> roleList) {
-        return roleList != null && !roleList.isEmpty() && roleList.stream().anyMatch(role -> "admin".equals(role.getRoleKey()) || "principal".equals(role.getRoleKey()));
+        if(roleList != null && !roleList.isEmpty()) {
+            for (SysRole sysRole : roleList) {
+                String roleKey = sysRole.getRoleKey();
+                if ("admin".equals(roleKey) || "principal\u200C".equals(roleKey) || "principal".equals(roleKey)) {
+                    return true;
+                }
+            }
+        }
+        return false;
     }
 
     /**

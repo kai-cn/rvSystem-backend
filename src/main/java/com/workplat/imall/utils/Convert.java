@@ -4,6 +4,7 @@ import com.workplat.approval.entity.PowerItem;
 import com.workplat.imall.entity.*;
 import com.workplat.imall.imallenum.AuditEnum;
 import com.workplat.imall.vo.*;
+import org.apache.commons.lang.StringUtils;
 import org.springframework.beans.BeanUtils;
 import org.springframework.util.CollectionUtils;
 
@@ -61,6 +62,19 @@ public class Convert {
         AuthPersonnelVO authPersonnelVO = new AuthPersonnelVO();
         BeanUtils.copyProperties(authorizedPersonnel,authPersonnelVO);
         return authPersonnelVO;
+    }
+
+
+    public static TechnicianPersonnel convertTechPersonnelDao(TechnicianPersonnelVO technicianPersonnelVO){
+        TechnicianPersonnel technicianPersonnel = new TechnicianPersonnel();
+        BeanUtils.copyProperties(technicianPersonnelVO,technicianPersonnel);
+        return technicianPersonnel;
+    }
+
+    public static TechnicianPersonnelVO convertTechPersonnelVO(TechnicianPersonnel technicianPersonnel){
+        TechnicianPersonnelVO technicianPersonnelVO = new TechnicianPersonnelVO();
+        BeanUtils.copyProperties(technicianPersonnel,technicianPersonnelVO);
+        return technicianPersonnelVO;
     }
 
     /**
@@ -185,5 +199,38 @@ public class Convert {
         BeanUtils.copyProperties(evaluateInfo,evaluateInfoVO);
         return evaluateInfoVO;
     }
+
+
+    public static String convertToAttachmentStr(List<AttachmentVO> attachmentVOList) {
+        // 附件保存
+        if(!CollectionUtils.isEmpty(attachmentVOList)) {
+            StringBuilder stringBuilder = new StringBuilder();
+            for (AttachmentVO attachmentVO : attachmentVOList) {
+                stringBuilder.append("|").append(attachmentVO.getFileId()).append("|").append(attachmentVO.getFileName());
+            }
+            stringBuilder = new StringBuilder(stringBuilder.substring(1));
+            return stringBuilder.toString();
+        }else {
+            return "";
+        }
+    }
+
+    public static List<AttachmentVO> convertToAttachmentVOList(String attachments) {
+        // 附件查看
+        if(StringUtils.isNotEmpty(attachments)) {
+            String[] tmp = attachments.split("\\|");
+            List<AttachmentVO> attachmentVOList = new ArrayList<>();
+            AttachmentVO attachmentVO;
+            for (int i = 0; i < tmp.length / 2; i++) {
+                attachmentVO = new AttachmentVO();
+                attachmentVO.setFileId(tmp[i*2]);
+                attachmentVO.setFileName(tmp[i*2 + 1]);
+                attachmentVOList.add(attachmentVO);
+            }
+            return attachmentVOList;
+        }
+        return new ArrayList<>();
+    }
+
 
 }

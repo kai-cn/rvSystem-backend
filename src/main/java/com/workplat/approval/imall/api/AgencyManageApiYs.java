@@ -28,6 +28,7 @@ import java.util.List;
 import java.util.Map;
 
 import static com.workplat.imall.imallenum.TypeEnum.AGENCY_TYPE;
+import static com.workplat.imall.utils.Convert.convertToAttachmentVOList;
 
 /**
  * 机构端接口
@@ -99,6 +100,15 @@ public class AgencyManageApiYs {
             BeanUtils.copyProperties(e,authPersonnelVO);
             authPersonnelVOS.add(authPersonnelVO);
         });
+        List<TechnicianPersonnelVO> techAuthVOS = new ArrayList<>();
+        agencyBase.getTechnicianPersonnels().forEach(technicianPersonnel -> {
+            TechnicianPersonnelVO technicianPersonnelVO = new TechnicianPersonnelVO();
+            BeanUtils.copyProperties(technicianPersonnel, technicianPersonnelVO);
+            List<AttachmentVO> attachmentVOS = convertToAttachmentVOList(technicianPersonnel.getAttachments());
+            technicianPersonnelVO.setAttachmentVOList(attachmentVOS);
+            techAuthVOS.add(technicianPersonnelVO);
+        });
+
         List<BaseInfoDirectory>baseInfoDirectories = baseInfoDirectoryService.findByBaseInfoId(agencyBase.getId());
         List<AgencyMaterialDirectoryVO> agencyMaterialDirectoryVOS = convertDirectoryVO(baseInfoDirectories);
         agencyBaseVO.setAgencyMaterialDirectoryVOS(agencyMaterialDirectoryVOS);
@@ -108,6 +118,7 @@ public class AgencyManageApiYs {
         resultMap.put("agencyQualificationVOS",agencyQualificationVOS);
         resultMap.put("authPersonnelVOS",authPersonnelVOS);
         resultMap.put("loginInfoVO",loginInfoVO);
+        resultMap.put("techAuthVOS",techAuthVOS);
         return resultMap;
     }
 

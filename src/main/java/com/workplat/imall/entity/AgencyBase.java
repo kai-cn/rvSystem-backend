@@ -193,6 +193,11 @@ public class AgencyBase extends BaseEntity  {
     private List<AuthorizedPersonnel> authorizedPersonnels;
 
     /**
+     * 技术人员
+     */
+    private List<TechnicianPersonnel> technicianPersonnels;
+
+    /**
      * 审核信息
      */
     private AgencyReviewInfo agencyReviewInfo;
@@ -391,6 +396,16 @@ public class AgencyBase extends BaseEntity  {
 
     public void setAuthorizedPersonnels(List<AuthorizedPersonnel> authorizedPersonnels) {
         this.authorizedPersonnels = authorizedPersonnels;
+    }
+
+    @OneToMany(cascade = CascadeType.ALL, fetch = FetchType.LAZY,mappedBy = "agencyBase")
+    @Where(clause = "is_deleted = 0")
+    public List<TechnicianPersonnel> getTechnicianPersonnels() {
+        return technicianPersonnels;
+    }
+
+    public void setTechnicianPersonnels(List<TechnicianPersonnel> technicianPersonnels) {
+        this.technicianPersonnels = technicianPersonnels;
     }
 
     @OneToOne

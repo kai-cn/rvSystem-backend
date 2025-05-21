@@ -35,9 +35,9 @@ public class AgencyDaoYs extends BaseDao<AgencyBase> {
         if(params.containsKey("levelCode")){
             sql+=" and instr(b.child_qualification,'"+params.get("levelCode").toString()+"')>0";
         }
-        if(params.containsKey("starRating")){
+        /*if(params.containsKey("starRating")){
             sql+=" and b.star_rating >= "+params.get("starRating");//没有查询starRating，无重复数据
-        }
+        }*/
         Object obj = params.get("qualificationLevel");
         String qualificationLevel;
         if(obj != null && StringUtils.isNotBlank(qualificationLevel = obj.toString())){

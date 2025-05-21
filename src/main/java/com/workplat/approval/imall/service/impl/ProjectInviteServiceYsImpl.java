@@ -82,7 +82,7 @@ public class ProjectInviteServiceYsImpl implements ProjectInviteServiceYs {
                 if(projectPublic.getQualification() != null){
                     params.put("levelCode",projectPublic.getQualification().getLevelCode());
                 }
-                if(!StringUtils.isEmpty(projectPublic.getQualificationLevel())){
+                if(com.ruoyi.common.utils.StringUtils.isNotEmpty(projectPublic.getQualificationLevel())){
                     params.put("qualificationLevel", projectPublic.getQualificationLevel());
                 }
                 List<String> ids = new ArrayList<>();
@@ -104,10 +104,10 @@ public class ProjectInviteServiceYsImpl implements ProjectInviteServiceYs {
                 if(isRecordedCompany!=null && isRecordedCompany){
                     params.put("isRecordedCompany",1);
                 }
-                String starRating = projectPublic.getStarRating();
+                /*String starRating = projectPublic.getStarRating();
                 if(StringUtil.isNotEmpty(starRating)){
                     params.put("starRating",starRating);
-                }
+                }*/
                 List<AgencyBase> list = agencyServiceYs.selectAgencyList(params);
                 if(!CollectionUtils.isEmpty(list)){
                     for(AgencyBase agencyBase :list){

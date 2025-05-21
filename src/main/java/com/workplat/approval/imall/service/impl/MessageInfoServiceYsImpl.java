@@ -8,6 +8,7 @@ import com.workplat.approval.imall.entity.ImallMessageFile;
 import com.workplat.approval.imall.entity.ImallMessageInfo;
 import com.workplat.approval.imall.service.MessageFileServiceYs;
 import com.workplat.approval.imall.service.MessageInfoServiceYs;
+import com.workplat.approval.imall.vo.ImallMessageFileVO;
 import com.workplat.approval.imall.vo.ImallMessageInfoVo;
 import com.workplat.approval.imall.vo.ImallMessagePageVO;
 import com.workplat.approval.plat.utils.YsSmsTool;
@@ -52,7 +53,15 @@ public class MessageInfoServiceYsImpl implements MessageInfoServiceYs {
         if (StringUtils.isNotBlank(content)) {
             param.put("content", content);
         }
+        String agencyId = SecurityUtils.getLoginUser().getUser().getAgencyId();
+        param.put("senderId", agencyId);
         List<ImallMessageInfoVo> list = messageInfoDao.list(param, page);
+        if (!list.isEmpty()) {
+            List<String> messageIds = list.stream().map(ImallMessageInfoVo::getId).collect(Collectors.toList());
+            List<ImallMessageFileVO> messageFilesVOidList = messageFileServiceYs.findByMessageId(messageIds);
+            Map<String, List<ImallMessageFileVO>> map = messageFilesVOidList.stream().collect(Collectors.groupingBy(ImallMessageFileVO::getMessageId));
+            list = list.stream().peek(item -> item.setMessageFiles(map.get(item.getId()))).collect(Collectors.toList());
+        }
         int count = messageInfoDao.listCount(param);
         page.setResultList(list);
         page.page(count);
@@ -99,7 +108,7 @@ public class MessageInfoServiceYsImpl implements MessageInfoServiceYs {
     public void save(ImallMessageInfoVo imallMessageInfoVo) {
         //多个接收者用","分隔开
         List<String> receiverIdArr = imallMessageInfoVo.getReceiverId();
-        if(receiverIdArr != null && !receiverIdArr.isEmpty()) {
+        if (receiverIdArr != null && !receiverIdArr.isEmpty()) {
             /*String[] receiverIdArr;
             if(receiverIds.contains(",")) {
                 receiverIdArr = receiverIds.split(",");
