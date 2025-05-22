@@ -1,6 +1,8 @@
 package com.workplat.imall.api;
 
 import com.ruoyi.framework.aspectj.lang.annotation.Anonymous;
+import com.ruoyi.framework.aspectj.lang.annotation.Log;
+import com.ruoyi.framework.aspectj.lang.enums.BusinessType;
 import com.ruoyi.framework.security.service.SysRegisterService;
 import com.ruoyi.project.system.service.ISysDeptService;
 import com.workplat.imall.entity.AgencyBase;
@@ -39,6 +41,7 @@ public class RegisterApi {
     @Autowired
     private LoginInfoService loginInfoService;
 
+    @Log(title = "中介机构注册", businessType = BusinessType.INSERT)
     @Anonymous
     @ApiOperation(value = "机构端注册接口")
     @CrossOrigin
@@ -100,7 +103,7 @@ public class RegisterApi {
         return SuccessResult.create();
     }
 
-    @Anonymous
+//    @Anonymous
     @ApiOperation(value = "同步机构和用户到若依表")
     @CrossOrigin
     @PostMapping(value = "/syncToRuoYi2",produces = "application/json; charset=utf-8")

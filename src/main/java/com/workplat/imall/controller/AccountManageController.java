@@ -1,5 +1,7 @@
 package com.workplat.imall.controller;
 
+import com.ruoyi.framework.aspectj.lang.annotation.Log;
+import com.ruoyi.framework.aspectj.lang.enums.BusinessType;
 import com.workplat.approval.controller.BaseWebController;
 import com.workplat.common.Page;
 import com.workplat.imall.service.login.LoginInfoService;
@@ -99,6 +101,7 @@ public class AccountManageController extends BaseWebController {
      * @param request
      * @return
      */
+    @Log(title = "删除账号", businessType = BusinessType.DELETE)
     @RequestMapping(value = "/delete")
     @ResponseBody
     public GenericResult deleteAccount(HttpServletRequest request){

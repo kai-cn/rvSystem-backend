@@ -1,6 +1,8 @@
 package com.workplat.imall.controller;
 
 
+import com.ruoyi.framework.aspectj.lang.annotation.Log;
+import com.ruoyi.framework.aspectj.lang.enums.BusinessType;
 import com.workplat.common.Page;
 import com.workplat.imall.entity.AgencyBase;
 import com.workplat.imall.entity.BaseInfoDirectory;
@@ -151,6 +153,7 @@ public class ProjectInfoDisplayController {
     /**
      * 取消报名
      */
+    @Log(title = "取消报名", businessType = BusinessType.UPDATE)
     @ResponseBody
     @RequestMapping("/agency/update/enrollmentStatus")
     public GenericResult updateEnrollmentStatus(Page page, HttpServletRequest request, Model model) {

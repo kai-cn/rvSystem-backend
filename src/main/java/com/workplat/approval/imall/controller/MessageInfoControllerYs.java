@@ -1,6 +1,8 @@
 package com.workplat.approval.imall.controller;
 
 import com.ruoyi.common.utils.SecurityUtils;
+import com.ruoyi.framework.aspectj.lang.annotation.Log;
+import com.ruoyi.framework.aspectj.lang.enums.BusinessType;
 import com.ruoyi.project.system.domain.SysRole;
 import com.workplat.approval.controller.BaseWebController;
 import com.workplat.approval.imall.entity.ImallMessageInfo;
@@ -114,6 +116,7 @@ public class MessageInfoControllerYs extends BaseWebController {
      * @param imallMessageInfoVo
      * @return
      */
+    @Log(title = "消息", businessType = BusinessType.INSERT)
     @RequestMapping("/save")
     @ResponseBody
     public GenericResult save(@RequestBody ImallMessageInfoVo imallMessageInfoVo) {

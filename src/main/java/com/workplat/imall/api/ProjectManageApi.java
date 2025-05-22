@@ -2,6 +2,8 @@ package com.workplat.imall.api;
 
 
 import com.ruoyi.common.utils.SecurityUtils;
+import com.ruoyi.framework.aspectj.lang.annotation.Log;
+import com.ruoyi.framework.aspectj.lang.enums.BusinessType;
 import com.workplat.imall.entity.AgencyBase;
 import com.workplat.imall.entity.AgencyItem;
 import com.workplat.imall.entity.Qualification;
@@ -190,6 +192,7 @@ public class ProjectManageApi {
      * @param projectPublicVO
      * @return
      */
+    @Log(title = "项目发布草稿信息", businessType = BusinessType.DELETE)
     @InterceptRequest(type = PROJECT_TYPE)
     @CrossOrigin
     @PostMapping(value = "/batch/delete", produces = "application/json; charset=utf-8")
@@ -546,6 +549,7 @@ public class ProjectManageApi {
      * @param params
      * @return
      */
+    @Log(title = "随机选取", businessType = BusinessType.UPDATE)
     @InterceptRequest(type = PROJECT_TYPE)
     @CrossOrigin
     @PostMapping(value = "/random/select", produces = "application/json; charset=utf-8")

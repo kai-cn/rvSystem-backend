@@ -1,6 +1,8 @@
 package com.workplat.approval.imall.controller;
 
 import com.ruoyi.common.utils.SecurityUtils;
+import com.ruoyi.framework.aspectj.lang.annotation.Log;
+import com.ruoyi.framework.aspectj.lang.enums.BusinessType;
 import com.ruoyi.framework.security.LoginUser;
 import com.ruoyi.project.system.domain.SysUser;
 import com.workplat.approval.controller.BaseWebController;
@@ -406,6 +408,7 @@ public class AgencyAuditControllerYs extends BaseWebController {
      * @param auditId
      * @return
      */
+    @Log(title = "机构审核通过", businessType = BusinessType.UPDATE)
     @RequestMapping(value = "/approval", produces = "application/json;charset=utf-8")
     @ResponseBody
     public GenericResult approval(@RequestParam(value = "auditId") String auditId){

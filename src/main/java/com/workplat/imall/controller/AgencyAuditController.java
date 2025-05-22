@@ -1,6 +1,8 @@
 package com.workplat.imall.controller;
 
 import com.ruoyi.common.utils.SecurityUtils;
+import com.ruoyi.framework.aspectj.lang.annotation.Log;
+import com.ruoyi.framework.aspectj.lang.enums.BusinessType;
 import com.ruoyi.framework.security.LoginUser;
 import com.ruoyi.framework.security.service.SysRegisterService;
 import com.ruoyi.project.system.domain.SysUser;
@@ -235,6 +237,9 @@ public class AgencyAuditController extends BaseWebController {
             agencyBase.getAuthorizedPersonnels().forEach(authorizedPersonnel -> {
                 authorizedPersonnel.setAgencyBase(null);
             });
+            agencyBase.getTechnicianPersonnels().forEach(technicianPersonnel -> {
+                technicianPersonnel.setAgencyBase(null);
+            });
         });
 //        model.addAttribute("page", result);
 //        return "imall/audit/agency_audit";
@@ -270,6 +275,7 @@ public class AgencyAuditController extends BaseWebController {
      * @param
      * @return
      */
+    @Log(title = "重置机构密码", businessType = BusinessType.UPDATE)
     @RequestMapping(value = "/reset/password")
     @ResponseBody
     public GenericResult resetPassword(@RequestBody UpdatePasswordVO updatePasswordVO) {
@@ -283,6 +289,7 @@ public class AgencyAuditController extends BaseWebController {
      * @param
      * @return
      */
+    @Log(title = "修改机构密码", businessType = BusinessType.UPDATE)
     @RequestMapping(value = "/set/password")
     @ResponseBody
     public GenericResult setPassword(@RequestBody UpdatePasswordVO updatePasswordVO) {
@@ -322,6 +329,7 @@ public class AgencyAuditController extends BaseWebController {
      * @param auditId
      * @return
      */
+    @Log(title = "机构审核不通过", businessType = BusinessType.UPDATE)
     @RequestMapping(value = "/failed/reason", produces = "application/json;charset=utf-8")
     @ResponseBody
     public GenericResult failedReason(@RequestParam(value = "auditId") String auditId,

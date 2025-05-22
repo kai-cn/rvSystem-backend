@@ -34,11 +34,6 @@ public class TechnicianPersonnelVO {
     @Length(max = 255,message = "手机号码太长")
     private String phoneNumber;
 
-    /**
-     * 删除
-     */
-    private Boolean deleted = false;
-
     //附件
     private List<AttachmentVO> attachmentVOList;
 

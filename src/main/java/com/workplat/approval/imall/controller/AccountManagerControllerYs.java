@@ -1,6 +1,8 @@
 package com.workplat.approval.imall.controller;
 
 import com.ruoyi.common.utils.SecurityUtils;
+import com.ruoyi.framework.aspectj.lang.annotation.Log;
+import com.ruoyi.framework.aspectj.lang.enums.BusinessType;
 import com.workplat.approval.controller.BaseWebController;
 import com.workplat.approval.imall.service.AgencyBaseYsService;
 import com.workplat.approval.imall.service.ForbiddenRecordService;
@@ -160,6 +162,7 @@ public class AccountManagerControllerYs extends BaseWebController {
      * @param request
      * @return
      */
+    @Log(title = "失信处罚", businessType = BusinessType.UPDATE)
     @RequestMapping(value = "/forbidden/ys")
     @ResponseBody
     public GenericResult accountForbidden(HttpServletRequest request){
@@ -181,6 +184,7 @@ public class AccountManagerControllerYs extends BaseWebController {
      * @param request
      * @return
      */
+    @Log(title = "禁用账号", businessType = BusinessType.UPDATE)
     @RequestMapping(value = "/disable")
     @ResponseBody
     public GenericResult accountDisable(HttpServletRequest request){
@@ -200,6 +204,7 @@ public class AccountManagerControllerYs extends BaseWebController {
      * @param request
      * @return
      */
+    @Log(title = "启用账号", businessType = BusinessType.UPDATE)
     @Transactional(rollbackFor = Exception.class)
     @RequestMapping(value = "/enable/ys")
     @ResponseBody

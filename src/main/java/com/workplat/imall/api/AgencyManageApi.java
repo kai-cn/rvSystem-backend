@@ -1,5 +1,7 @@
 package com.workplat.imall.api;
 
+import com.ruoyi.framework.aspectj.lang.annotation.Log;
+import com.ruoyi.framework.aspectj.lang.enums.BusinessType;
 import com.workplat.direct.util.ImallDFUtil;
 import com.workplat.imall.entity.*;
 import com.workplat.imall.entity.login.LoginInfo;
@@ -223,6 +225,7 @@ public class AgencyManageApi {
      * @param agencyBaseVO
      * @return
      */
+    @Log(title = "中介机构基本信息", businessType = BusinessType.UPDATE)
     @InterceptRequest(type = AGENCY_TYPE)
     @CrossOrigin
     @PostMapping(value = "/update/agencyBaseInfo", produces = "application/json; charset=utf-8")
@@ -257,6 +260,7 @@ public class AgencyManageApi {
      * @param agencyQualificationVO
      * @return
      */
+    @Log(title = "中介机构资质信息", businessType = BusinessType.UPDATE)
     @InterceptRequest(type = AGENCY_TYPE)
     @CrossOrigin
     @PostMapping(value = "/update/agencyQualificationInfo", produces = "application/json; charset=utf-8")
@@ -275,6 +279,7 @@ public class AgencyManageApi {
      * @param agencyQualificationVO
      * @return
      */
+    @Log(title = "中介机构资质信息", businessType = BusinessType.INSERT)
     @InterceptRequest(type = AGENCY_TYPE)
     @CrossOrigin
     @PostMapping(value = "/save/agencyQualificationInfo", produces = "application/json; charset=utf-8")
@@ -293,6 +298,7 @@ public class AgencyManageApi {
      * @param agencyQualificationVO
      * @return
      */
+    @Log(title = "中介机构资质信息", businessType = BusinessType.DELETE)
     @InterceptRequest(type = AGENCY_TYPE)
     @CrossOrigin
     @PostMapping(value = "/delete/agencyQualificationInfo", produces = "application/json; charset=utf-8")
@@ -328,6 +334,7 @@ public class AgencyManageApi {
      * @param authPersonnelVO
      * @return
      */
+    @Log(title = "中介机构授权人信息", businessType = BusinessType.UPDATE)
     @InterceptRequest(type = AGENCY_TYPE)
     @CrossOrigin
     @PostMapping(value = "/update/AuthPersonnelInfo", produces = "application/json; charset=utf-8")
@@ -346,6 +353,7 @@ public class AgencyManageApi {
      * @param authPersonnelVO
      * @return
      */
+    @Log(title = "中介机构授权人信息", businessType = BusinessType.INSERT)
     @InterceptRequest(type = AGENCY_TYPE)
     @CrossOrigin
     @PostMapping(value = "/save/AuthPersonnelInfo", produces = "application/json; charset=utf-8")
@@ -364,6 +372,7 @@ public class AgencyManageApi {
      * @param authPersonnelVO
      * @return
      */
+    @Log(title = "中介机构授权人信息", businessType = BusinessType.DELETE)
     @InterceptRequest(type = AGENCY_TYPE)
     @CrossOrigin
     @PostMapping(value = "/delete/AuthPersonnelInfo", produces = "application/json; charset=utf-8")
@@ -383,6 +392,7 @@ public class AgencyManageApi {
      * @param technicianPersonnelVO
      * @return
      */
+    @Log(title = "中介机构技术人员信息", businessType = BusinessType.UPDATE)
     @InterceptRequest(type = AGENCY_TYPE)
     @CrossOrigin
     @PostMapping(value = "/update/TechPersonnelInfo", produces = "application/json; charset=utf-8")
@@ -401,6 +411,7 @@ public class AgencyManageApi {
      * @param technicianPersonnelVO
      * @return
      */
+    @Log(title = "中介机构技术人员信息", businessType = BusinessType.INSERT)
     @InterceptRequest(type = AGENCY_TYPE)
     @CrossOrigin
     @PostMapping(value = "/save/TechPersonnelInfo", produces = "application/json; charset=utf-8")
@@ -419,6 +430,7 @@ public class AgencyManageApi {
      * @param technicianPersonnelVO
      * @return
      */
+    @Log(title = "中介机构技术人员信息", businessType = BusinessType.DELETE)
     @InterceptRequest(type = AGENCY_TYPE)
     @CrossOrigin
     @PostMapping(value = "/delete/TechPersonnelInfo", produces = "application/json; charset=utf-8")
@@ -539,6 +551,7 @@ public class AgencyManageApi {
      * @param param
      * @return 新需求（竞价报名）：1.如果在结束前5分钟内又有机构报名且是最低价，报名时间延长3分钟
      */
+    @Log(title = "机构报名项目", businessType = BusinessType.UPDATE)
     @InterceptRequest(type = AGENCY_TYPE)
     @CrossOrigin
     @PostMapping(value = "/project/signUp", produces = "application/json; charset=utf-8")

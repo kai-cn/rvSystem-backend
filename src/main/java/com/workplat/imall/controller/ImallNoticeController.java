@@ -1,5 +1,7 @@
 package com.workplat.imall.controller;
 
+import com.ruoyi.framework.aspectj.lang.annotation.Log;
+import com.ruoyi.framework.aspectj.lang.enums.BusinessType;
 import com.workplat.approval.controller.BaseWebController;
 import com.workplat.approval.entity.Bureau;
 import com.workplat.approval.file.service.FileEntityService;
@@ -152,6 +154,7 @@ public class ImallNoticeController extends BaseWebController {
     /**
      * 保存通知
      */
+    @Log(title = "通知公告", businessType = BusinessType.INSERT)
     @RequestMapping("/save")
     @ResponseBody
     public GenericResult saveNotice(@RequestBody ImallNoticeVo vo) {
@@ -171,6 +174,7 @@ public class ImallNoticeController extends BaseWebController {
      * 删除通知
      * @return
      */
+    @Log(title = "通知公告", businessType = BusinessType.DELETE)
     @RequestMapping("/delete")
     @ResponseBody
     public GenericResult deleteNotice(@RequestBody ImallNoticeVo vo) {

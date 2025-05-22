@@ -1,5 +1,7 @@
 package com.workplat.approval.imall.api;
 
+import com.ruoyi.framework.aspectj.lang.annotation.Log;
+import com.ruoyi.framework.aspectj.lang.enums.BusinessType;
 import com.workplat.approval.imall.service.ProjectPublicYsService;
 import com.workplat.approval.imall.service.QualityLevelService;
 import com.workplat.approval.imall.utils.ProjectConvertYs;
@@ -66,6 +68,7 @@ public class ProjectManageYsApi {
      * @param projectPublicVO
      * @return
      */
+    @Log(title = "项目发布", businessType = BusinessType.UPDATE)
     @InterceptRequest(type = PROJECT_TYPE)
     @CrossOrigin
     @PostMapping(value = "/draft/update",produces = "application/json; charset=utf-8")

@@ -125,7 +125,11 @@ qualification/category
               报名：  /api/agency/manage/project/signUp
 信息中心：api/imall/message/list  imall_message_info
 中选项目：api/agency/manage/winBid/project  imall_project_public
-
+账号设置：
+    修改机构信息：api/agency/manage/update/agencyBaseInfo
+    修改资质：api/agency/manage/update/agencyQualificationInfo
+    修改授权人：
+    修改技术人：
 
 回显机构：api/agency/manage/ys/find/agencyBaseInfo
 重置密码：/agency/audit/reset/password
