@@ -513,9 +513,9 @@ public class ProjectManageApi {
         ProjectPublic projectPublic = projectPublicService.findById(projectId);
         Date now = new Date();
         Date deadline = TimeUtil.timeCalculationDate(projectPublic);
-        /*if (now.before(deadline)) {
+        if (now.before(deadline)) {
             return FailureResult.create("该项目还在报名中无法选取！");
-        }*/
+        }
         //不需要过期判断
         /*Map<String, String> resultMap = projectPublicService.randomSelectCheck(projectPublic);
         if (resultMap.containsKey("errMsg")) {

@@ -13,6 +13,7 @@ import com.workplat.approval.imall.vo.ImallMessageInfoVo;
 import com.workplat.approval.imall.vo.ImallMessagePageVO;
 import com.workplat.approval.plat.utils.YsSmsTool;
 import com.workplat.common.Page;
+import com.workplat.imall.entity.AgencyBase;
 import com.workplat.imall.service.AgencyService;
 import com.workplat.imall.utils.constant.TimeConf;
 import com.workplat.nosql.entity.FileEntity;
@@ -44,11 +45,14 @@ public class MessageInfoServiceYsImpl implements MessageInfoServiceYs {
     private YsSmsTool ysSmsTool;
 
     @Override
-    public Page<ImallMessageInfoVo> list(Page page, String receiverName, String content) {
+    public Page<ImallMessageInfoVo> list(Page page, String receiverName, String content, String sender) {
         Map<String, Object> param = new HashMap<>();
         //查询条件
         if (StringUtils.isNotBlank(receiverName)) {
             param.put("receiverName", receiverName);
+        }
+        if (StringUtils.isNotBlank(sender)) {
+            param.put("sender", sender);
         }
         if (StringUtils.isNotBlank(content)) {
             param.put("content", content);
@@ -117,8 +121,12 @@ public class MessageInfoServiceYsImpl implements MessageInfoServiceYs {
             }*/
             receiverIdArr = receiverIdArr.stream().distinct().collect(Collectors.toList());
             //发送者为当前登录人
-            String nickName = SecurityUtils.getLoginUser().getUser().getNickName();
+            String agencyName = SecurityUtils.getLoginUser().getAgencyName();
             String agencyId = SecurityUtils.getLoginUser().getUser().getAgencyId();
+            if(StringUtils.isBlank(agencyName)) {
+                AgencyBase agencyBase = agencyService.findById(agencyId);
+                agencyName = agencyBase.getName();
+            }
             List<ImallMessageInfo> list = new ArrayList<>();
             //放到list中后批量保存
             for (String s : receiverIdArr) {
@@ -126,7 +134,7 @@ public class MessageInfoServiceYsImpl implements MessageInfoServiceYs {
                 imallMessageInfo.setCreateDate(new Date());
                 imallMessageInfo.setContent(imallMessageInfoVo.getContent());
                 imallMessageInfo.setReceiverId(s);
-                imallMessageInfo.setSenderName(nickName);
+                imallMessageInfo.setSenderName(agencyName);
                 imallMessageInfo.setSenderId(agencyId);
                 imallMessageInfo.setStatus(ImallConstant.MESSAGE_STATE_0);
                 imallMessageInfo.setState(ImallConstant.MESSAGE_STATE_0);

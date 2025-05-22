@@ -32,6 +32,10 @@ public class MessageInfoDao extends BaseDao<ImallMessageInfo> {
         if (param.containsKey("receiverName")) {
             sb.append(" and receiverName like '%" + param.get("receiverName") + "%'");
         }
+        //发送人名称
+        if (param.containsKey("sender")) {
+            sb.append(" and sender_name like '%" + param.get("sender") + "%'");
+        }
         //内容
         if (param.containsKey("content")) {
             sb.append(" and content like '%" + param.get("content") + "%'");

@@ -8,6 +8,7 @@ import com.workplat.imall.vo.projectmanage.ProjectPublicPageVO;
 import com.workplat.imall.vo.projectmanage.ProjectPublicVO;
 
 import javax.servlet.http.HttpServletRequest;
+import java.util.List;
 import java.util.Map;
 
 public interface ProjectPublicYsService {
@@ -67,4 +68,5 @@ public interface ProjectPublicYsService {
      */
     Page<ProjectPublicVOYs> overdueProject(Page page, HttpServletRequest request);
 
+    void projectDelete(List<String> ids) throws Exception;
 }

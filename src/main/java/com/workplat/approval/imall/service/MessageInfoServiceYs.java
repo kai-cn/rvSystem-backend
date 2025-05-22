@@ -18,7 +18,7 @@ public interface MessageInfoServiceYs {
      * @param content
      * @return
      */
-    Page<ImallMessageInfoVo> list(Page page, String receiverName, String content);
+    Page<ImallMessageInfoVo> list(Page page, String receiverName, String content, String sender);
 
     /**
      * 收件箱首页

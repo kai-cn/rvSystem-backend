@@ -239,8 +239,8 @@ public class ProjectPublicDao extends BaseDao<ProjectPublic> {
                 "igi.ENTRY_CLOSE as entryClose," +
                 "a.delay_day as delayDay," +
                 "a.push_state as pushState," +
-                "a.project_number as projectNumber ";
-        String sqlMiddle = " ,b.agency_id AS agencyId, b.id as inviteId " ;
+                "a.project_number as projectNumber, a.IS_LOCAL_COMPANY isLocalCompany ";
+        String sqlMiddle = " ,b.agency_id AS agencyId, b.id as inviteId" ;
         String sqlFrom = "from imall_project_public a " +
                 "left join imall_qualification_info iqi on a.qualification_id = iqi.id " +
                 "left join imall_agency_register_info iari on a.register_base_id = iari.id " +
@@ -311,12 +311,11 @@ public class ProjectPublicDao extends BaseDao<ProjectPublic> {
             projectPublicVO.setDelayTime(objs[12] == null ? "" :objs[12].toString());
             projectPublicVO.setPushState(objs[13] == null ? "" :objs[13].toString());
             projectPublicVO.setProjectNumber(objs[14] == null ? "" :objs[14].toString());
-
+            projectPublicVO.setIsLocalCompany(objs[15] == null ? "" :objs[15].toString());
             if(!(StateEnum.WAIT_SELECT.getState().equals(projectState))){
-                projectPublicVO.setAgencyId(objs[15] == null ? "" :objs[15].toString());
-                projectPublicVO.setProjectInviteId(objs[16] == null ? "" :objs[16].toString());
+                projectPublicVO.setAgencyId(objs[16] == null ? "" :objs[16].toString());
+                projectPublicVO.setProjectInviteId(objs[17] == null ? "" :objs[17].toString());
             }
-
             projectPublicVOS.add(projectPublicVO);
         }
         return projectPublicVOS;

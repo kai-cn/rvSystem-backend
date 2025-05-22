@@ -108,6 +108,19 @@ public class ProjectManageYsApi {
         return agencyBaseVOS;
     }
 
+    @Log(title = "已经发布的项目", businessType = BusinessType.DELETE)
+    @InterceptRequest(type = PROJECT_TYPE)
+    @CrossOrigin
+    @PostMapping(value = "/project/delete", produces = "application/json; charset=utf-8")
+    public GenericResult projectDelete(@RequestBody ProjectPublicVO projectPublicVO) {
+        try {
+            projectPublicYsService.projectDelete(projectPublicVO.getIds());
+        } catch (Exception e) {
+            return FailureResult.create(e.getMessage());
+        }
+        return SuccessResult.create();
+    }
+
     /**
      * 修改项目信息
      * @param projectPublicVO

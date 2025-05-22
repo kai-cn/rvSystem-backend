@@ -77,6 +77,15 @@ public class LoginUser implements UserDetails
      */
     private String bureauCode;
 
+    private String agencyName;
+
+    public String getAgencyName() {
+        return agencyName;
+    }
+
+    public void setAgencyName(String agencyName) {
+        this.agencyName = agencyName;
+    }
 
     public String getBureauCode() {
         return bureauCode;

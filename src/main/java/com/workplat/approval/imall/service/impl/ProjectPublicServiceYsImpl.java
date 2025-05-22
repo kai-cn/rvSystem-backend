@@ -456,4 +456,37 @@ public class ProjectPublicServiceYsImpl implements ProjectPublicYsService {
         page.page(num);
         return page;
     }
+
+
+    @Override
+    public void projectDelete(List<String> ids) throws Exception {
+        try {
+            ids.forEach(e->{
+                List<ProjectInvite> list = projectInviteServiceYs.findRecordByProjectPublicId(e);
+                if(!CollectionUtils.isEmpty(list)){
+                    throw new RuntimeException("当前项目已经有中介机构报名了，无法删除！");
+                }
+                //附件更新(先删除该发布的项目下的所有附件信息，重新插入)
+                List<ProjectAnnex> projectAnnexes = projectAnnexService.findAnnexByRelationId(e);
+                if(!CollectionUtils.isEmpty(projectAnnexes)){
+                    for(ProjectAnnex projectAnnex: projectAnnexes){
+                        try {
+                            projectAnnexService.deleteAnnex(projectAnnex);
+                        } catch (Exception ex) {
+                        }
+                    }
+                }
+                //删除邀请
+                projectInviteServiceYs.updateStatusByProjectId(e,1);
+
+                ProjectPublic projectPublic = projectPublicDao.findLoad(e);
+                projectPublic.setDeleted(true);
+                projectPublicDao.update(projectPublic);
+
+            });
+        }catch (Exception e){
+            e.printStackTrace();
+            throw new Exception("删除失败: " + e.getMessage());
+        }
+    }
 }

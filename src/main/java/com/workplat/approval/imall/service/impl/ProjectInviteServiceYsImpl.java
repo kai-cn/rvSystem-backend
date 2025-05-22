@@ -141,6 +141,19 @@ public class ProjectInviteServiceYsImpl implements ProjectInviteServiceYs {
     }
 
     @Override
+    public List<ProjectInvite> findRecordByProjectPublicId(String projectPublicId) {
+        Map<String,Object> params = new HashMap<>();
+        params.put("deleted",false);
+        params.put("projectPublicId",projectPublicId);
+        params.put("enrollmentStatus", "1");
+        List<ProjectInvite> projectInvites = projectInviteDao.queryForList(params);
+        if(CollectionUtils.isEmpty(projectInvites)){
+            return new ArrayList<>();
+        }
+        return projectInvites;
+    }
+
+    @Override
     public void updateStatusByAgencyId(String agencyId, Integer status) {
         projectInviteDaoYs.updateStatusByAgencyId(agencyId,status);
     }

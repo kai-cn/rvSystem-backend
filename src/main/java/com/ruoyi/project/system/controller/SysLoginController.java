@@ -96,7 +96,7 @@ public class SysLoginController
 
         AgencyBase agencyBase = agencyBaseYsService.findById(user.getAgencyId());
         if(null != agencyBase) {
-//            EntrustUserInfoVO entrustUserInfoVO = LoginConvert.convertAgencyUserInfoVO(agencyBase);
+            loginUser.setAgencyName(agencyBase.getName());
             Map<String,Object> result = new HashMap<>();
             //机构用户id
             result.put("agencyId", agencyBase.getId());
@@ -116,8 +116,8 @@ public class SysLoginController
 //            result.put("userInfo", entrustUserInfoVO);
             //是否补全标识
             result.put("completion", agencyBase.getCompletion());
-            //类型区分是机构端还是委托端
-//            result.put("type", "1");
+            //0中介机构，1业主
+            result.put("agencyType", agencyBase.getAgencyType());
             //登录账号用户名
             result.put("username", user.getUserName());
             //登录联系人电话

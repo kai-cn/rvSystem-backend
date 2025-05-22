@@ -112,6 +112,7 @@ public class SysLoginService
 
         AgencyBase agencyBase = agencyBaseYsService.findById(loginUser.getUser().getAgencyId());
         if(null != agencyBase) {
+            loginUser.setAgencyName(agencyBase.getName());
             if(StringUtils.isNotBlank(agencyBase.getAgencyType()) && "1".equals(agencyBase.getAgencyType())) {
                 Bureau bureau = bureauService.getBureauByAgencyId(agencyBase.getId());
                 if (bureau != null) {

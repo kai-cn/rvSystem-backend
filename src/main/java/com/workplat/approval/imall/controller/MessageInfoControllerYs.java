@@ -43,7 +43,7 @@ public class MessageInfoControllerYs extends BaseWebController {
      */
     @RequestMapping("/index")
     @ResponseBody
-    public GenericResult index(HttpServletRequest request, Page page, String receiverName, String content) {
+    public GenericResult index(HttpServletRequest request, Page page, String receiverName, String content, String sender) {
         Map<String, Object> resultMap = new LinkedHashMap<>();
         String curPage = request.getParameter("curPage");
         if (StringUtils.isNotBlank(curPage)) {
@@ -55,7 +55,7 @@ public class MessageInfoControllerYs extends BaseWebController {
         } else {
             page.setPer(10);
         }
-        Page<ImallMessageInfoVo> list = messageInfoServiceYs.list(page, receiverName, content);
+        Page<ImallMessageInfoVo> list = messageInfoServiceYs.list(page, receiverName, content, sender);
         resultMap.put("resultLists", list);
         return SuccessResult.create().setData(resultMap);
 //        return "/imall/message/message_index";
