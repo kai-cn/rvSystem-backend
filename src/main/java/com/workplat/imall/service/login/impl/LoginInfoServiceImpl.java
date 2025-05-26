@@ -223,7 +223,7 @@ public class LoginInfoServiceImpl implements LoginInfoService{
 
     private void updateDeptStatus(String agencyId, UserStatus status, boolean delete) {
         SysDept sysDept = new SysDept();
-        SysDept dept = sysDeptMapper.selectUserByAgencyId(agencyId);
+        SysDept dept = sysDeptMapper.selectDeptByAgencyId(agencyId);
         if(dept == null){
             return;
         }
@@ -353,7 +353,7 @@ public class LoginInfoServiceImpl implements LoginInfoService{
                 }
             }
 
-            SysDept sysDept = sysDeptMapper.selectUserByAgencyId(loginInfo.getRelationId());
+            SysDept sysDept = sysDeptMapper.selectDeptByAgencyId(loginInfo.getRelationId());
             sysDeptMapper.deleteDeptById(sysDept.getDeptId());
 
         }catch (Exception e){

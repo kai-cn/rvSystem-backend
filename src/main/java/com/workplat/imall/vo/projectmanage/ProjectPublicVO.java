@@ -6,6 +6,7 @@ import com.workplat.imall.vo.register.UnitBaseInfoVO;
 import lombok.Data;
 import org.hibernate.validator.constraints.Length;
 
+import javax.validation.constraints.NotBlank;
 import java.util.Date;
 import java.util.List;
 
@@ -30,6 +31,7 @@ public class ProjectPublicVO {
     /**
      * 项目名称
      */
+    @NotBlank(message = "项目名称不能为空！")
     @Length(max = 127,message = "项目名称太长")
     private String projectName;
 

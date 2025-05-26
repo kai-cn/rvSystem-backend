@@ -119,7 +119,7 @@ public interface SysDeptMapper /*extends BaseMapper<SysDept>*/
      */
     public int deleteDeptById(Long deptId);
 
-    SysDept  selectUserByAgencyId(String agencyId);
+    SysDept selectDeptByAgencyId(String agencyId);
 
     List<AgencyBase> selectAgencyList();
 }

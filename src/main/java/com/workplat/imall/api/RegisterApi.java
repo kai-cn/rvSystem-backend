@@ -41,7 +41,7 @@ public class RegisterApi {
     @Autowired
     private LoginInfoService loginInfoService;
 
-    @Log(title = "中介机构注册", businessType = BusinessType.INSERT)
+    @Log(isSaveRequestData = false, title = "中介机构注册", businessType = BusinessType.INSERT)
     @Anonymous
     @ApiOperation(value = "机构端注册接口")
     @CrossOrigin

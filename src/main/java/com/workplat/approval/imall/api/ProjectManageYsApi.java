@@ -29,6 +29,7 @@ import com.workplat.restapi.model.SuccessResult;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.*;
@@ -68,11 +69,11 @@ public class ProjectManageYsApi {
      * @param projectPublicVO
      * @return
      */
-    @Log(title = "项目发布", businessType = BusinessType.UPDATE)
+    @Log(isSaveRequestData = false, title = "项目发布", businessType = BusinessType.UPDATE)
     @InterceptRequest(type = PROJECT_TYPE)
     @CrossOrigin
     @PostMapping(value = "/draft/update",produces = "application/json; charset=utf-8")
-    public GenericResult draftUpdate(@RequestBody ProjectPublicVO projectPublicVO){
+    public GenericResult draftUpdate(@Validated  @RequestBody ProjectPublicVO projectPublicVO){
         if(StringUtils.isBlank(projectPublicVO.getId())){
             return FailureResult.create("id不能为空！");
         }
