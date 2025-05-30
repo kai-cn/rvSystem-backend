@@ -122,9 +122,9 @@ public class LoginInfoServiceImpl implements LoginInfoService{
        if(!checkUsername(loginInfoVO)){
            throw new Exception("用户名已存在");
        }
-       if(!checkLinkManPhone(loginInfoVO)){
+       /*if(!checkLinkManPhone(loginInfoVO)){
            throw new Exception("联系电话已存在");
-       }
+       }*/
     }
 
     @Override

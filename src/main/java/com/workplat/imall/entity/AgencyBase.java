@@ -243,6 +243,28 @@ public class AgencyBase extends BaseEntity  {
      */
     private Boolean syncFromProvince;
 
+    private String deptInCharge;
+
+    private String deptInChargeName;
+
+    @Column(name = "DEPT_IN_CHARGE_NAME")
+    public String getDeptInChargeName() {
+        return deptInChargeName;
+    }
+
+    public void setDeptInChargeName(String deptInChargeName) {
+        this.deptInChargeName = deptInChargeName;
+    }
+
+    @Column(name = "DEPT_IN_CHARGE")
+    public String getDeptInCharge() {
+        return deptInCharge;
+    }
+
+    public void setDeptInCharge(String deptInCharge) {
+        this.deptInCharge = deptInCharge;
+    }
+
     @Column(name = "sync_from_province")
     public Boolean getSyncFromProvince() {
         return syncFromProvince;

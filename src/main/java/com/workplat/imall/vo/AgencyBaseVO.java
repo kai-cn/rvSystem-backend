@@ -284,4 +284,10 @@ public class AgencyBaseVO {
      * 报名状态
      */
     private String enrollmentStatus;
+
+    @NotBlank(message = "主管部门id不能为空")
+    private String deptInCharge;
+
+    @NotBlank(message = "主管部门名称不能为空")
+    private String deptInChargeName;
 }

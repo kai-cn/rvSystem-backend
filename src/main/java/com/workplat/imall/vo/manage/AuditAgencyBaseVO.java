@@ -185,5 +185,9 @@ public class AuditAgencyBaseVO {
      */
     private List<BaseInfoVO> baseInfoDirectories;
 
+    private String deptInCharge;
+
+    private String deptInChargeName;
+
 
 }

@@ -1,6 +1,7 @@
 package com.workplat.approval.imall.controller;
 
 import com.ruoyi.common.utils.SecurityUtils;
+import com.ruoyi.framework.aspectj.lang.annotation.Anonymous;
 import com.ruoyi.framework.aspectj.lang.annotation.Log;
 import com.ruoyi.framework.aspectj.lang.enums.BusinessType;
 import com.ruoyi.project.system.domain.SysRole;
@@ -103,6 +104,18 @@ public class MessageInfoControllerYs extends BaseWebController {
         if (!adminByRole) {
             userType = "2";//非管理员，只查询业主
         }
+        JSONArray result = messageInfoServiceYs.queryUserMap(userType);
+        if(!result.isEmpty()) {
+            return SuccessResult.create().setData(result);
+        }
+        return SuccessResult.create();
+    }
+
+    @Anonymous
+    @RequestMapping("/getPrincipalInfo")
+    @ResponseBody
+    public GenericResult getPrincipalInfo(@RequestBody(required = false) String userType) {
+        userType = "2";//非管理员，只查询业主
         JSONArray result = messageInfoServiceYs.queryUserMap(userType);
         if(!result.isEmpty()) {
             return SuccessResult.create().setData(result);

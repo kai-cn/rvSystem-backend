@@ -161,6 +161,9 @@ public class AgencyAuditController extends BaseWebController {
         if (StringUtils.isNotBlank(operator)) {
             params.put("like(agencyReviewInfo.personName)", "%" + operator + "%");
         }
+        SysUser user = SecurityUtils.getLoginUser().getUser();
+        String agencyId = user.getAgencyId();
+        params.put("deptInCharge", agencyId);
         String sql = "select a.agencyBase.id from AgencyQualification a where a.deleted=0 ";
         StringBuffer sb = new StringBuffer();
         String zzSwitch = request.getParameter("zzSwitch");
@@ -188,8 +191,7 @@ public class AgencyAuditController extends BaseWebController {
         }
 
 
-        SysUser user = SecurityUtils.getLoginUser().getUser();
-        String agencyId = user.getAgencyId();
+
 //        sb.append("and EXISTS(select 1 from IMALL_PRINCIPAL_QUALIFICATION b where ")
 //                .append(" b.ISDELETE=0 and b.id = a.parentQualification.id and b.principal_id = '" + agencyId + "' ) ");
         Map<String, Object> queryParams = new HashMap<>();
@@ -229,6 +231,7 @@ public class AgencyAuditController extends BaseWebController {
         {
             params.put("sqlstring", " id in ("+sb.toString()+")");
         }
+        params.put("sort(create_date)","desc");
         Page<AgencyBase> result = agencyService.findPageInfo(page, params);
         result.getResultList().forEach(agencyBase -> {
             agencyBase.getQualificationList().forEach(qualification -> {
