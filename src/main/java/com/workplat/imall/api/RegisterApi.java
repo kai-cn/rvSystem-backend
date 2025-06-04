@@ -50,6 +50,10 @@ public class RegisterApi {
         if(bindingResult.hasErrors()){
             return FailureResult.create(bindingResult.getFieldError().getDefaultMessage());
         }
+        LoginInfo loginInfo = loginInfoService.findByUsername(registerVO.getLoginInfoVO().getUsername());
+        if(loginInfo != null) {
+            return FailureResult.create("当前用户名已存在，请不要重复注册！");
+        }
         try {
             registerVO.getAgencyBaseVO().setLinkManPhone(registerVO.getLoginInfoVO().getLinkManPhone());
             registerService.register(registerVO);
