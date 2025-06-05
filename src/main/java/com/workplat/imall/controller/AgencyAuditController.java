@@ -59,6 +59,7 @@ import java.text.ParseException;
 import java.util.*;
 import java.util.stream.Collectors;
 
+import static com.ruoyi.common.utils.SecurityUtils.isAdmin;
 import static com.ruoyi.common.utils.SecurityUtils.isAdminByRole;
 
 /**
@@ -163,7 +164,9 @@ public class AgencyAuditController extends BaseWebController {
         }
         SysUser user = SecurityUtils.getLoginUser().getUser();
         String agencyId = user.getAgencyId();
-        params.put("deptInCharge", agencyId);
+        if(!isAdmin(user.getUserId())) {
+            params.put("deptInCharge", agencyId);
+        }
         String sql = "select a.agencyBase.id from AgencyQualification a where a.deleted=0 ";
         StringBuffer sb = new StringBuffer();
         String zzSwitch = request.getParameter("zzSwitch");
@@ -194,18 +197,21 @@ public class AgencyAuditController extends BaseWebController {
 
 //        sb.append("and EXISTS(select 1 from IMALL_PRINCIPAL_QUALIFICATION b where ")
 //                .append(" b.ISDELETE=0 and b.id = a.parentQualification.id and b.principal_id = '" + agencyId + "' ) ");
-        Map<String, Object> queryParams = new HashMap<>();
-        queryParams.put("ISDELETE", "0");
-        queryParams.put("principal_id", agencyId);
-        List<PrincipalQualification> principalQualificationList = principalQualificationDao.queryForList(queryParams);
-        if(principalQualificationList != null && !principalQualificationList.isEmpty()) {
-            List<String> qualiIds = principalQualificationList.stream().map(PrincipalQualification::getServiceTypeId).collect(Collectors.toList());
-            if(StringUtils.isBlank(sb.toString()))
-            {
-                sb.append(sql);
+        if(!isAdmin(user.getUserId())) {
+            Map<String, Object> queryParams = new HashMap<>();
+            queryParams.put("ISDELETE", "0");
+            queryParams.put("principal_id", agencyId);
+            List<PrincipalQualification> principalQualificationList = principalQualificationDao.queryForList(queryParams);
+            if(principalQualificationList != null && !principalQualificationList.isEmpty()) {
+                List<String> qualiIds = principalQualificationList.stream().map(PrincipalQualification::getServiceTypeId).collect(Collectors.toList());
+                if(StringUtils.isBlank(sb.toString()))
+                {
+                    sb.append(sql);
+                }
+                sb.append("and a.parentQualification in ('" + String.join("','", qualiIds) + "')");
             }
-            sb.append("and a.parentQualification in ('" + String.join("','", qualiIds) + "')");
         }
+
 
         boolean isAdmin = isAdminByRole(user.getRoles());
         resultMap.put("isAdmin", isAdmin);
@@ -231,7 +237,7 @@ public class AgencyAuditController extends BaseWebController {
         {
             params.put("sqlstring", " id in ("+sb.toString()+")");
         }
-        params.put("sort(create_date)","desc");
+//        params.put("sort(create_date)","desc");
         Page<AgencyBase> result = agencyService.findPageInfo(page, params);
         result.getResultList().forEach(agencyBase -> {
             agencyBase.getQualificationList().forEach(qualification -> {

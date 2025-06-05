@@ -84,7 +84,7 @@ public class RegisterServiceImpl implements RegisterService{
         }catch (Exception e){
             e.printStackTrace();
             log.error(Arrays.toString(e.getStackTrace()));
-            throw new Exception("注册失败！原因：" + e.getMessage());
+            throw e;
         }
 
     }

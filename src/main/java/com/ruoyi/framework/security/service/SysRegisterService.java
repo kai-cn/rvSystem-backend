@@ -1,6 +1,7 @@
 package com.ruoyi.framework.security.service;
 
-import com.workplat.imall.entity.login.LoginInfo;
+import com.ruoyi.common.utils.*;
+import com.ruoyi.project.monitor.service.ISysLogininforService;
 import com.workplat.imall.vo.login.LoginInfoVO;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -10,9 +11,6 @@ import com.ruoyi.common.constant.Constants;
 import com.ruoyi.common.constant.UserConstants;
 import com.ruoyi.common.exception.user.CaptchaException;
 import com.ruoyi.common.exception.user.CaptchaExpireException;
-import com.ruoyi.common.utils.MessageUtils;
-import com.ruoyi.common.utils.SecurityUtils;
-import com.ruoyi.common.utils.StringUtils;
 import com.ruoyi.framework.manager.AsyncManager;
 import com.ruoyi.framework.manager.factory.AsyncFactory;
 import com.ruoyi.framework.redis.RedisCache;
@@ -38,6 +36,10 @@ public class SysRegisterService
 
     @Autowired
     private RedisCache redisCache;
+
+    @Autowired
+    private  ISysLogininforService logininforService;
+
 
     /**
      * 注册
@@ -136,7 +138,8 @@ public class SysRegisterService
         {
             Long [] roleIds = new Long[]{100L};//中介机构角色
             userService.insertUserRole(sysUser.getUserId(), roleIds);
-            AsyncManager.me().execute(AsyncFactory.recordLogininfor(username, Constants.REGISTER, MessageUtils.message("user.register.success")));
+            logininforService.recordLogininfor(username, Constants.REGISTER, MessageUtils.message("user.register.success"));//同步调用，被事务管理
+//            AsyncManager.me().execute(AsyncFactory.recordLogininfor(username, Constants.REGISTER, MessageUtils.message("user.register.success")));
         }
         return regFlag;
     }
