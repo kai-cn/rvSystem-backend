@@ -47,6 +47,7 @@ public class RegisterApi {
             return FailureResult.create(bindingResult.getFieldError().getDefaultMessage());
         }
         String username = registerVO.getLoginInfoVO().getUsername();
+        username = username.trim();
         String key = "agency:register:" + username;
         String agencyName = registerVO.getAgencyBaseVO().getName();
         Boolean aBoolean = redisTemplate.opsForValue().setIfAbsent(key, 1, 10, TimeUnit.SECONDS);//加锁
