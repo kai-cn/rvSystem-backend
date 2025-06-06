@@ -43,7 +43,7 @@ public class AgencyDao extends BaseDao<AgencyBase> {
                 " left join imall_forbidden_record r on r.LOGIN_INFO_ID = l.ID"+
                 " where d.is_adopt='1' " +
                 " and a.is_deleted='0'" +
-                " and b.is_deleted='0' and current_timestamp <= TO_TIMESTAMP(b.VALIDITY_ENDTIME, 'YYYY-MM-DD HH24:MI:SS')" +
+                " and b.is_deleted='0' " +
                 " and a.agency_state = '0' and (r.id is null or current_timestamp > r.RELEASE_DATE)";
 //                " and iqa.is_adopt= '1' ";
         /*if(params.containsKey("levelCode")){
@@ -90,7 +90,7 @@ public class AgencyDao extends BaseDao<AgencyBase> {
                 " left join imall_agency_audit d on a.review_info_id = d.id " +
                 " INNER JOIN imall_login l on l.RELATION_ID = a.ID and l.is_deleted='0'"+
                 " left join imall_forbidden_record r on r.LOGIN_INFO_ID = l.ID"+
-                " where d.is_adopt='1' and a.is_deleted='0' and b.is_deleted='0' and current_timestamp <= TO_TIMESTAMP(b.VALIDITY_ENDTIME, 'YYYY-MM-DD HH24:MI:SS') and a.agency_state = '0' and (r.id is null or current_timestamp > r.RELEASE_DATE)";
+                " where d.is_adopt='1' and a.is_deleted='0' and b.is_deleted='0'  and a.agency_state = '0' and (r.id is null or current_timestamp > r.RELEASE_DATE)";
         /*if(params.containsKey("levelCode")){
             sql+=" and c.level_code like '"+params.get("levelCode").toString()+"%'";
         }*/
@@ -158,7 +158,7 @@ public class AgencyDao extends BaseDao<AgencyBase> {
                 " INNER JOIN imall_login l on l.RELATION_ID = a.ID and l.is_deleted='0'"+
                 " left join imall_forbidden_record r on r.LOGIN_INFO_ID = l.ID"+
 //                " left join imall_quality_audit e on b.QUALITY_AUDIT_ID = e.ID " +
-                " where d.is_adopt='1' and a.is_deleted='0' and b.is_deleted='0' and current_timestamp <= TO_TIMESTAMP(b.VALIDITY_ENDTIME, 'YYYY-MM-DD HH24:MI:SS') and a.agency_state = '0' and (r.id is null or current_timestamp > r.RELEASE_DATE)";
+                " where d.is_adopt='1' and a.is_deleted='0' and b.is_deleted='0'  and a.agency_state = '0' and (r.id is null or current_timestamp > r.RELEASE_DATE)";
         sql+=" and a.dept_in_charge = '"+ SecurityUtils.getLoginUser().getUser().getAgencyId() + "'";
         if(params.containsKey("levelCode")){
             sql+=" and instr(b.child_qualification,'"+params.get("levelCode").toString()+"')>0";
@@ -289,7 +289,7 @@ public class AgencyDao extends BaseDao<AgencyBase> {
                 " left join imall_agency_audit d on a.review_info_id = d.id " +
                 " INNER JOIN imall_login l on l.RELATION_ID = a.ID and l.is_deleted='0'"+
                 " left join imall_forbidden_record r on r.LOGIN_INFO_ID = l.ID"+
-                " where d.is_adopt='1' and a.is_deleted='0' and b.is_deleted='0' and current_timestamp <= TO_TIMESTAMP(b.VALIDITY_ENDTIME, 'YYYY-MM-DD HH24:MI:SS') and a.agency_state = '0' and (r.id is null or current_timestamp > r.RELEASE_DATE)";
+                " where d.is_adopt='1' and a.is_deleted='0' and b.is_deleted='0'  and a.agency_state = '0' and (r.id is null or current_timestamp > r.RELEASE_DATE)";
         sql+=" and a.dept_in_charge = '"+ SecurityUtils.getLoginUser().getUser().getAgencyId() + "'";
         if(params.containsKey("levelCode")){
             sql+=" and instr(b.child_qualification,'"+params.get("levelCode").toString()+"')>0";
@@ -401,7 +401,7 @@ public class AgencyDao extends BaseDao<AgencyBase> {
                 " left join imall_agency_audit d on a.review_info_id = d.id " +
                 " where d.is_adopt='1' " +
                 " and a.is_deleted='0' " +
-                " and b.is_deleted='0'  and current_timestamp <= TO_TIMESTAMP(b.VALIDITY_ENDTIME, 'YYYY-MM-DD HH24:MI:SS')" +
+                " and b.is_deleted='0'  " +
                 " and a.agency_state = '0' ";
 //                " and iqa.is_adopt='1' ";
         if(params.containsKey("levelCode")){
