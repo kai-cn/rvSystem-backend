@@ -68,7 +68,7 @@ spring:
     # redis 配置
   redis:
     # 地址
-    host: 10.175.106.12
+    host: 10.176.106.10
     # 端口，默认为6379
     port: 6379
     # 数据库索引
@@ -122,21 +122,8 @@ spring:
         enabled: true
 
     mongodb:
-#      uri: mongodb://localhost:27017/YSSP
-#      uri: mongodb://username:password@localhost:27017/YSSP
-#      # 或者
-#      host: 127.0.0.1
-      host: 10.175.106.10
-      port: 27017
-      database: yssp
-      username: workplat
-      password: zg123!@#rj
-      connectionsPerHost: 100
-      connectTimeout: 10000
-      maxWaitTime: 120000
-      socketTimeout: 0
-      threadsAllowedToBlockForConnectionMultiplier: 5
-      socketKeepAlive: true
+      database: xssp
+      uri: mongodb://workplat:715ma@10.176.106.10:27017/?authSource=xssp
 
   # 删除这部分配置，因为它不是Spring Boot标准配置
   # orm:
