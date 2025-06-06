@@ -122,21 +122,24 @@ spring:
         enabled: true
 
     mongodb:
-      #      uri: mongodb://localhost:27017/YSSP
-      #      uri: mongodb://username:password@localhost:27017/YSSP
-      #      # 或者
-      #      host: 127.0.0.1
-      host: 172.30.100.107
-      port: 27017
       database: admin
-      username: mongo
-      password: Mongo#2023
-      connectionsPerHost: 100
-      connectTimeout: 10000
-      maxWaitTime: 120000
-      socketTimeout: 0
-      threadsAllowedToBlockForConnectionMultiplier: 5
-      socketKeepAlive: true
+      uri: mongodb://mongo:Mongo#2023@172.30.100.107:27017/?authSource=admin
+#    mongodb:
+#      #      uri: mongodb://localhost:27017/YSSP
+#      #      uri: mongodb://username:password@localhost:27017/YSSP
+#      #      # 或者
+#      #      host: 127.0.0.1
+#      host: 172.30.100.107
+#      port: 27017
+#      database: admin
+#      username: mongo
+#      password: Mongo#2023
+#      connectionsPerHost: 100
+#      connectTimeout: 10000
+#      maxWaitTime: 120000
+#      socketTimeout: 0
+#      threadsAllowedToBlockForConnectionMultiplier: 5
+#      socketKeepAlive: true
 
   # 删除这部分配置，因为它不是Spring Boot标准配置
   # orm:
