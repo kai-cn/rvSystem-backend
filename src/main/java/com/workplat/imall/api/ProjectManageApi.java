@@ -39,9 +39,11 @@ import com.workplat.web.entity.ProjectTempSel;
 import com.workplat.web.service.ProjectTempSelService;
 import org.apache.commons.lang.StringUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.*;
+import java.util.concurrent.TimeUnit;
 
 import static com.workplat.imall.imallenum.TypeEnum.AGENCY_TYPE;
 import static com.workplat.imall.imallenum.TypeEnum.PROJECT_TYPE;
@@ -79,6 +81,8 @@ public class ProjectManageApi {
 
     @Autowired
     private ProjectTempSelService projectTempSelService;
+    @Autowired
+    private RedisTemplate<String, Object> redisTemplate;
 
 
     /*******************项目草稿箱*******************/
@@ -556,6 +560,11 @@ public class ProjectManageApi {
     public GenericResult randomSelectAgency(@RequestBody Map<String, String> params) {
         //项目的id
         String projectId = params.get("projectId");
+        String key = "random:select:" + projectId;
+        Boolean aBoolean = redisTemplate.opsForValue().setIfAbsent(key, 1, 5, TimeUnit.MINUTES);//加锁
+        if (Boolean.FALSE.equals(aBoolean)) {
+            return FailureResult.create("对不起，当前项目已经随机选取过了或正在随机选取中，不能重复选取！");
+        }
         //进行操作的委托方机构id
         String weiTuoId = params.get("agencyId");
         //随机选取列表
@@ -586,6 +595,7 @@ public class ProjectManageApi {
             //3.记录选取信息
             logInfoService.recordLog(inviteId, weiTuoId, SelectEnum.RANDOM_SELECTION.getCode());
         } catch (Exception e) {
+            redisTemplate.delete(key);//删除key
             return FailureResult.create(e.getMessage());
         }
         //中选的中介方的机构id
