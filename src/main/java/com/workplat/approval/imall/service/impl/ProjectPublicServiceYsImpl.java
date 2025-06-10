@@ -86,16 +86,24 @@ public class ProjectPublicServiceYsImpl implements ProjectPublicYsService {
             }
             //记录关联的中介事项
             AgencyItemVO agencyItemVO = projectPublicVO.getAgencyItemVO();
-            if(agencyItemVO != null && agencyItemVO.getId() != null){
+            if(agencyItemVO != null && StringUtils.isNotBlank(agencyItemVO.getId())) {
                 AgencyItem agencyItem = intermediaryService.queryById(agencyItemVO.getId());
-                if(agencyItem != null){
-                    projectPublic.setAgencyItem(agencyItem);
+                if(agencyItem == null) {
+                    throw new RuntimeException("选择的中介服务事项不存在，请重新发布项目或联系管理员！");
                 }
+                projectPublic.setAgencyItem(agencyItem);
+                //更新资质
+                Qualification qualification = agencyItem.getQualification();
+//              Qualification qualification = qualificationCategoryService.findById(projectPublicVO.getQualificationId());
+                projectPublic.setQualification(qualification);
+            } else {
+                throw new RuntimeException("中介服务事项不能为空，请重新发布项目！");
             }
             //设置服务采购编码不然会被覆盖
             projectPublicVO.setPurchaseNumber(projectPublic.getPurchaseNumber());
 
             BeanUtils.copyProperties(projectPublicVO,projectPublic);
+            projectPublic.setTimeUnit("2");
             String isLocalCompany = projectPublicVO.getIsLocalCompany();
             if(StringUtils.isNotEmpty(isLocalCompany)){
                 if("1".equals(isLocalCompany)){
@@ -123,13 +131,6 @@ public class ProjectPublicServiceYsImpl implements ProjectPublicYsService {
             String entrustId = projectPublicVO.getEntrustId();
             AgencyRegisterBase agencyRegisterBase = agencyRegisterService.findById(entrustId);
             projectPublic.setAgencyRegisterBase(agencyRegisterBase);
-            //更新资质
-            if(StringUtils.isNotBlank(projectPublicVO.getAgencyItemVO().getId())) {
-                AgencyItem agencyItem = intermediaryService.queryById(projectPublicVO.getAgencyItemVO().getId());
-                Qualification qualification = agencyItem.getQualification();
-//            Qualification qualification = qualificationCategoryService.findById(projectPublicVO.getQualificationId());
-                projectPublic.setQualification(qualification);
-            }
             projectPublic.setCreateDate(new Date());
             //设置生效
             projectPublic.setEffect(true);
@@ -178,7 +179,7 @@ public class ProjectPublicServiceYsImpl implements ProjectPublicYsService {
                 }catch (Exception e){
                     e.printStackTrace();
                     log.error(Arrays.toString(e.getStackTrace()));
-                    throw new Exception("发送邀请失败！");
+                    throw e;
                 }
 
                 //生成默认的审核信息
@@ -204,7 +205,7 @@ public class ProjectPublicServiceYsImpl implements ProjectPublicYsService {
         }catch (Exception e){
             e.printStackTrace();
             log.error(Arrays.toString(e.getStackTrace()));
-            throw new Exception("保存信息失败！原因：" + e.getMessage());
+            throw e;
         }
     }
 
@@ -237,10 +238,17 @@ public class ProjectPublicServiceYsImpl implements ProjectPublicYsService {
         BeanUtils.copyProperties(projectPublicVO,projectPublic);
         //记录关联的中介事项
         AgencyItemVO agencyItemVO = projectPublicVO.getAgencyItemVO();
-        if(!org.springframework.util.StringUtils.isEmpty(agencyItemVO)){
-            String agencyItemId = agencyItemVO.getId();
-            AgencyItem agencyItem = intermediaryService.queryById(agencyItemId);
+        if(agencyItemVO != null && StringUtils.isNotBlank(agencyItemVO.getId())) {
+            AgencyItem agencyItem = intermediaryService.queryById(agencyItemVO.getId());
+            if(agencyItem == null) {
+                throw new RuntimeException("选择的中介服务事项不存在，请重新发布项目或联系管理员！");
+            }
             projectPublic.setAgencyItem(agencyItem);
+            //更新资质
+            Qualification qualification = agencyItem.getQualification();
+            projectPublic.setQualification(qualification);
+        } else {
+            throw new RuntimeException("中介服务事项不能为空，请重新发布项目！");
         }
         //设置服务采购编码不然会被覆盖
         projectPublicVO.setPurchaseNumber(projectPublic.getPurchaseNumber());

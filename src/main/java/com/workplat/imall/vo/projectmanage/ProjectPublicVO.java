@@ -7,6 +7,7 @@ import lombok.Data;
 import org.hibernate.validator.constraints.Length;
 
 import javax.validation.constraints.NotBlank;
+import javax.validation.constraints.NotNull;
 import java.util.Date;
 import java.util.List;
 
@@ -39,6 +40,7 @@ public class ProjectPublicVO {
      * 项目地址
      */
 
+    @NotBlank(message = "项目地址不能为空！")
     @Length(max = 127,message = "项目地址太长")
     private String projectAddress;
 
@@ -53,13 +55,14 @@ public class ProjectPublicVO {
      * 项目单位联系人
      */
 
+    @NotBlank(message = "项目联系人不能为空！")
     @Length(max = 127,message = "项目单位联系人太长")
     private String unitLinkMan;
 
     /**
      * 项目单位联系人电话
      */
-
+    @NotBlank(message = "联系人电话不能为空！")
     @Length(max = 255,message = "项目单位联系人电话太长")
     private String unitLinkManPhone;
 
@@ -92,7 +95,7 @@ public class ProjectPublicVO {
     /**
      * 项目建设内容
      */
-
+    @NotBlank(message = "项目建设内容不能为空！")
     @Length(max = 255,message = "项目建设内容太长")
     private String constructionContent;
 
@@ -161,6 +164,7 @@ public class ProjectPublicVO {
     /**
      * 服务金额说明
      */
+    @NotBlank(message = "服务金额说明不能为空！")
     @Length(max = 127,message = "服务金额说明太长")
     private String serviceAmountExplain;
 
@@ -180,6 +184,7 @@ public class ProjectPublicVO {
      * 合同约定完成时限
      */
 
+    @NotBlank(message = "完成时限不能为空！")
     @Length(max = 255,message = "合同约定完成时限太长")
     private String  completeTimeLimit;
 
@@ -193,7 +198,7 @@ public class ProjectPublicVO {
     /**
      * 服务内容
      */
-
+    @NotBlank(message = "服务内容不能为空！")
     @Length(max = 127,message = "服务内容太长")
     private String serviceContent;
 
@@ -327,6 +332,7 @@ public class ProjectPublicVO {
     /**
      * 中介事项
      */
+    @NotNull(message = "中介服务事项不能为空！")
     private AgencyItemVO agencyItemVO;
 
 

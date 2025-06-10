@@ -86,7 +86,7 @@ public class ProjectManageYsApi {
         try{
             projectPublicYsService.update(projectPublicVO);
         }catch (Exception e){
-            return FailureResult.create(e.getMessage());
+            return FailureResult.create("项目发布失败！原因：" + e.getMessage());
         }
         return SuccessResult.create();
     }

@@ -124,6 +124,7 @@ public class ProjectInviteServiceYsImpl implements ProjectInviteServiceYs {
             }
         }catch (Exception e){
             e.printStackTrace();
+            throw new Exception("发送机构邀请失败！");
         }
     }
 
