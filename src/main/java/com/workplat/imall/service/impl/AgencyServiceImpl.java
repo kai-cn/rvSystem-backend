@@ -116,6 +116,7 @@ public class AgencyServiceImpl implements AgencyService{
     public AgencyBase save(AgencyBaseVO agencyBaseVO) {
         //保存默认的审核信息
         AgencyReviewInfo agencyReviewInfo = new AgencyReviewInfo();
+        agencyReviewInfo.setAdopt("1");
         agencyReviewInfoService.save(agencyReviewInfo);
         //转换
         AgencyBase agencyBase = Convert.convertAgencyBaseDao(agencyBaseVO);

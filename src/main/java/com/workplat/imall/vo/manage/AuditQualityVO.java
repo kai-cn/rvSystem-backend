@@ -128,4 +128,6 @@ public class AuditQualityVO {
      */
     private List<BaseInfoVO> baseInfoDirectories;
 
+    private boolean canAudit;
+
 }

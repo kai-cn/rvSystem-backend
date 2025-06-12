@@ -62,6 +62,8 @@ qualification/category
         pdf在线预览：/api/attachment/pdf/view/
         图片下载：流 get /api/attachment/download?fileId=
         图片加水印：流 /api/attachment/img/mark?fileId=
+    资质审核通过：/agency/audit/ys/quality/approval?auditId=&qualificationName=
+    资质审核不通过：/agency/audit/ys/qual/failed/reason?auditId=&failReason=&qualificationName=
 我要发布：原来的业主    imall_project_public
     保存一个项目返回项目id给前端：api/imall/project/manage/save/projectPublic
     保存为草稿箱和最后保存  接口：api/imall/project/manageys/draft/update

@@ -9,6 +9,7 @@ import com.workplat.approval.controller.BaseWebController;
 import com.workplat.approval.imall.service.QualityLevelService;
 import com.workplat.approval.manage.system.impl.CacheDict;
 import com.workplat.cache.CacheProperties;
+import com.workplat.imall.dao.PrincipalQualificationDao;
 import com.workplat.imall.entity.*;
 import com.workplat.imall.service.*;
 import com.workplat.imall.utils.MessageUtil;
@@ -65,6 +66,9 @@ public class AgencyAuditControllerYs extends BaseWebController {
 
     @Autowired
     private AgencyReviewInfoService agencyReviewInfoService;
+
+    @Autowired
+    private PrincipalQualificationDao principalQualificationDao;
 
     private volatile Map<String,AuditAgencyBaseVO> auditAgencyBaseVOMap = new HashMap<>();
 
@@ -145,21 +149,38 @@ public class AgencyAuditControllerYs extends BaseWebController {
     }
 
     /**
-     * 查看审核具体信息
+     * 查看机构审核具体信息
      *
-     * @param request
-     * @param model
      * @return
      */
     @ResponseBody
     @RequestMapping(value = "/detail")
-    public GenericResult auditDetail(HttpServletRequest request, Model model) {
-//        String userId = SecurityUtils.getUserId().toString();
-        Map<String, Object> resultMap = new LinkedHashMap<>();
-        auditAgencyBaseVO = auditAgencyBaseVOMap.get(SecurityUtils.getUserId().toString());
-        resultMap.put("agencyBase", auditAgencyBaseVO);
-        return SuccessResult.create().setData(resultMap);
-//        return "imall/audit/audit_detail";
+    public GenericResult auditDetail(@RequestParam("auditId") String auditId) {
+        if (StringUtils.isNotBlank(auditId)) {
+            AgencyReviewInfo agencyReviewInfo = agencyReviewInfoService.findById(auditId);
+            if (agencyReviewInfo != null) {
+                return SuccessResult.create().setData(agencyReviewInfo);
+            }
+        }
+        return SuccessResult.create();
+    }
+
+
+    /**
+     * 查看资质审核具体信息
+     *
+     * @return
+     */
+    @ResponseBody
+    @RequestMapping(value = "/QualityDetail")
+    public GenericResult QualityDetail(@RequestParam("auditId") String auditId) {
+        if (StringUtils.isNotBlank(auditId)) {
+            AgencyQualityAudit qualityAudit = agencyQualityAuditService.findById(auditId);
+            if (qualityAudit != null) {
+                return SuccessResult.create().setData(qualityAudit);
+            }
+        }
+        return SuccessResult.create();
     }
 
     /**
@@ -279,6 +300,7 @@ public class AgencyAuditControllerYs extends BaseWebController {
         AuditAgencyBaseVO auditAgencyBaseVO = new AuditAgencyBaseVO();
         BeanUtils.copyProperties(agencyBase, auditAgencyBaseVO);
         List<AuditQualityVO> auditQualityVOS = new ArrayList<>();
+        String agencyId = SecurityUtils.getLoginUser().getUser().getAgencyId();//当前业主
         agencyBase.getQualificationList().forEach(e -> {
             AuditQualityVO auditQualityVO = new AuditQualityVO();
             BeanUtils.copyProperties(e, auditQualityVO);
@@ -293,6 +315,14 @@ public class AgencyAuditControllerYs extends BaseWebController {
             List<BaseInfoDirectory> baseInfoDirectories = baseInfoDirectoryService.findByBaseInfoId(e.getId());
             List<BaseInfoVO> baseInfoVOS = convertBaseInfoVO(baseInfoDirectories);
             auditQualityVO.setBaseInfoDirectories(baseInfoVOS);
+            Map<String, Object> queryParams = new HashMap<>();
+            queryParams.put("ISDELETE", "0");
+            queryParams.put("principal_id", agencyId);
+            queryParams.put("SERVICE_TYPE_ID", parentQualityId);
+            List<PrincipalQualification> principalQualificationList = principalQualificationDao.queryForList(queryParams);
+            if(principalQualificationList != null && !principalQualificationList.isEmpty()) {
+                auditQualityVO.setCanAudit(true);//资质是否可以审核
+            }
             auditQualityVOS.add(auditQualityVO);
         });
         auditAgencyBaseVO.setAuditQualityVOS(auditQualityVOS);
@@ -369,16 +399,15 @@ public class AgencyAuditControllerYs extends BaseWebController {
     @RequestMapping(value = "/qual/failed/reason", produces = "application/json;charset=utf-8")
     @ResponseBody
     public GenericResult qualFailedReason(@RequestParam(value = "auditId") String auditId,
-                                          @RequestParam(value = "failReason") String failReason,
-                                          @RequestParam(value = "qualificationName") String qualificationName){
-        String userId = SecurityUtils.getUserId().toString();
-        auditAgencyBaseVO = auditAgencyBaseVOMap.get(userId);
+                                          @RequestParam(value = "failReason") String failReason){
+//        String userId = SecurityUtils.getUserId().toString();
+//        auditAgencyBaseVO = auditAgencyBaseVOMap.get(userId);
         AgencyQualityAudit agencyQualityAudit = agencyQualityAuditService.findById(auditId);
         agencyQualityAudit.setPersonId(SecurityUtils.getUserId().toString());
         agencyQualityAudit.setPersonName(SecurityUtils.getLoginUser().getUser().getNickName());
         agencyQualityAudit.setReason(failReason);
         agencyQualityAuditService.failed(agencyQualityAudit);
-        messageUtil.qualificationFailMessage(auditAgencyBaseVO, qualificationName, failReason);
+//        messageUtil.qualificationFailMessage(auditAgencyBaseVO, qualificationName, failReason);
         return SuccessResult.create();
     }
 
@@ -390,15 +419,14 @@ public class AgencyAuditControllerYs extends BaseWebController {
      */
     @RequestMapping(value = "/quality/approval", produces = "application/json;charset=utf-8")
     @ResponseBody
-    public GenericResult qualityApproval(@RequestParam(value = "auditId") String auditId,
-                                         @RequestParam(value = "qualificationName") String qualificationName){
-        String userId = SecurityUtils.getUserId().toString();
-        auditAgencyBaseVO = auditAgencyBaseVOMap.get(userId);
+    public GenericResult qualityApproval(@RequestParam(value = "auditId") String auditId){
+//        String userId = SecurityUtils.getUserId().toString();
+//        auditAgencyBaseVO = auditAgencyBaseVOMap.get(userId);
         AgencyQualityAudit agencyQualityAudit = agencyQualityAuditService.findById(auditId);
         agencyQualityAudit.setPersonName(SecurityUtils.getLoginUser().getUser().getNickName());
         agencyQualityAudit.setPersonId(SecurityUtils.getUserId().toString());
         agencyQualityAuditService.approval(agencyQualityAudit);
-        messageUtil.qualificationApprovalMessage(auditAgencyBaseVO, qualificationName);
+//        messageUtil.qualificationApprovalMessage(auditAgencyBaseVO, qualificationName);
         return SuccessResult.create();
     }
 
@@ -413,7 +441,7 @@ public class AgencyAuditControllerYs extends BaseWebController {
     @ResponseBody
     public GenericResult approval(@RequestParam(value = "auditId") String auditId){
 //        String userId = SecurityUtils.getUserId().toString();
-        auditAgencyBaseVO = auditAgencyBaseVOMap.get(SecurityUtils.getUserId().toString());
+//        auditAgencyBaseVO = auditAgencyBaseVOMap.get(SecurityUtils.getUserId().toString());
         AgencyReviewInfo agencyReviewInfo = agencyReviewInfoService.findById(auditId);
         agencyReviewInfo.setPersonId(SecurityUtils.getUserId().toString());
         agencyReviewInfo.setPersonName(SecurityUtils.getLoginUser().getUser().getNickName());
@@ -437,7 +465,7 @@ public class AgencyAuditControllerYs extends BaseWebController {
         agencyReviewInfo.setPersonName(SecurityUtils.getLoginUser().getUser().getNickName());
         agencyReviewInfo.setReason(failReason);
         agencyReviewInfoService.failed(agencyReviewInfo);
-        messageUtil.agencyFailMessage(auditAgencyBaseVO, failReason);
+//        messageUtil.agencyFailMessage(auditAgencyBaseVO, failReason);//不发短信
         return SuccessResult.create();
     }
 

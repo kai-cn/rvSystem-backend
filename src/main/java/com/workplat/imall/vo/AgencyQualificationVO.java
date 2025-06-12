@@ -83,13 +83,13 @@ public class AgencyQualificationVO {
     /**
      * 证书有效期
      */
-    @NotBlank(message = "证书有效期起不能为空")
+//    @NotBlank(message = "证书有效期起不能为空")
     private String validityStartTime;
 
     /**
      * 证书有效终止日期
      */
-    @NotBlank(message = "证书有效期止不能为空")
+//    @NotBlank(message = "证书有效期止不能为空")
     private String validityEndTime;
 
     /**

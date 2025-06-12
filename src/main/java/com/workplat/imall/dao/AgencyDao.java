@@ -36,20 +36,20 @@ public class AgencyDao extends BaseDao<AgencyBase> {
 //                " a.star_rating as starRating " +
                 " from imall_agency_base_info a " +
                 " left join imall_agency_qualify_info b on a.id = b.agency_id " +
-//                " left join imall_quality_audit iqa on iqa.id = b.quality_audit_id " +
+                " left join imall_quality_audit iqa on iqa.id = b.quality_audit_id " +
                 " left join imall_qualification_info c on b.quali_id = c.id " +
-                " left join imall_agency_audit d on a.review_info_id = d.id " +
+//                " left join imall_agency_audit d on a.review_info_id = d.id " +
                 " INNER JOIN imall_login l on l.RELATION_ID = a.ID and l.is_deleted='0'"+
                 " left join imall_forbidden_record r on r.LOGIN_INFO_ID = l.ID"+
-                " where d.is_adopt='1' " +
-                " and a.is_deleted='0'" +
+//                " where d.is_adopt='1' " +
+                " where a.is_deleted='0'" +
                 " and b.is_deleted='0' " +
-                " and a.agency_state = '0' and (r.id is null or current_timestamp > r.RELEASE_DATE)";
-//                " and iqa.is_adopt= '1' ";
+                " and a.agency_state = '0' and (r.id is null or current_timestamp > r.RELEASE_DATE)" +
+                " and iqa.is_adopt= '1' ";
         /*if(params.containsKey("levelCode")){
             sql+=" and c.level_code like '"+params.get("levelCode").toString()+"%'";
         }*/
-        sql+=" and a.dept_in_charge = '"+ SecurityUtils.getLoginUser().getUser().getAgencyId() + "'";
+//        sql+=" and a.dept_in_charge = '"+ SecurityUtils.getLoginUser().getUser().getAgencyId() + "'";
         if(params.containsKey("levelCode")){
             sql+=" and instr(b.child_qualification,'"+params.get("levelCode").toString()+"')>0";
         }
@@ -86,15 +86,16 @@ public class AgencyDao extends BaseDao<AgencyBase> {
         String sql=" select  count(DISTINCT a.id) as count " +
                 " from imall_agency_base_info a " +
                 " left join imall_agency_qualify_info b on a.id = b.agency_id " +
+                " left join imall_quality_audit iqa on iqa.id = b.quality_audit_id " +
                 " left join imall_qualification_info c on b.quali_id = c.id " +
-                " left join imall_agency_audit d on a.review_info_id = d.id " +
+//                " left join imall_agency_audit d on a.review_info_id = d.id " +
                 " INNER JOIN imall_login l on l.RELATION_ID = a.ID and l.is_deleted='0'"+
                 " left join imall_forbidden_record r on r.LOGIN_INFO_ID = l.ID"+
-                " where d.is_adopt='1' and a.is_deleted='0' and b.is_deleted='0'  and a.agency_state = '0' and (r.id is null or current_timestamp > r.RELEASE_DATE)";
+                " where a.is_deleted='0' and b.is_deleted='0'  and a.agency_state = '0' and (r.id is null or current_timestamp > r.RELEASE_DATE) and iqa.is_adopt= '1'";
         /*if(params.containsKey("levelCode")){
             sql+=" and c.level_code like '"+params.get("levelCode").toString()+"%'";
         }*/
-        sql+=" and a.dept_in_charge = '"+ SecurityUtils.getLoginUser().getUser().getAgencyId() + "'";
+//        sql+=" and a.dept_in_charge = '"+ SecurityUtils.getLoginUser().getUser().getAgencyId() + "'";
         if(params.containsKey("levelCode")){
             sql+=" and instr(b.child_qualification,'"+params.get("levelCode").toString()+"')>0";
         }
@@ -154,12 +155,12 @@ public class AgencyDao extends BaseDao<AgencyBase> {
                 " from imall_agency_base_info a " +
                 " left join imall_agency_qualify_info b on a.id = b.agency_id " +
                 " left join imall_qualification_info c on b.quali_id = c.id " +
-                " left join imall_agency_audit d on a.review_info_id = d.id " +
+//                " left join imall_agency_audit d on a.review_info_id = d.id " +
                 " INNER JOIN imall_login l on l.RELATION_ID = a.ID and l.is_deleted='0'"+
                 " left join imall_forbidden_record r on r.LOGIN_INFO_ID = l.ID"+
-//                " left join imall_quality_audit e on b.QUALITY_AUDIT_ID = e.ID " +
-                " where d.is_adopt='1' and a.is_deleted='0' and b.is_deleted='0'  and a.agency_state = '0' and (r.id is null or current_timestamp > r.RELEASE_DATE)";
-        sql+=" and a.dept_in_charge = '"+ SecurityUtils.getLoginUser().getUser().getAgencyId() + "'";
+                " left join imall_quality_audit e on b.QUALITY_AUDIT_ID = e.ID " +
+                " where a.is_deleted='0' and b.is_deleted='0'  and a.agency_state = '0' and (r.id is null or current_timestamp > r.RELEASE_DATE) and e.is_adopt= '1'";
+//        sql+=" and a.dept_in_charge = '"+ SecurityUtils.getLoginUser().getUser().getAgencyId() + "'";
         if(params.containsKey("levelCode")){
             sql+=" and instr(b.child_qualification,'"+params.get("levelCode").toString()+"')>0";
         }
@@ -286,11 +287,12 @@ public class AgencyDao extends BaseDao<AgencyBase> {
                 " from imall_agency_base_info a " +
                 " left join imall_agency_qualify_info b on a.id = b.agency_id " +
                 " left join imall_qualification_info c on b.quali_id = c.id " +
-                " left join imall_agency_audit d on a.review_info_id = d.id " +
+                " left join imall_quality_audit iqa on iqa.id = b.quality_audit_id " +
+//                " left join imall_agency_audit d on a.review_info_id = d.id " +
                 " INNER JOIN imall_login l on l.RELATION_ID = a.ID and l.is_deleted='0'"+
                 " left join imall_forbidden_record r on r.LOGIN_INFO_ID = l.ID"+
-                " where d.is_adopt='1' and a.is_deleted='0' and b.is_deleted='0'  and a.agency_state = '0' and (r.id is null or current_timestamp > r.RELEASE_DATE)";
-        sql+=" and a.dept_in_charge = '"+ SecurityUtils.getLoginUser().getUser().getAgencyId() + "'";
+                " where a.is_deleted='0' and b.is_deleted='0'  and a.agency_state = '0' and (r.id is null or current_timestamp > r.RELEASE_DATE) and iqa.is_adopt= '1'";
+//        sql+=" and a.dept_in_charge = '"+ SecurityUtils.getLoginUser().getUser().getAgencyId() + "'";
         if(params.containsKey("levelCode")){
             sql+=" and instr(b.child_qualification,'"+params.get("levelCode").toString()+"')>0";
         }
@@ -396,14 +398,14 @@ public class AgencyDao extends BaseDao<AgencyBase> {
                 " a.CREATE_DATE as createDate " +
                 " from imall_agency_base_info a " +
                 " left join imall_agency_qualify_info b on a.id = b.agency_id " +
-//                " left join imall_quality_audit iqa on b.quality_audit_id = iqa.id  " +
+                " left join imall_quality_audit iqa on b.quality_audit_id = iqa.id  " +
                 " left join imall_qualification_info c on b.quali_id = c.id " +
-                " left join imall_agency_audit d on a.review_info_id = d.id " +
-                " where d.is_adopt='1' " +
-                " and a.is_deleted='0' " +
+//                " left join imall_agency_audit d on a.review_info_id = d.id " +
+//                " where d.is_adopt='1' " +
+                " where a.is_deleted='0' " +
                 " and b.is_deleted='0'  " +
-                " and a.agency_state = '0' ";
-//                " and iqa.is_adopt='1' ";
+                " and a.agency_state = '0' " +
+                " and iqa.is_adopt='1' ";
         if(params.containsKey("levelCode")){
             sql+=" and instr(b.child_qualification,'"+params.get("levelCode").toString()+"')>0";
         }
@@ -523,8 +525,8 @@ public class AgencyDao extends BaseDao<AgencyBase> {
                 " from imall_agency_base_info a " +
                 " left join imall_project_invite b on a.id = b.agency_id " +
                 " left join imall_project_public c on b.project_public_id = c.id " +
-                " left join imall_agency_audit d on a.review_info_id = d.id " +
-                " where a.is_deleted='0' and b.enrollment_status = '1' and d.is_adopt='1' and a.agency_state = '0' AND b.is_deleted='0' ";
+//                " left join imall_agency_audit d on a.review_info_id = d.id " +
+                " where a.is_deleted='0' and b.enrollment_status = '1' and a.agency_state = '0' AND b.is_deleted='0' ";
 
         if(params.containsKey("projectId")){
             sql+=" and c.id = '"+params.get("projectId").toString()+"'";
@@ -567,11 +569,11 @@ public class AgencyDao extends BaseDao<AgencyBase> {
     public Integer joinAgencysNum(String projectId){
         String sql =" select count(a.id)  " +
                 " from imall_agency_base_info a " +
-                " left join imall_agency_audit c on a.review_info_id = c.id " +
+//                " left join imall_agency_audit c on a.review_info_id = c.id " +
                 " left join imall_project_invite ipi on ipi.agency_id = a.id " +
                 " where a.is_deleted='0' " +
                 " and ipi.enrollment_status='1' " +
-                " and c.is_adopt='1' " +
+//                " and c.is_adopt='1' " +
                 " and a.agency_state = '0' " +
                 " AND ipi.is_deleted='0' ";
         sql+=" and ipi.project_public_id = '"+projectId+"'";
@@ -590,11 +592,11 @@ public class AgencyDao extends BaseDao<AgencyBase> {
 //                " a.star_rating as starRating," +
                 " ipi.id as invitId  " +
                 " from imall_agency_base_info a " +
-                " left join imall_agency_audit c on a.review_info_id = c.id " +
+//                " left join imall_agency_audit c on a.review_info_id = c.id " +
                 " left join imall_project_invite ipi on ipi.agency_id = a.id " +
                 " where a.is_deleted='0' " +
                 " and ipi.enrollment_status='1' " +
-                " and c.is_adopt='1' " +
+//                " and c.is_adopt='1' " +
                 " and a.agency_state = '0'" +
                 " and ipi.is_deleted='0'  ";
         sql+=" and ipi.project_public_id = '"+projectId+"'";

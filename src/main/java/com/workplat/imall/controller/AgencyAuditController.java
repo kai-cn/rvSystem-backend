@@ -164,15 +164,16 @@ public class AgencyAuditController extends BaseWebController {
         }
         SysUser user = SecurityUtils.getLoginUser().getUser();
         String agencyId = user.getAgencyId();
-        if(!isAdmin(user.getUserId())) {
+        /*if(!isAdmin(user.getUserId())) {
             params.put("deptInCharge", agencyId);
-        }
+        }*/
         String sql = "select a.agencyBase.id from AgencyQualification a where a.deleted=0 ";
         StringBuffer sb = new StringBuffer();
         String zzSwitch = request.getParameter("zzSwitch");
         String qualityName = request.getParameter("qualityName");
         String qualityAdopt = request.getParameter("qualityAdopt");
-        if (StringUtils.isNotBlank(qualityName) || StringUtils.isNotBlank(qualityAdopt) || StringUtils.isNotBlank(zzSwitch)) {
+        String qualityType = request.getParameter("qualityType");
+        if (StringUtils.isNotBlank(qualityName) || StringUtils.isNotBlank(qualityAdopt) || StringUtils.isNotBlank(zzSwitch) || StringUtils.isNotBlank(qualityType)) {
             if(StringUtils.isNotBlank(qualityAdopt)){
                 if(StringUtils.isBlank(sb.toString()))
                 {
@@ -189,6 +190,13 @@ public class AgencyAuditController extends BaseWebController {
                     }
                     sb.append("and to_date(nvl(substr(a.validityEndTime, 1, 10), '2999-12-31'), 'yyyy-MM-dd') < sysdate ");
                 }
+            }
+            if(StringUtils.isNotBlank(qualityType)){
+                if(StringUtils.isBlank(sb.toString()))
+                {
+                    sb.append(sql);
+                }
+                sb.append("and a.parentQualification.levelCode='").append(qualityType).append("' ");
             }
 
         }
