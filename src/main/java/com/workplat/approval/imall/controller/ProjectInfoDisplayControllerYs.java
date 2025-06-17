@@ -25,6 +25,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseBody;
 
@@ -243,7 +244,7 @@ public class ProjectInfoDisplayControllerYs extends BaseWebController {
      */
     @RequestMapping(value = "/terminate/project")
     @ResponseBody
-    public GenericResult terminateProject(ProjectPublic projectPublic){
+    public GenericResult terminateProject(@RequestBody ProjectPublic projectPublic){
         if (projectPublic == null || projectPublic.getId() == null) {
             return FailureResult.create("未找到该条记录,请刷新重试");
         }

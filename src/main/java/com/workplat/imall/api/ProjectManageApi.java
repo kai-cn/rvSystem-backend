@@ -45,6 +45,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
 
+import static com.workplat.imall.imallenum.StateEnum.WAIT_SELECT;
 import static com.workplat.imall.imallenum.TypeEnum.AGENCY_TYPE;
 import static com.workplat.imall.imallenum.TypeEnum.PROJECT_TYPE;
 
@@ -285,7 +286,7 @@ public class ProjectManageApi {
         if(projectPublicPageVO.getPerPage() != null && projectPublicPageVO.getPerPage() > 0){
             projectPublicPageVO.setPer(projectPublicPageVO.getPerPage());
         }
-        projectPublicPageVO.setState(StateEnum.WAIT_SELECT.getState());
+        projectPublicPageVO.setState(WAIT_SELECT.getState());
         projectPublicPageVO = projectPublicService.selectedProject(projectPublicPageVO);
         return SuccessResult.create().setData(projectPublicPageVO);
     }
@@ -560,6 +561,13 @@ public class ProjectManageApi {
     public GenericResult randomSelectAgency(@RequestBody Map<String, String> params) {
         //项目的id
         String projectId = params.get("projectId");
+        ProjectPublic projectPublic = projectPublicService.findById(projectId);
+        if (projectPublic == null) {
+            return FailureResult.create("当前项目不存在！");
+        }
+        if(!WAIT_SELECT.getState().equals(projectPublic.getState())) {
+            return FailureResult.create("对不起，当前项目不是等待选取状态，不能进行选取操作！");
+        }
         String key = "random:select:" + projectId;
         Boolean aBoolean = redisTemplate.opsForValue().setIfAbsent(key, 1, 5, TimeUnit.MINUTES);//加锁
         if (Boolean.FALSE.equals(aBoolean)) {
@@ -588,7 +596,6 @@ public class ProjectManageApi {
             }
         }
         // new end
-        ProjectPublic projectPublic = projectPublicService.findById(projectId);
         try {
             //更新这项目状态为进行中 > 选取结束
             projectPublicService.selectAgency(projectPublic, inviteId);
