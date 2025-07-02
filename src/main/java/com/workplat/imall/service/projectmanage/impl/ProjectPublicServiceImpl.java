@@ -817,6 +817,7 @@ public class ProjectPublicServiceImpl implements ProjectPublicService {
         params.put("state",state);
         //3.未删除的
         params.put("deleted",false);
+        params.put("showSelectInfo", true);//显示不隐藏的
         //4.根据选取时间倒叙排序
         params.put("sort(selectTime)", "desc");
         List<ProjectPublic> projectPublics = projectPublicDao.queryForPage(projectPublicPageVO,params);

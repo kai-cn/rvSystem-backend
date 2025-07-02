@@ -38,6 +38,12 @@ public class ProjectConvert {
         SimpleDateFormat dateFormat = new SimpleDateFormat("yyyy-MM-dd");
         ProjectPublicVO projectPublicVO = new ProjectPublicVO();
         BeanUtils.copyProperties(projectPublic, projectPublicVO);
+        Boolean showSelectInfo = projectPublic.getShowSelectInfo();
+        if(showSelectInfo != null && showSelectInfo) {
+            projectPublicVO.setShowSelectInfo("1");
+        }else {
+            projectPublicVO.setShowSelectInfo("0");
+        }
         //审核状态
         ProjectPublicAudit projectPublicAudit =projectPublic.getProjectPublicAudit();
         if(!StringUtils.isEmpty(projectPublicAudit)){
