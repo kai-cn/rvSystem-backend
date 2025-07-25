@@ -602,7 +602,7 @@ public class ProjectManageApi {
             //3.记录选取信息
             logInfoService.recordLog(inviteId, weiTuoId, SelectEnum.RANDOM_SELECTION.getCode());
         } catch (Exception e) {
-            redisTemplate.delete(key);//删除key
+//            redisTemplate.delete(key);//删除key
             return FailureResult.create(e.getMessage());
         }
         //中选的中介方的机构id

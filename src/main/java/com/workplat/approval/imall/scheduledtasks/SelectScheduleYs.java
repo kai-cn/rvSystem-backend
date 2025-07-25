@@ -17,7 +17,7 @@ import java.util.List;
 
 @Slf4j
 @Component
-@EnableScheduling
+//@EnableScheduling
 public class SelectScheduleYs {
     //是否统一调度任务
     @Value("${task.scheduling.enabled}")
@@ -35,13 +35,13 @@ public class SelectScheduleYs {
      *
      * @return
      */
-    @Scheduled(cron = "0 0 0/1 * * ?")
+//    @Scheduled(cron = "0 0 0/1 * * ?")
     public void selectProjectSchedule() {
         if (!scheduling) {
             //每小时筛选下竞价的项目
-            this.selectBidProject();
+//            this.selectBidProject();
             //每小时筛选下已经过期的随机选取的项目
-            this.expireRandomProject();
+//            this.expireRandomProject();
         }
     }
 
