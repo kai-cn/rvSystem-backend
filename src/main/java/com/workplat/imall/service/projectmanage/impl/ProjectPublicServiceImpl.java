@@ -41,6 +41,7 @@ import com.workplat.imall.vo.projectmanage.ProjectPublicVO;
 import com.workplat.imall.vo.register.PushRegisterVO;
 import com.workplat.nosql.entity.FileEntity;
 import com.workplat.sms.SendMessageUtil;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang.StringUtils;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -51,6 +52,7 @@ import org.springframework.util.CollectionUtils;
 import java.text.SimpleDateFormat;
 import java.util.*;
 
+@Slf4j
 @Service
 @Transactional(rollbackFor = Exception.class)
 public class ProjectPublicServiceImpl implements ProjectPublicService {
@@ -658,6 +660,24 @@ public class ProjectPublicServiceImpl implements ProjectPublicService {
             //1.更新项目状态为进行中 > 选取结束
             this.updateProjectState(projectPublic);
             //2.更新项目状态为中标
+            HashMap<String, Object> map = new HashMap<>();
+            map.put("IS_DELETED", "0");
+            map.put("WIN_BID", BidEnum.WIN_BID.getState());
+            map.put("PROJECT_PUBLIC_ID", projectPublic.getId());
+            int size = projectInviteService.queryByParams(map).size();
+            if(size > 0) {
+                StackTraceElement[] stackTraceElements = Thread.currentThread().getStackTrace();
+                for (int i = 0; i < stackTraceElements.length; i++) {
+                    StackTraceElement ste = stackTraceElements[i];
+                    log.error("当前项目" + projectPublic.getPurchaseNumber() + projectPublic.getProjectName() + "已经有机构中选!");
+                    log.error("Class: " + ste.getClassName());
+                    log.error("Method: " + ste.getMethodName());
+                    log.error("File: " + ste.getFileName());
+                    log.error("Line Number: " + ste.getLineNumber());
+                    log.error("---------");
+                }
+                return;
+            }
             projectInviteService.updateWinBid(inviteId);
             //发送消息给机构 暂时不发短信
             /*ProjectInvite projectInvite = projectInviteService.findById(inviteId);
