@@ -8,7 +8,9 @@ import com.workplat.imall.entity.AgencyBase;
 import com.workplat.imall.entity.AgencyItem;
 import com.workplat.imall.entity.Qualification;
 import com.workplat.imall.entity.projectmanage.ProjectAnnex;
+import com.workplat.imall.entity.projectmanage.ProjectInvite;
 import com.workplat.imall.entity.projectmanage.ProjectPublic;
+import com.workplat.imall.imallenum.BidEnum;
 import com.workplat.imall.imallenum.SelectEnum;
 import com.workplat.imall.imallenum.StateEnum;
 import com.workplat.imall.interceptors.InterceptRequest;
@@ -575,6 +577,33 @@ public class ProjectManageApi {
         }
         //进行操作的委托方机构id
         String weiTuoId = params.get("agencyId");
+        if(WAIT_SELECT.getState().equals(projectPublic.getState())) {
+            //中选jar直接指定结构逻辑
+            HashMap<String, Object> map = new HashMap<>();
+            map.put("IS_DELETED", "0");
+            map.put("WIN_BID", BidEnum.WIN_BID.getState());
+            map.put("PROJECT_PUBLIC_ID", projectPublic.getId());
+            List<ProjectInvite> list = projectInviteService.queryByParams(map);
+            if(!list.isEmpty()) {
+                try {
+                    //1.更新项目状态为进行中 > 选取结束
+                    projectPublicService.updateProjectState(projectPublic);
+                    //2.记录选取信息
+                    logInfoService.recordLog(list.get(0).getId(), weiTuoId, SelectEnum.WIN_BIDDER_UPDATER_SELECTION.getCode());
+                } catch (Exception e) {
+                    redisTemplate.delete(key);//删除key
+                    return FailureResult.create(e.getMessage());
+                }
+                //中选的中介方的机构id
+                String agencyId = list.get(0).getAgencyId();
+                AgencyBase agencyBase = agencyService.findById(agencyId);
+                String agencyName = agencyBase.getName();
+                Map<String, String> result = new HashMap<>();
+                result.put("agencyId", agencyId);
+                result.put("agencyName", agencyName);
+                return SuccessResult.create().setData(result);
+            }
+        }
         //随机选取列表
         List<AgencyBaseVO> joinAgencys = agencyService.joinAgencys(projectId);
         int indexNum = new Random().nextInt(joinAgencys.size());
@@ -602,7 +631,7 @@ public class ProjectManageApi {
             //3.记录选取信息
             logInfoService.recordLog(inviteId, weiTuoId, SelectEnum.RANDOM_SELECTION.getCode());
         } catch (Exception e) {
-//            redisTemplate.delete(key);//删除key
+            redisTemplate.delete(key);//删除key
             return FailureResult.create(e.getMessage());
         }
         //中选的中介方的机构id

@@ -660,24 +660,6 @@ public class ProjectPublicServiceImpl implements ProjectPublicService {
             //1.更新项目状态为进行中 > 选取结束
             this.updateProjectState(projectPublic);
             //2.更新项目状态为中标
-            HashMap<String, Object> map = new HashMap<>();
-            map.put("IS_DELETED", "0");
-            map.put("WIN_BID", BidEnum.WIN_BID.getState());
-            map.put("PROJECT_PUBLIC_ID", projectPublic.getId());
-            int size = projectInviteService.queryByParams(map).size();
-            if(size > 0) {
-                StackTraceElement[] stackTraceElements = Thread.currentThread().getStackTrace();
-                for (int i = 0; i < stackTraceElements.length; i++) {
-                    StackTraceElement ste = stackTraceElements[i];
-                    log.error("当前项目" + projectPublic.getPurchaseNumber() + projectPublic.getProjectName() + "已经有机构中选!");
-                    log.error("Class: " + ste.getClassName());
-                    log.error("Method: " + ste.getMethodName());
-                    log.error("File: " + ste.getFileName());
-                    log.error("Line Number: " + ste.getLineNumber());
-                    log.error("---------");
-                }
-                return;
-            }
             projectInviteService.updateWinBid(inviteId);
             //发送消息给机构 暂时不发短信
             /*ProjectInvite projectInvite = projectInviteService.findById(inviteId);
@@ -686,7 +668,7 @@ public class ProjectPublicServiceImpl implements ProjectPublicService {
 
 
         }catch (Exception e){
-            throw new Exception("选取项目失败！");
+            throw new Exception("选取项目失败！" + e.getMessage());
         }
     }
 
