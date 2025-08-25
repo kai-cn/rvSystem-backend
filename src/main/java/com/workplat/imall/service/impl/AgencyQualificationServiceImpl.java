@@ -186,6 +186,9 @@ public class AgencyQualificationServiceImpl implements AgencyQualificationServic
                 String auditId = agencyQualification.getAgencyQualityAudit().getId();
                 AgencyQualityAudit agencyQualityAudit = new AgencyQualityAudit();
                 agencyQualityAudit.setId(auditId);
+                if("2".equals(agencyQualification.getAgencyQualityAudit().getAdopt())) {
+                    agencyQualityAudit.setAdopt("0");
+                }
                 agencyQualityAuditDao.update(agencyQualityAudit);
             }
         }catch (Exception e){
