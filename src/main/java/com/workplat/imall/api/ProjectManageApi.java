@@ -46,6 +46,8 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.*;
 import java.util.concurrent.TimeUnit;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 import static com.workplat.imall.imallenum.StateEnum.WAIT_SELECT;
 import static com.workplat.imall.imallenum.TypeEnum.AGENCY_TYPE;
@@ -706,7 +708,23 @@ public class ProjectManageApi {
     public GenericResult registAgencys(@RequestBody Map<String, String> map) {
         //项目id
         String id = map.get("id");
+        ProjectPublic projectPublic = projectPublicService.findById(id);
         List<AgencyBaseVO> joinAgencys = agencyService.joinAgencys(id);
+        if(WAIT_SELECT.getState().equals(projectPublic.getState())) {
+            //中选jar直接指定结构逻辑
+            HashMap<String, Object> queryMap = new HashMap<>();
+            queryMap.put("IS_DELETED", "0");
+            queryMap.put("WIN_BID", BidEnum.WIN_BID.getState());
+            queryMap.put("PROJECT_PUBLIC_ID", projectPublic.getId());
+            List<ProjectInvite> list = projectInviteService.queryByParams(queryMap);
+            if(!list.isEmpty()) {
+                //中选的中介方的机构id
+                String agencyId = list.get(0).getAgencyId();
+                Map<String, AgencyBaseVO> agencyBaseMap = joinAgencys.stream().collect(Collectors.toMap(AgencyBaseVO::getId, Function.identity()));
+                AgencyBaseVO agencyBaseVO = agencyBaseMap.get(agencyId);
+                agencyBaseVO.setAppointed(true);
+            }
+        }
         return SuccessResult.create().setData(joinAgencys);
     }
 

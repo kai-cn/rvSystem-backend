@@ -290,4 +290,9 @@ public class AgencyBaseVO {
 
     @NotBlank(message = "主管部门名称不能为空")
     private String deptInChargeName;*/
+
+    /**
+     * 是否提前指定机构
+     */
+    private boolean appointed;
 }
