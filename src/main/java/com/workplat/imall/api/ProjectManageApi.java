@@ -46,6 +46,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.*;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -565,6 +566,16 @@ public class ProjectManageApi {
     public GenericResult randomSelectAgency(@RequestBody Map<String, String> params) {
         //项目的id
         String projectId = params.get("projectId");
+        //随机选取列表
+        List<AgencyBaseVO> joinAgencys = agencyService.joinAgencys(projectId);
+        joinAgencys.sort(Comparator.comparing(
+                AgencyBaseVO::getApplyTime,
+                Comparator.nullsFirst(Comparator.naturalOrder())
+        ));
+        // 赋值orderNum（从1开始）
+        AtomicInteger counter = new AtomicInteger(1);
+        joinAgencys.forEach(agency -> agency.setOrderNum(counter.getAndIncrement()));
+
         ProjectPublic projectPublic = projectPublicService.findById(projectId);
         if (projectPublic == null) {
             return FailureResult.create("当前项目不存在！");
@@ -580,7 +591,6 @@ public class ProjectManageApi {
         //进行操作的委托方机构id
         String weiTuoId = params.get("agencyId");
         if(WAIT_SELECT.getState().equals(projectPublic.getState())) {
-            //中选jar直接指定结构逻辑
             HashMap<String, Object> map = new HashMap<>();
             map.put("IS_DELETED", "0");
             map.put("WIN_BID", BidEnum.WIN_BID.getState());
@@ -603,11 +613,15 @@ public class ProjectManageApi {
                 Map<String, String> result = new HashMap<>();
                 result.put("agencyId", agencyId);
                 result.put("agencyName", agencyName);
+                result.put("orderNum", String.valueOf(joinAgencys.stream()
+                        .filter(agency -> agencyName.equals(agencyName))
+                        .map(AgencyBaseVO::getOrderNum)
+                        .findFirst()
+                        .orElse(0)));
                 return SuccessResult.create().setData(result);
             }
         }
-        //随机选取列表
-        List<AgencyBaseVO> joinAgencys = agencyService.joinAgencys(projectId);
+
         int indexNum = new Random().nextInt(joinAgencys.size());
         AgencyBaseVO agencyBaseVO = joinAgencys.get(indexNum);
         String inviteId = agencyBaseVO.getProjectInviteId();
@@ -642,6 +656,11 @@ public class ProjectManageApi {
         Map<String, String> result = new HashMap<>();
         result.put("agencyId", agencyId);
         result.put("agencyName", agencyName);
+        result.put("orderNum", String.valueOf(joinAgencys.stream()
+                .filter(agency -> agencyName.equals(agencyName))
+                .map(AgencyBaseVO::getOrderNum)
+                .findFirst()
+                .orElse(0)));
         return SuccessResult.create().setData(result);
 
     }
@@ -708,23 +727,17 @@ public class ProjectManageApi {
     public GenericResult registAgencys(@RequestBody Map<String, String> map) {
         //项目id
         String id = map.get("id");
-        ProjectPublic projectPublic = projectPublicService.findById(id);
         List<AgencyBaseVO> joinAgencys = agencyService.joinAgencys(id);
-        if(WAIT_SELECT.getState().equals(projectPublic.getState())) {
-            //中选jar直接指定结构逻辑
-            HashMap<String, Object> queryMap = new HashMap<>();
-            queryMap.put("IS_DELETED", "0");
-            queryMap.put("WIN_BID", BidEnum.WIN_BID.getState());
-            queryMap.put("PROJECT_PUBLIC_ID", projectPublic.getId());
-            List<ProjectInvite> list = projectInviteService.queryByParams(queryMap);
-            if(!list.isEmpty()) {
-                //中选的中介方的机构id
-                String agencyId = list.get(0).getAgencyId();
-                Map<String, AgencyBaseVO> agencyBaseMap = joinAgencys.stream().collect(Collectors.toMap(AgencyBaseVO::getId, Function.identity()));
-                AgencyBaseVO agencyBaseVO = agencyBaseMap.get(agencyId);
-                agencyBaseVO.setAppointed(true);
-            }
-        }
+
+        joinAgencys.sort(Comparator.comparing(
+                AgencyBaseVO::getApplyTime,
+                Comparator.nullsFirst(Comparator.naturalOrder())
+        ));
+
+        // 赋值orderNum（从1开始）
+        AtomicInteger counter = new AtomicInteger(1);
+        joinAgencys.forEach(agency -> agency.setOrderNum(counter.getAndIncrement()));
+
         return SuccessResult.create().setData(joinAgencys);
     }
 

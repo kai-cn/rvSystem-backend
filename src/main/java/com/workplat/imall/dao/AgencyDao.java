@@ -590,7 +590,8 @@ public class AgencyDao extends BaseDao<AgencyBase> {
                 " a.id as id," +
                 " a.name as name," +
 //                " a.star_rating as starRating," +
-                " ipi.id as invitId  " +
+                " ipi.id as invitId,  " +
+                " to_char(ipi.apply_time,'YYYY-MM-DD HH24:MI:SS') apply_time " +
                 " from imall_agency_base_info a " +
 //                " left join imall_agency_audit c on a.review_info_id = c.id " +
                 " left join imall_project_invite ipi on ipi.agency_id = a.id " +
@@ -609,6 +610,7 @@ public class AgencyDao extends BaseDao<AgencyBase> {
             agencyBaseVO.setName(objs[1] == null ? "" : objs[1].toString());
 //            agencyBaseVO.setStarRating(objs[2] == null ? "" : objs[2].toString());
             agencyBaseVO.setProjectInviteId(objs[2].toString());
+            agencyBaseVO.setApplyTime(objs[3].toString());
             agencyBaseVOS.add(agencyBaseVO);
         }
         return agencyBaseVOS;

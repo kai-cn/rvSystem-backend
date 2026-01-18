@@ -295,4 +295,6 @@ public class AgencyBaseVO {
      * 是否提前指定机构
      */
     private boolean appointed;
+
+    private int orderNum;
 }
