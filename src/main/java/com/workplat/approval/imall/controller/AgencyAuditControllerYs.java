@@ -28,9 +28,7 @@ import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.ResponseBody;
+import org.springframework.web.bind.annotation.*;
 
 import javax.servlet.http.HttpServletRequest;
 import java.util.*;
@@ -488,6 +486,27 @@ public class AgencyAuditControllerYs extends BaseWebController {
         agencyQualityAudit.setPersonId(userId);
         agencyQualityAuditService.deactivated(agencyQualityAudit);
 //        messageUtil.qualificationApprovalMessage(auditAgencyBaseVO, qualificationName);
+        return SuccessResult.create();
+    }
+
+    /**
+     * 年审通过或者不通过
+     * 2026-02-05变更新增
+     * @param qualityAuditId 资质审核id
+     * @param flag 1.年审通过  2.年审不通过
+     * @return gr
+     */
+    @GetMapping(value = "/quality/reviewAudit", produces = "application/json;charset=utf-8")
+    @ResponseBody
+    public GenericResult reviewAudit(@RequestParam("flag") int flag,
+                                     @RequestParam("qualityAuditId") String qualityAuditId){
+        String userId = SecurityUtils.getUserId().toString();
+        String username = SecurityUtils.getLoginUser().getUser().getNickName();
+        auditAgencyBaseVO = auditAgencyBaseVOMap.get(userId);
+        AgencyQualityAudit agencyQualityAudit = agencyQualityAuditService.findById(qualityAuditId);
+        agencyQualityAudit.setPersonName(username);
+        agencyQualityAudit.setPersonId(userId);
+        agencyQualityAuditService.review(agencyQualityAudit, flag);
         return SuccessResult.create();
     }
 }

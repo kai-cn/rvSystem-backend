@@ -60,4 +60,16 @@ public class AgencyQualityAuditServiceImpl implements AgencyQualityAuditService 
     public AgencyQualityAudit findById(String id) {
         return agencyQualityAuditDao.findLoad(id);
     }
+
+    @Override
+    public void review(AgencyQualityAudit agencyQualityAudit, int flag) {
+        if(flag == 1){
+            agencyQualityAudit.setAdopt(AuditEnum.AUDIT_PASS.getState());
+        }else{
+            agencyQualityAudit.setAdopt(AuditEnum.REVIEWFAIL.getState());
+            agencyQualityAudit.setReason("年度复审不通过");
+        }
+        agencyQualityAudit.setAuditTime(new Date());
+        agencyQualityAuditDao.update(agencyQualityAudit);
+    }
 }

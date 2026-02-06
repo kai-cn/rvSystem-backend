@@ -30,4 +30,6 @@ public interface AgencyQualityAuditService {
 
     AgencyQualityAudit findById(String id);
 
+    void review(AgencyQualityAudit agencyQualityAudit, int flag);
+
 }

@@ -12,7 +12,8 @@ public enum AuditEnum {
      * 资质审核（AgencyQualityAudit）状态增加；2023-07-25变更
      */
     EXPIRED("3","已过期"),
-    DEACTIVATED("4","已停用");
+    DEACTIVATED("4","已停用"),
+    REVIEWFAIL("5", "年审失败");
 
     private String state;
     private String name;
