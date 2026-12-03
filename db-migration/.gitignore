@@ -1,0 +1,17 @@
+# Java 构建产物
+target/
+out/
+*.class
+*.jar
+!tools/data-migrator/lib/*.jar
+
+# 迁移运行产物
+*.log
+rowcount.tsv
+verify-report.json
+report/
+parity-report.*
+
+# Python
+__pycache__/
+*.pyc
