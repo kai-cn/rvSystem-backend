@@ -1,0 +1,59 @@
+# =============================================================================
+# openGauss 7.0 LTS 数据源配置
+#
+# 关键差异（迁移必改项）：
+#   driverClassName : oracle.jdbc.driver.OracleDriver -> org.postgresql.Driver
+#   url             : jdbc:oracle:thin:@... -> jdbc:postgresql://host:5432/db?currentSchema=rvsystem
+#   validationQuery : SELECT 1 FROM DUAL -> SELECT 1
+#                     （openGauss 的 DUAL 是迁移时手工建的业务表，健康检查不应依赖它）
+#
+# 注意：openGauss 官方 JDBC（org.opengauss:opengauss-jdbc）6.x 的驱动类名是
+#       org.postgresql.Driver，不是 org.opengauss.Driver，写错会启动即报
+#       "No suitable driver found"。
+# =============================================================================
+spring:
+    datasource:
+        type: com.alibaba.druid.pool.DruidDataSource
+        driverClassName: org.postgresql.Driver
+        druid:
+            master:
+                url: jdbc:postgresql://127.0.0.1:5432/rvsystem?currentSchema=rvsystem&ApplicationName=rvsystem
+                username: rvsystem
+                password: RvSystem_Og#2024
+
+            slave:
+                enabled: false
+                url:
+                username:
+                password:
+            initialSize: 5
+            minIdle: 10
+            maxActive: 200
+            maxWait: 60000
+            connectTimeout: 30000
+            socketTimeout: 60000
+            timeBetweenEvictionRunsMillis: 60000
+            minEvictableIdleTimeMillis: 300000
+            maxEvictableIdleTimeMillis: 900000
+            # openGauss 不依赖 DUAL，健康检查用最轻量的 SELECT 1
+            validationQuery: SELECT 1
+            testWhileIdle: true
+            testOnBorrow: false
+            testOnReturn: false
+            webStatFilter:
+                enabled: true
+            statViewServlet:
+                enabled: true
+                allow:
+                url-pattern: /druid/*
+                login-username: druidUser
+                login-password: Sys#2024Test
+            filter:
+                stat:
+                    enabled: true
+                    log-slow-sql: true
+                    slow-sql-millis: 1000
+                    merge-sql: true
+                wall:
+                    config:
+                        multi-statement-allow: true

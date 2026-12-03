@@ -1,0 +1,126 @@
+# =============================================================================
+# openGauss 7.0 LTS 生产配置
+#
+# 与 application-prod.yml 的差异点（务必逐条核对）：
+#   1. datasource.driverClassName: oracle.jdbc.driver.OracleDriver -> org.postgresql.Driver
+#      （openGauss 官方 JDBC 6.x 内部沿用 org.postgresql 包名，见 db-migration/docs/03-坑点清单.md）
+#   2. jpa.database: ORACLE -> 显式指定 PostgreSQL 方言
+#   3. pagehelper.helperDialect: oracle -> postgresql
+#   4. redis.database: 1 -> 2（双库并行对比时隔离登录态，生产单跑可改回）
+# =============================================================================
+ruoyi:
+  name: RuoYi
+  version: 3.8.7
+  copyrightYear: 2023
+  profile: /mnt/workspace/imallfile
+  addressEnabled: false
+  captchaType: math
+
+server:
+  port: 8092
+  servlet:
+    context-path: /
+  tomcat:
+    uri-encoding: UTF-8
+    accept-count: 1000
+    threads:
+      max: 800
+      min-spare: 100
+
+logging:
+  level:
+    com.ruoyi: info
+    com.workplat: info
+    org.springframework: warn
+
+user:
+  password:
+    maxRetryCount: 5
+    lockTime: 10
+
+spring:
+  messages:
+    basename: i18n/messages
+  servlet:
+    multipart:
+      max-file-size: 40MB
+      max-request-size: 200MB
+  devtools:
+    restart:
+      enabled: false
+  redis:
+    host: 127.0.0.1
+    port: 6379
+    database: 2
+    password: redis321
+    timeout: 10s
+    lettuce:
+      pool:
+        min-idle: 0
+        max-idle: 8
+        max-active: 8
+        max-wait: -1ms
+
+  # openGauss：Hibernate 走 PostgreSQL 方言，default_schema 与数据源用户一致
+  jpa:
+    repositories:
+      base-package: com.workplat, com.ruoyi
+      base-class: com.workplat.base.BaseRepositoryImpl
+    database-platform: org.hibernate.dialect.PostgreSQL95Dialect
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQL95Dialect
+        format_sql: false
+        default_schema: ${spring.datasource.username}
+        javax:
+          persistence:
+            persistence-unit:
+              name: plat-persistence
+    open-in-view: true
+
+  transaction:
+    default-timeout: 30s
+    rollback-on-commit-failure: true
+
+  data:
+    jpa:
+      repositories:
+        enabled: true
+    mongodb:
+      database: xssp
+      uri: mongodb://mongo:Mongo%232023@127.0.0.1:27017/xssp?authSource=admin
+
+token:
+  header: Authorization
+  secret: abcdefghijklmnopqrstuvwxyz
+  expireTime: 120
+
+mybatis:
+  typeAliasesPackage: com.ruoyi.project.**.domain
+  mapperLocations: classpath*:mybatis/**/*Mapper.xml
+  configLocation: classpath:mybatis/mybatis-config.xml
+
+# openGauss 原生支持 LIMIT/OFFSET，用 postgresql 方言生成分页，避免 ROWNUM 嵌套带来的额外排序
+pagehelper:
+  helperDialect: postgresql
+  supportMethodsArguments: true
+  params: count=countSql
+
+swagger:
+  enabled: true
+  pathMapping: /api
+
+xss:
+  enabled: true
+  excludes: /system/notice
+  urlPatterns: /system/*,/monitor/*,/tool/*
+
+gen:
+  author: ruoyi
+  packageName: com.ruoyi.project.system
+  autoRemovePre: false
+  tablePrefix: sys_
+
+system:
+  filepath: /mnt/workspace/imallfile

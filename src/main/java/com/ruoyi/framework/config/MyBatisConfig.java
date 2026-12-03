@@ -5,8 +5,11 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Properties;
 import javax.sql.DataSource;
 import org.apache.ibatis.io.VFS;
+import org.apache.ibatis.mapping.DatabaseIdProvider;
+import org.apache.ibatis.mapping.VendorDatabaseIdProvider;
 import org.apache.ibatis.session.SqlSessionFactory;
 import org.mybatis.spring.SqlSessionFactoryBean;
 import org.mybatis.spring.boot.autoconfigure.SpringBootVFS;
@@ -113,6 +116,29 @@ public class MyBatisConfig
         return resources.toArray(new Resource[resources.size()]);
     }
 
+    /**
+     * 数据库厂商标识。
+     *
+     * <p>迁移背景：Oracle 的批量插入使用 {@code INSERT ALL ... SELECT 1 FROM DUAL}，
+     * openGauss 不支持该语法，只能改写为多值 {@code INSERT INTO ... VALUES (...),(...)}；
+     * 反之 Oracle 11g 也不支持多值 VALUES。因此 Mapper 中同一 statement id 提供两份实现，
+     * 分别标注 {@code databaseId="oracle"} 与 {@code databaseId="opengauss"}，
+     * 由本 Provider 依据 JDBC 元数据在启动时择一生效。</p>
+     *
+     * <p>openGauss 官方 JDBC 报告的 productName 为 "PostgreSQL"，故两种写法都映射到 opengauss。</p>
+     */
+    @Bean
+    public DatabaseIdProvider databaseIdProvider()
+    {
+        VendorDatabaseIdProvider provider = new VendorDatabaseIdProvider();
+        Properties properties = new Properties();
+        properties.setProperty("Oracle", "oracle");
+        properties.setProperty("PostgreSQL", "opengauss");
+        properties.setProperty("openGauss", "opengauss");
+        provider.setProperties(properties);
+        return provider;
+    }
+
     @Bean
     public SqlSessionFactory sqlSessionFactory(DataSource dataSource) throws Exception
     {
@@ -127,6 +153,7 @@ public class MyBatisConfig
         sessionFactory.setTypeAliasesPackage(typeAliasesPackage);
         sessionFactory.setMapperLocations(resolveMapperLocations(StringUtils.split(mapperLocations, ",")));
         sessionFactory.setConfigLocation(new DefaultResourceLoader().getResource(configLocation));
+        sessionFactory.setDatabaseIdProvider(databaseIdProvider());
         return sessionFactory.getObject();
     }
 }

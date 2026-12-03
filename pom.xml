@@ -38,6 +38,7 @@
         <oshi.version>6.4.8</oshi.version>
         <velocity.version>2.3</velocity.version>
         <oracle.version>10.2.0.4.0</oracle.version>
+        <opengauss.jdbc.version>6.0.0</opengauss.jdbc.version>
         <!-- 添加 MyBatis 版本属性 -->
         <mybatis.version>3.5.13</mybatis.version>
         <mybatis-spring.version>2.1.1</mybatis-spring.version>
@@ -307,10 +308,18 @@
 
         <!-- 原项目中使用的JPA依赖 -->
 
+        <!-- Oracle 驱动：保留用于迁移期双库并行比对与数据抽取 -->
         <dependency>
             <groupId>com.oracle.database.jdbc</groupId>
             <artifactId>ojdbc6</artifactId>
             <version>11.2.0.4</version>
+        </dependency>
+
+        <!-- openGauss 驱动：7.0 LTS 目标库。驱动类名为 org.postgresql.Driver -->
+        <dependency>
+            <groupId>org.opengauss</groupId>
+            <artifactId>opengauss-jdbc</artifactId>
+            <version>${opengauss.jdbc.version}</version>
         </dependency>
 
 <!--        <dependency>-->

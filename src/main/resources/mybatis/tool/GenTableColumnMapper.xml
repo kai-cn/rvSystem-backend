@@ -33,10 +33,17 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         select column_id, table_id, column_name, column_comment, column_type, java_type, java_field, is_pk, is_increment, is_required, is_insert, is_edit, is_list, is_query, query_type, html_type, dict_type, sort, create_by, create_time, update_by, update_time from gen_table_column
     </sql>
 	
-    <select id="selectGenTableColumnListByTableId" parameterType="GenTableColumn" resultMap="GenTableColumnResult">
+    <!--
+      parameterType 原为 GenTableColumn，但 service 传的是 Long tableId：
+      MyBatis 无法在 Long 上取到 tableId 属性，最终按 null + JdbcType.OTHER 绑定。
+      Oracle 驱动对 setNull(OTHER) 直接抛 TypeException（接口 500），
+      PostgreSQL/openGauss 驱动则接受该绑定，退化为 table_id = null 的空结果集。
+      两端表现不同，但都不是正确行为，这里按实际入参修正为 Long。
+    -->
+    <select id="selectGenTableColumnListByTableId" parameterType="java.lang.Long" resultMap="GenTableColumnResult">
         <include refid="selectGenTableColumnVo"/>
         where table_id = #{tableId}
-        order by sort
+        order by sort, column_id
     </select>
     
     <select id="selectDbTableColumnsByName" parameterType="String" resultMap="GenTableColumnResult">

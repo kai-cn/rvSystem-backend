@@ -57,6 +57,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 				AND to_char(create_time, 'yyyy-mm-dd') &lt;= #{params.endTime}
 			</if>
 		</where>
+		order by config_id
     </select>
     
     <select id="selectConfigById" parameterType="Long" resultMap="SysConfigResult">
