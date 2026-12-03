@@ -1,0 +1,289 @@
+[
+  {
+    "name": "[写] 新增字典类型",
+    "method": "POST",
+    "path": "/system/dict/type",
+    "body": {
+      "dictName": "迁移验收字典",
+      "dictType": "migration_acceptance_{runid}",
+      "status": "0",
+      "remark": "opengauss parity"
+    }
+  },
+  {
+    "name": "[读] 新增后字典类型列表(捕获ID)",
+    "method": "GET",
+    "path": "/system/dict/type/list",
+    "query": {
+      "pageNum": 1,
+      "pageSize": 10,
+      "dictType": "migration_acceptance_{runid}"
+    },
+    "capture": {
+      "dictId": "$.rows.0.dictId"
+    }
+  },
+  {
+    "name": "[读] 新增后字典类型详情",
+    "method": "GET",
+    "path": "/system/dict/type/{dictId}"
+  },
+  {
+    "name": "[写] 修改字典类型",
+    "method": "PUT",
+    "path": "/system/dict/type",
+    "body": {
+      "dictId": "{dictId}",
+      "dictName": "迁移验收字典改",
+      "dictType": "migration_acceptance_{runid}",
+      "status": "0",
+      "remark": "updated"
+    }
+  },
+  {
+    "name": "[读] 修改后字典类型详情",
+    "method": "GET",
+    "path": "/system/dict/type/{dictId}"
+  },
+  {
+    "name": "[写] 新增字典数据",
+    "method": "POST",
+    "path": "/system/dict/data",
+    "body": {
+      "dictSort": 1,
+      "dictLabel": "选项一",
+      "dictValue": "1",
+      "dictType": "migration_acceptance_{runid}",
+      "isDefault": "Y",
+      "status": "0"
+    }
+  },
+  {
+    "name": "[读] 字典数据按类型查询(捕获ID)",
+    "method": "GET",
+    "path": "/system/dict/data/type/migration_acceptance_{runid}",
+    "capture": {
+      "dictCode": "$.data.0.dictCode"
+    }
+  },
+  {
+    "name": "[写] 删除字典数据",
+    "method": "DELETE",
+    "path": "/system/dict/data/{dictCode}"
+  },
+  {
+    "name": "[写] 删除字典类型",
+    "method": "DELETE",
+    "path": "/system/dict/type/{dictId}"
+  },
+  {
+    "name": "[读] 删除后字典类型列表",
+    "method": "GET",
+    "path": "/system/dict/type/list",
+    "query": {
+      "pageNum": 1,
+      "pageSize": 10,
+      "dictType": "migration_acceptance_{runid}"
+    }
+  },
+  {
+    "name": "[写] 新增公告",
+    "method": "POST",
+    "path": "/system/notice",
+    "body": {
+      "noticeTitle": "迁移验收公告",
+      "noticeType": "1",
+      "noticeContent": "opengauss parity test",
+      "status": "0"
+    }
+  },
+  {
+    "name": "[读] 公告列表(捕获ID)",
+    "method": "GET",
+    "path": "/system/notice/list",
+    "query": {
+      "pageNum": 1,
+      "pageSize": 10,
+      "noticeTitle": "迁移验收公告"
+    },
+    "capture": {
+      "noticeId": "$.rows.0.noticeId"
+    }
+  },
+  {
+    "name": "[读] 公告详情",
+    "method": "GET",
+    "path": "/system/notice/{noticeId}"
+  },
+  {
+    "name": "[写] 删除公告",
+    "method": "DELETE",
+    "path": "/system/notice/{noticeId}"
+  },
+  {
+    "name": "[写] 新增岗位",
+    "method": "POST",
+    "path": "/system/post",
+    "body": {
+      "postCode": "ogtest{runid}",
+      "postName": "迁移验收岗位",
+      "postSort": 99,
+      "status": "0"
+    }
+  },
+  {
+    "name": "[读] 岗位列表(捕获ID)",
+    "method": "GET",
+    "path": "/system/post/list",
+    "query": {
+      "pageNum": 1,
+      "pageSize": 10,
+      "postCode": "ogtest{runid}"
+    },
+    "capture": {
+      "postId": "$.rows.0.postId"
+    }
+  },
+  {
+    "name": "[读] 岗位详情",
+    "method": "GET",
+    "path": "/system/post/{postId}"
+  },
+  {
+    "name": "[写] 删除岗位",
+    "method": "DELETE",
+    "path": "/system/post/{postId}"
+  },
+  {
+    "name": "[写] 新增角色",
+    "method": "POST",
+    "path": "/system/role",
+    "body": {
+      "roleName": "迁移验收角色",
+      "roleKey": "ogtest{runid}",
+      "roleSort": 99,
+      "status": "0",
+      "menuIds": [
+        1,
+        100
+      ],
+      "deptIds": []
+    }
+  },
+  {
+    "name": "[读] 角色列表(捕获ID)",
+    "method": "GET",
+    "path": "/system/role/list",
+    "query": {
+      "pageNum": 1,
+      "pageSize": 10,
+      "roleKey": "ogtest{runid}"
+    },
+    "capture": {
+      "roleId": "$.rows.0.roleId"
+    }
+  },
+  {
+    "name": "[读] 角色详情",
+    "method": "GET",
+    "path": "/system/role/{roleId}"
+  },
+  {
+    "name": "[写] 删除角色",
+    "method": "DELETE",
+    "path": "/system/role/{roleId}"
+  },
+  {
+    "name": "[读] 分页第二页用户",
+    "method": "GET",
+    "path": "/system/user/list",
+    "query": {
+      "pageNum": 2,
+      "pageSize": 10
+    }
+  },
+  {
+    "name": "[读] 分页最后一页用户",
+    "method": "GET",
+    "path": "/system/user/list",
+    "query": {
+      "pageNum": 7,
+      "pageSize": 10
+    }
+  },
+  {
+    "name": "[读] 用户按用户名模糊查询",
+    "method": "GET",
+    "path": "/system/user/list",
+    "query": {
+      "pageNum": 1,
+      "pageSize": 10,
+      "userName": "admin"
+    }
+  },
+  {
+    "name": "[读] 部门树排除节点",
+    "method": "GET",
+    "path": "/system/dept/list/exclude/100"
+  },
+  {
+    "name": "[读] 角色已分配用户",
+    "method": "GET",
+    "path": "/system/role/authUser/allocatedList",
+    "query": {
+      "pageNum": 1,
+      "pageSize": 10,
+      "roleId": 2
+    }
+  },
+  {
+    "name": "[读] 角色未分配用户",
+    "method": "GET",
+    "path": "/system/role/authUser/unallocatedList",
+    "query": {
+      "pageNum": 1,
+      "pageSize": 10,
+      "roleId": 2
+    }
+  },
+  {
+    "name": "[读] 用户授权角色",
+    "method": "GET",
+    "path": "/system/user/authRole/1"
+  },
+  {
+    "name": "[读] 定时任务详情",
+    "method": "GET",
+    "path": "/monitor/job/1"
+  },
+  {
+    "name": "代码生成表详情(id=100)",
+    "method": "GET",
+    "path": "/tool/gen/100"
+  },
+  {
+    "name": "代码生成列信息(id=100)",
+    "method": "GET",
+    "path": "/tool/gen/column/100"
+  },
+  {
+    "name": "[负向] 未授权访问",
+    "method": "GET",
+    "path": "/system/user/list",
+    "query": {
+      "pageNum": 1,
+      "pageSize": 10
+    },
+    "anonymous": true
+  },
+  {
+    "name": "[负向] 不存在的用户",
+    "method": "GET",
+    "path": "/system/user/99999999"
+  },
+  {
+    "name": "[负向] 不存在的字典类型",
+    "method": "GET",
+    "path": "/system/dict/data/type/not_exist_type"
+  }
+]
