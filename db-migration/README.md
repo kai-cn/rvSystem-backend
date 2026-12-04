@@ -36,7 +36,7 @@ docker cp sql/RVSYSTEM-20261203.dmp \
   ora11g:/u01/app/oracle/admin/XE/dpdump/rvsystem.dmp
 docker exec -it ora11g bash -lc "
   impdp RVSYSTEM/password123 DIRECTORY=DATA_PUMP_DIR DUMPFILE=rvsystem.dmp \
-    REMAP_SCHEMA=RVSYSTEM:RVSYSTEM TABLE_EXISTS_ACTION=REPLACE
+    REMAP_SCHEMA=RVSYSTEM:RVSYSTEM TABLE_EXISTS_ACTION=REPLACE EXCLUDE=USER
 "
 ```
 

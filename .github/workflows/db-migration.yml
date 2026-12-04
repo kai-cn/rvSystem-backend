@@ -178,7 +178,7 @@ jobs:
           docker cp "$DMP" ora11g:/u01/app/oracle/admin/XE/dpdump/rvsystem.dmp
           docker exec ora11g bash -lc "
             impdp RVSYSTEM/password123 DIRECTORY=DATA_PUMP_DIR DUMPFILE=rvsystem.dmp \
-              REMAP_SCHEMA=RVSYSTEM:RVSYSTEM TABLE_EXISTS_ACTION=REPLACE
+              REMAP_SCHEMA=RVSYSTEM:RVSYSTEM TABLE_EXISTS_ACTION=REPLACE EXCLUDE=USER
           "
 
       - name: 全量迁移
