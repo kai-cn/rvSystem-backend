@@ -90,7 +90,9 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 		<if test="tableComment != null and tableComment != ''">
 			AND lower(dtc.comments) like lower(concat(concat('%', #{tableComment}), '%'))
 		</if>
-        order by create_time desc, table_name
+        -- 跨库稳定排序：导入时 Oracle 的 created 会变成导入时刻，openGauss 用固定快照，
+        -- 按 create_time 排会在两端产生不同顺序；生产库表基本同一时刻创建，按表名排等价。
+        order by table_name
 	</select>
 	
 	<select id="selectDbTableListByNames" resultMap="GenTableResult">
