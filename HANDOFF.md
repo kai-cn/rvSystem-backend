@@ -5,7 +5,7 @@
 
 **交接时间**：2026-12-04
 **分支**：`feature/opengauss-7.0-lts-migration`
-**本地提交**：5 个（见第 8 节）
+**本地提交**：6 个（见第 8 节，含本交接提交）
 **状态**：🟢 **迁移完成、验收通过、代码已提交并推送**
 
 ---
@@ -183,6 +183,7 @@ python3 tools/check_mappers.py
 ## 8. 提交与推送
 
 ```
+1ec100c docs: 补充会话交接文档与验收证据快照
 781fdda chore(db): 忽略迁移工具的编译产物与运行报告
 4d63722 ci: 新增数据库迁移流水线与工作记忆
 daddce1 test(db): 新增 Oracle→openGauss 迁移工具链与双库验收
@@ -201,6 +202,7 @@ b52b5d8 feat(db): 适配 openGauss 7.0 数据源与 SQL 方言
 | `daddce1` | 迁移工具链：meta、generated DDL、4 个工具、4 份文档、docker 复现环境 |
 | `4d63722` | CI 流水线 + WORKLOG |
 | `781fdda` | .gitignore 修补（移除误提交的 .class） |
+| `1ec100c` | HANDOFF.md + 验收证据快照 + WORKLOG 状态更新 |
 
 可移植产物（在本地文件系统，不在仓库）：
 - `/workspace/opengauss-migration.bundle` —— 完整历史 bundle（15MB）
