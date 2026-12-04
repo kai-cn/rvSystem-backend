@@ -229,6 +229,20 @@ jobs:
           tail -n 50 /tmp/a.log /tmp/b.log || true
           exit 1
 
+      - name: 准备验收环境
+        # 全新 runner 上应用启动时未把 captchaEnabled 刷进 Redis，
+        # compare.py 用空验证码登录会被判"验证码已失效"。
+        # 两个实例用的是不同 redis database（1 / 2），必须分别写。
+        run: |
+          for db in 1 2; do
+            docker exec redis-rv redis-cli -a redis321 -n "$db" --no-auth-warning               SET "sys_config:sys.account.captchaEnabled" false >/dev/null
+          done
+          for p in 8091 8092; do
+            code=$(curl -s -X POST "http://127.0.0.1:$p/login"               -H 'Content-Type: application/json'               -d '{"username":"admin","password":"admin123","code":"","uuid":""}'               | python3 -c 'import sys,json;print(json.load(sys.stdin).get("code"))')
+            echo "登录探测 $p -> $code"
+            [ "$code" = "200" ] || { echo "::error::$p 登录失败 code=$code"; exit 1; }
+          done
+
       - name: 双库接口比对
         working-directory: db-migration
         run: OUT=/tmp/parity bash scripts/run_parity.sh
