@@ -203,7 +203,8 @@ jobs:
           cp target/ruoyi.jar /tmp/ruoyi.jar
           # logback.xml 把日志写死到 /home/ruoyi/logs；全新 runner 上没有该目录，
           # 两个 JVM 会因 RollingFileAppender 初始化失败而在 Spring 启动前退出。
-          mkdir -p /home/ruoyi/logs
+          sudo mkdir -p /home/ruoyi/logs
+          sudo chown -R "$(id -un)" /home/ruoyi
           # GitHub runner 只有 7GB：Oracle + openGauss + 两个 JVM 同时跑，
           # 2g 堆容易被 OOM killer 干掉，实测本地 123GB 内存下才用得起 2g。
           nohup java -Xms256m -Xmx1g -Duser.timezone=UTC -jar /tmp/ruoyi.jar \
