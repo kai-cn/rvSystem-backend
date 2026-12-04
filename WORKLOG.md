@@ -5,7 +5,7 @@
 
 **最后更新**：2026-12-04
 **分支**：`feature/opengauss-7.0-lts-migration`（已推送至 origin）
-**状态**：🟢 **迁移完成、验收通过、代码已提交并推送、交接文档已就绪**
+**状态**：🟢 **迁移完成、验收通过、代码已推送、CI 端到端实跑 80/80 通过、交接文档已就绪**
 
 > 接手请先读仓库根目录的 [`HANDOFF.md`](HANDOFF.md)，本文偏"为什么这么做"，交接文档偏"现在到哪了、怎么接"。
 
@@ -131,7 +131,7 @@ OUT=/workspace/_db/parity bash scripts/run_parity.sh
 ### 应该做
 
 - [x] 把 `db-migration/` 接入 CI（`.github/workflows/db-migration.yml`，build + converter-check + e2e）
-- [x] 配置端到端 CI 的 `ORA_DUMP_URL` secret（已写入；值非 http(s) 地址，流水线回退到仓库内 dmp，见坑点 #21）
+- [x] 配置端到端 CI 的 `ORA_DUMP_URL` secret 并实跑通过（run 47256285228，80/80；值非 http(s) 地址，流水线回退到仓库内 dmp，见坑点 #21）
 - [ ] 补 `dual` 表的监控告警（被误删会导致全站 500）
 - [ ] 序列使用率监控（接近 `bigint` 上限时告警）
 - [ ] `varchar` 放宽的影响面确认（是否有业务依赖"超长报错"）
