@@ -45,7 +45,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
 		</if>
 		<!-- 数据范围过滤 -->
 		${params.dataScope}
-		order by d.parent_id, d.order_num
+		order by d.parent_id, d.order_num, d.dept_id
     </select>
 
     <select id="selectDeptListByRoleId" resultType="Long">
@@ -56,7 +56,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
             <if test="deptCheckStrictly">
               and d.dept_id not in (select d.parent_id from sys_dept d inner join sys_role_dept rd on d.dept_id = rd.dept_id and rd.role_id = #{roleId})
             </if>
-		order by d.parent_id, d.order_num
+		order by d.parent_id, d.order_num, d.dept_id
 	</select>
 
     <select id="selectDeptById" parameterType="Long" resultMap="SysDeptResult">

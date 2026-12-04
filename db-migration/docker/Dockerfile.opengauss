@@ -1,0 +1,18 @@
+# openGauss 7.0 LTS 镜像修补
+#
+# 官方镜像基于精简 openEuler，缺三个数学库，gaussdb 启动即报
+#   error while loading shared libraries: libopenblas.so.0
+# 这里补装后重新打标签，供 docker-compose 使用。
+FROM opengauss/opengauss:7.0.0-RC3
+
+USER root
+RUN set -eux; \
+    if command -v yum >/dev/null 2>&1; then \
+        yum install -y openblas gcc-gfortran libquadmath; \
+        yum clean all; \
+    else \
+        apt-get update && apt-get install -y libopenblas0 libgfortran5 libquadmath0 && rm -rf /var/lib/apt/lists/*; \
+    fi
+
+# 回到官方镜像默认用户，保持入口脚本行为不变
+USER omm

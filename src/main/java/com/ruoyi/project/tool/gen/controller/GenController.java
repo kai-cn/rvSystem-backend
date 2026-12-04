@@ -86,10 +86,15 @@ public class GenController extends BaseController
 
     /**
      * 查询数据表字段列表
+     *
+     * 注意：原实现漏写 @PathVariable，tableId 实际恒为 null。
+     * Oracle 驱动对 setNull(JdbcType.OTHER) 直接抛 TypeException（接口 500），
+     * PostgreSQL/openGauss 驱动接受该绑定，退化成 where table_id = null 的空结果。
+     * 迁移对比时表现为"一端 500、一端空数组"，属应用层缺陷而非数据库差异。
      */
     @PreAuthorize("@ss.hasPermi('tool:gen:list')")
     @GetMapping(value = "/column/{tableId}")
-    public TableDataInfo columnList(Long tableId)
+    public TableDataInfo columnList(@PathVariable Long tableId)
     {
         TableDataInfo dataInfo = new TableDataInfo();
         List<GenTableColumn> list = genTableColumnService.selectGenTableColumnListByTableId(tableId);

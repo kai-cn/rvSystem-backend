@@ -1,0 +1,221 @@
+name: db-migration
+
+# =============================================================================
+# Oracle 11g -> openGauss 7.0 迁移流水线
+#
+#   build           每次 push/PR：编译打包（JDK8），产出可运行 jar
+#   converter-check 每次 push/PR：用 meta/ 重新生成 DDL，断言与仓库内文件一致
+#                   —— 防止"改了 ora2og.py 却忘了提交生成物"
+#   migration-e2e   手动触发：起 Oracle + openGauss 容器，全量迁移 + 数据校验 + 双库接口比对
+#                   需要 secrets：ORA_DUMP_URL（源库 dmp 下载地址）
+#
+# 为什么 e2e 不放在每次 push：
+#   需要 Oracle 11g 镜像（~2GB）与真实 dmp，跑一次约 20 分钟，
+#   放在 PR 上会拖垮反馈速度。日常用 converter-check 守住"生成物与转换器同步"这条底线。
+# =============================================================================
+
+on:
+  push:
+    branches: [main, develop, 'feature/**']
+  pull_request:
+    branches: [main, develop]
+  workflow_dispatch:
+    inputs:
+      run_e2e:
+        description: '是否执行端到端迁移验证（需 ORA_DUMP_URL）'
+        type: boolean
+        default: false
+
+concurrency:
+  group: db-migration-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  JAVA_VERSION: '8'
+  MAVEN_OPTS: '-Xmx2g'
+
+jobs:
+  # ---------------------------------------------------------------------------
+  build:
+    name: 编译打包
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 安装 JDK 8
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ env.JAVA_VERSION }}
+          cache: maven
+
+      - name: mvn package
+        run: mvn -B -DskipTests package
+
+      - name: 校验产物
+        run: |
+          ls -lh target/*.jar
+          test -f target/ruoyi.jar || { echo "缺少 target/ruoyi.jar"; exit 1; }
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ruoyi-jar
+          path: target/ruoyi.jar
+          retention-days: 7
+
+  # ---------------------------------------------------------------------------
+  converter-check:
+    name: DDL 转换器回归
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: 从 meta/ 重新生成 DDL
+        working-directory: db-migration
+        run: python3 tools/ora2og.py meta /tmp/generated
+
+      - name: 与仓库内生成物比对
+        working-directory: db-migration
+        run: |
+          if ! diff -r opengauss/generated /tmp/generated; then
+            echo "::error::generated/ 与 ora2og.py 输出不一致，请重新生成并提交"
+            echo "修复：cd db-migration && python3 tools/ora2og.py meta opengauss/generated"
+            exit 1
+          fi
+          echo "生成物与转换器一致"
+
+      - name: 校验关键约束（防止生成器悄悄漏对象）
+        working-directory: db-migration
+        run: |
+          set -e
+          tables=$(grep -c '^CREATE TABLE' opengauss/generated/02_tables.sql)
+          seqs=$(grep -c '^CREATE SEQUENCE' opengauss/generated/01_sequences.sql)
+          fks=$(grep -c 'FOREIGN KEY' opengauss/generated/05_constraints_fk.sql)
+          echo "表=$tables 序列=$seqs 外键=$fks"
+          [ "$tables" -eq 203 ] || { echo "::error::表数量应为 203，实际 $tables"; exit 1; }
+          [ "$seqs" -eq 16 ]   || { echo "::error::序列数量应为 16，实际 $seqs"; exit 1; }
+          [ "$fks" -eq 60 ]    || { echo "::error::外键数量应为 60，实际 $fks"; exit 1; }
+
+      - name: 校验序列 CACHE 统一为 1
+        working-directory: db-migration
+        run: |
+          if grep -q 'CACHE 20' opengauss/generated/01_sequences.sql; then
+            echo "::error::序列仍为 CACHE 20，openGauss 的缓存是会话级，会导致 id 与时间顺序脱钩（见坑点 #17）"
+            exit 1
+          fi
+          echo "序列 CACHE 检查通过"
+
+      - name: 校验 Mapper 跨库兼容性
+        working-directory: db-migration
+        run: |
+          # R1 INSERT ALL 必须双实现；R2 useGeneratedKeys 与 selectKey 互斥；R3 selectKey 必须取序列
+          python3 tools/check_mappers.py
+
+  # ---------------------------------------------------------------------------
+  migration-e2e:
+    name: 端到端迁移验证
+    if: github.event_name == 'workflow_dispatch' && inputs.run_e2e
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ env.JAVA_VERSION }}
+          cache: maven
+
+      - name: 构建应用与迁移工具
+        run: |
+          mvn -B -DskipTests package
+          mvn -B -DskipTests -f db-migration/tools/data-migrator/pom.xml package
+
+      - name: 启动数据库容器
+        working-directory: db-migration/docker
+        run: |
+          docker compose up -d
+          # openGauss 首次启动要初始化实例，给它 120s
+          for i in $(seq 1 24); do
+            if docker exec og7 bash -lc "gsql -d postgres -p 5432 -c 'select 1'" >/dev/null 2>&1; then
+              echo "openGauss 就绪"; break
+            fi
+            echo "等待 openGauss... ${i}"
+            sleep 5
+          done
+
+      - name: 导入源库
+        env:
+          ORA_DUMP_URL: ${{ secrets.ORA_DUMP_URL }}
+        run: |
+          if [ -z "$ORA_DUMP_URL" ]; then
+            echo "::error::未配置 secrets.ORA_DUMP_URL，无法导入源库数据"
+            exit 1
+          fi
+          curl -fsSL "$ORA_DUMP_URL" -o /tmp/rvsystem.dmp
+          docker cp /tmp/rvsystem.dmp ora11g:/tmp/rvsystem.dmp
+          docker exec ora11g bash -lc "
+            impdp RVSYSTEM/password123 DIRECTORY=DATA_PUMP_DIR DUMPFILE=rvsystem.dmp \
+              REMAP_SCHEMA=RVSYSTEM:RVSYSTEM TABLE_EXISTS_ACTION=REPLACE
+          "
+
+      - name: 全量迁移
+        working-directory: db-migration
+        run: |
+          WORKDIR=/tmp/mig bash scripts/run_migration.sh all
+
+      - name: 断言数据一致
+        run: |
+          python3 - <<'PY'
+          import json, sys
+          rows = json.load(open('/tmp/mig/verify-report.json'))
+          bad = [r for r in rows if not r['match']]
+          print(f"表 {len(rows)} 张，不一致 {len(bad)} 张")
+          for r in bad[:20]:
+              print(f"  {r['table']}: ora={r['oracleRows']} og={r['opengaussRows']}")
+          sys.exit(1 if bad else 0)
+          PY
+
+      - name: 启动双实例
+        run: |
+          cp target/ruoyi.jar /tmp/ruoyi.jar
+          nohup java -Xmx2g -Duser.timezone=UTC -jar /tmp/ruoyi.jar \
+            --spring.profiles.active=oracle-local,druid-oracle-local --server.port=8091 > /tmp/a.log 2>&1 &
+          nohup java -Xmx2g -Duser.timezone=UTC -jar /tmp/ruoyi.jar \
+            --spring.profiles.active=opengauss,druid-opengauss --server.port=8092 > /tmp/b.log 2>&1 &
+          for i in $(seq 1 60); do
+            a=$(curl -s -o /dev/null -w '%{http_code}' -m 2 http://127.0.0.1:8091/captchaImage || true)
+            b=$(curl -s -o /dev/null -w '%{http_code}' -m 2 http://127.0.0.1:8092/captchaImage || true)
+            [ "$a" = "200" ] && [ "$b" = "200" ] && { echo "双实例就绪"; exit 0; }
+            sleep 5
+          done
+          echo "::error::实例未就绪 8091=$a 8092=$b"
+          tail -50 /tmp/a.log /tmp/b.log
+          exit 1
+
+      - name: 双库接口比对
+        working-directory: db-migration
+        run: OUT=/tmp/parity bash scripts/run_parity.sh
+
+      - name: 上传报告
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: migration-reports
+          path: |
+            /tmp/mig/verify-report.json
+            /tmp/mig/rowcount.tsv
+            /tmp/mig/migration-*.log
+            /tmp/parity/parity-report.*
+            /tmp/parity-write/parity-report.*
+          retention-days: 30
+
+      - name: 失败时打印容器日志
+        if: failure()
+        run: |
+          docker logs --tail 200 ora11g || true
+          docker logs --tail 200 og7 || true

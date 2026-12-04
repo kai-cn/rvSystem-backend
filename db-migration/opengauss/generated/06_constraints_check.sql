@@ -1,0 +1,1 @@
+-- CHECK 约束：由 ora2og.py 自动生成（已剔除 NOT NULL 派生约束）

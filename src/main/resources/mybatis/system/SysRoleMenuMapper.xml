@@ -24,12 +24,21 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         </foreach> 
  	</delete>
 	
-	<insert id="batchRoleMenu" useGeneratedKeys="false">
+	<!-- Oracle：INSERT ALL 单语句多行，11g 无多值 VALUES 语法 -->
+	<insert id="batchRoleMenu" databaseId="oracle" useGeneratedKeys="false">
 		insert all
 		<foreach item="item" index="index" collection="list">
 			into sys_role_menu(role_id, menu_id) values (#{item.roleId},#{item.menuId})
 		</foreach>
 		SELECT 1 FROM DUAL
+	</insert>
+
+	<!-- openGauss：不支持 INSERT ALL，改用多值 VALUES -->
+	<insert id="batchRoleMenu" databaseId="opengauss" useGeneratedKeys="false">
+		insert into sys_role_menu(role_id, menu_id) values
+		<foreach item="item" index="index" collection="list" separator=",">
+			(#{item.roleId},#{item.menuId})
+		</foreach>
 	</insert>
 	
 </mapper> 

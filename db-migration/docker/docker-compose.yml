@@ -1,0 +1,83 @@
+# =============================================================================
+# 迁移验证环境（可一键重建）
+#
+#   docker compose up -d
+#   docker compose ps
+#
+# 端口与账号与 docs/04-验收报告.md 一致，可直接跑 scripts/run_migration.sh
+# =============================================================================
+name: rvsystem-migration
+
+services:
+  # Oracle 11g XE —— 源库基线
+  # gvenzl/oracle-xe 的 11-slim 标签是 11.2.0.2，与生产一致
+  oracle:
+    image: gvenzl/oracle-xe:11-slim
+    container_name: ora11g
+    ports:
+      - "1521:1521"
+    environment:
+      ORACLE_PASSWORD: password123
+      # 时区必须与目标库一致，否则 sysdate 会差 8 小时（见坑点 #13）
+      TZ: UTC
+    volumes:
+      - oracle-data:/opt/oracle/oradata
+      - ./init:/container-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "bash", "-c", "echo 'select 1 from dual;' | sqlplus -S system/password123@//localhost:1521/XE"]
+      interval: 20s
+      timeout: 10s
+      retries: 30
+      start_period: 120s
+
+  # openGauss 7.0 LTS —— 目标库
+  # 用本地 Dockerfile 修补缺失的数学库（见坑点 #1）
+  opengauss:
+    build:
+      context: .
+      dockerfile: Dockerfile.opengauss
+    image: opengauss/opengauss:7.0.0-rc3-fixed
+    container_name: og7
+    ports:
+      - "5432:5432"
+    environment:
+      GS_PASSWORD: RvSystem_Og#2024
+      TZ: UTC
+    privileged: true
+    volumes:
+      - og-data:/var/lib/opengauss
+    healthcheck:
+      test: ["CMD-SHELL", "bash -lc 'export GAUSSHOME=${GAUSSHOME:-/usr/local/opengauss}; export LD_LIBRARY_PATH=$GAUSSHOME/lib:$LD_LIBRARY_PATH; export PATH=$GAUSSHOME/bin:$PATH; gsql -d postgres -p 5432 -c \"select 1\" >/dev/null 2>&1'"]
+      interval: 20s
+      timeout: 10s
+      retries: 30
+      start_period: 120s
+
+  # 应用依赖：登录态与验证码
+  redis:
+    image: redis:7-alpine
+    container_name: redis-rv
+    ports:
+      - "6379:6379"
+    command: ["redis-server", "--requirepass", "redis321", "--appendonly", "yes"]
+    volumes:
+      - redis-data:/data
+
+  # 应用依赖：XSS 过滤规则存储
+  mongodb:
+    image: mongo:6
+    container_name: mongo-rv
+    ports:
+      - "27017:27017"
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: mongo
+      MONGO_INITDB_ROOT_PASSWORD: "Mongo#2023"
+      TZ: UTC
+    volumes:
+      - mongo-data:/data/db
+
+volumes:
+  oracle-data:
+  og-data:
+  redis-data:
+  mongo-data:

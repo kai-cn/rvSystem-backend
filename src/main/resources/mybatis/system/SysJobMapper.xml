@@ -80,7 +80,7 @@ PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
  		where job_id = #{jobId}
 	</update>
  	
- 	<insert id="insertJob" parameterType="SysJob" useGeneratedKeys="true" keyProperty="jobId">
+ 	<insert id="insertJob" parameterType="SysJob" >
 		<selectKey keyProperty="jobId" resultType="long" order="BEFORE">
 			SELECT seq_sys_job.NEXTVAL as jobId FROM DUAL
 		</selectKey>
