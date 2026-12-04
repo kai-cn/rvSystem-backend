@@ -28,7 +28,8 @@ ROOT_DIR="$(cd "$SCRIPT_DIR/.." && pwd)"
 ORA_URL=${ORA_URL:-"jdbc:oracle:thin:@//127.0.0.1:1521/XE"}
 ORA_USER=${ORA_USER:-RVSYSTEM}
 ORA_PASS=${ORA_PASS:-password123}
-OG_URL=${OG_URL:-"jdbc:postgresql://127.0.0.1:5432/rvsystem?currentSchema=rvsystem"}
+OG_PORT=${OG_PORT:-5432}
+OG_URL=${OG_URL:-"jdbc:postgresql://127.0.0.1:${OG_PORT}/rvsystem?currentSchema=rvsystem"}
 OG_USER=${OG_USER:-rvsystem}
 OG_PASS=${OG_PASS:-'RvSystem_Og#2024'}
 OG_CONTAINER=${OG_CONTAINER:-og7}
@@ -50,20 +51,20 @@ og_sql() {
   docker cp "$file" "$OG_CONTAINER:/tmp/_mig.sql" >/dev/null
   docker exec -u omm "$OG_CONTAINER" bash -lc \
     "export GAUSSHOME=/usr/local/opengauss; export LD_LIBRARY_PATH=\$GAUSSHOME/lib; export PATH=\$GAUSSHOME/bin:\$PATH; \
-     gsql -d rvsystem -p 5432 -h 127.0.0.1 -U $OG_USER -W '$OG_PASS' -v ON_ERROR_STOP=1 -f /tmp/_mig.sql"
+     gsql -d rvsystem -p $OG_PORT -h 127.0.0.1 -U $OG_USER -W '$OG_PASS' -v ON_ERROR_STOP=1 -f /tmp/_mig.sql"
 }
 
 og_exec() {
   docker exec -u omm "$OG_CONTAINER" bash -lc \
     "export GAUSSHOME=/usr/local/opengauss; export LD_LIBRARY_PATH=\$GAUSSHOME/lib; export PATH=\$GAUSSHOME/bin:\$PATH; \
-     gsql -d postgres -p 5432 -c \"$1\""
+     gsql -d postgres -p $OG_PORT -c \"$1\""
 }
 
 # 只取标量结果：-At 去掉表头与 "(N rows)"，避免用 grep 判断时被行数统计误匹配
 og_scalar() {
   docker exec -u omm "$OG_CONTAINER" bash -lc \
     "export GAUSSHOME=/usr/local/opengauss; export LD_LIBRARY_PATH=\$GAUSSHOME/lib; export PATH=\$GAUSSHOME/bin:\$PATH; \
-     gsql -d postgres -p 5432 -At -c \"$1\"" 2>/dev/null | tr -d '[:space:]'
+     gsql -d postgres -p $OG_PORT -At -c \"$1\"" 2>/dev/null | tr -d '[:space:]'
 }
 
 db_exists() {

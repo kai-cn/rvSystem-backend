@@ -101,6 +101,7 @@ bash scripts/run_migration.sh [all|reset|schema|data|verify|syncseq|alignseq|cle
 | `ORA_URL` | `jdbc:oracle:thin:@//127.0.0.1:1521/XE` | 源库 JDBC |
 | `ORA_USER` / `ORA_PASS` | `RVSYSTEM` / `password123` | 源库账号 |
 | `OG_URL` | `jdbc:postgresql://127.0.0.1:5432/rvsystem?currentSchema=rvsystem` | 目标库 JDBC |
+| `OG_PORT` | `5432` | 容器内实例端口（`gsql -p` 用；实例改过端口时覆盖，如 `15432`） |
 | `OG_USER` / `OG_PASS` | `rvsystem` / `RvSystem_Og#2024` | 目标库账号 |
 | `OG_CONTAINER` | `og7` | openGauss 容器名（用 `gsql` 执行 DDL） |
 | `META_DIR` | `./meta` | 元数据目录 |

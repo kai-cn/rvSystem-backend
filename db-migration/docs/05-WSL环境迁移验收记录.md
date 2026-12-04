@@ -32,7 +32,7 @@
 |---|---|---|---|
 | 宿主 | 一次性容器环境 | WSL2 openEuler 24.03 LTS SP4，dev 用户，内存 3.8 GiB | 与既有 car-monit 服务共存 |
 | Oracle | `gvenzl/oracle-xe:11-slim`，`1521/XE`，`RVSYSTEM/password123` | 既有容器 `oracle11g`（helowin 镜像），**`1521/helowin`**，**`RVSYSTEM/oracle`** | 复用既有库，`RVSYSTEM` 已有 203 表 / 16 序列 |
-| openGauss | `opengauss/opengauss:7.0.0-RC3` + 补 `libopenblas`，容器 `og7`，`5432` | 本地镜像 `docker.1ms.run/apecloud/opengauss:7.0.0`，容器 `og7`，**宿主 `15432` → 容器 `5432`** | 5432/5433 均被既有 `gauss3.0` 占用 |
+| openGauss | `opengauss/opengauss:7.0.0-RC3` + 补 `libopenblas`，容器 `og7`，`5432` | 本地镜像 `docker.1ms.run/apecloud/opengauss:7.0.0`，容器 `og7`，**`--network host` 监听 `15432`** | 5432/5433 均被既有 `gauss3.0` 占用 |
 | openGauss 超级用户 | `gaussdb` | **`omm`** | apecloud 镜像以 omm 为初始用户 |
 | Redis | `redis:7-alpine` + `requirepass redis321`，6379 | 独立容器 `redis-rv`，**宿主 6380**（既有 6379 无密码，未改动） | 启动加 `--spring.redis.port=6380` |
 | MongoDB | `mongo:6`，27017，`mongo/Mongo#2023` | 容器 `mongo-rv`（`mongo:9.0.8` 镜像），27017，同账号 | 配置未改 |
@@ -49,9 +49,9 @@
 ### 3.1 起目标库
 
 ```bash
-docker run -d --name og7 -p 15432:5432 \
+docker run -d --name og7 --network host \
   -e GS_PASSWORD='RvSystem_Og#2024' \
-  -e single=1 -e instance_type=normal -e dbport=5432 -e TZ=UTC \
+  -e single=1 -e instance_type=normal -e dbport=15432 -e TZ=UTC \
   --privileged -v og7-data:/var/lib/opengauss \
   docker.1ms.run/apecloud/opengauss:7.0.0
 
@@ -59,7 +59,17 @@ docker run -d --name og7 -p 15432:5432 \
 docker exec -u root og7 bash -lc \
   "ln -sfn /usr/local/opengauss/app/bin /usr/local/opengauss/bin; \
    ln -sfn /usr/local/opengauss/app/lib /usr/local/opengauss/lib"
+
+# 端口写入 postgresql.conf（改端口后需重启实例）
+docker exec -u omm og7 bash -lc \
+  "export GAUSSHOME=/usr/local/opengauss/app; export LD_LIBRARY_PATH=\$GAUSSHOME/lib; \
+   \$GAUSSHOME/bin/gs_guc set -D /var/lib/opengauss/data -c 'port=15432'"
+docker restart og7
 ```
+
+> **为什么用 `--network host`**：镜像网络下 Docker **bridge** 的发布端口不会镜像到 Windows（实测 `127.0.0.1:15432` 不通），
+> 而 host 网络容器直接占用 WSL 主机网络栈，Windows 才能用 `127.0.0.1` 访问。与既有 `mysql8.0` / `gauss3.0` 的做法一致。
+> 端口改成 15432 是为了避开既有 `gauss3.0`（5432）和它内部的 5433。
 
 ### 3.2 迁移（脚本零改动，仅用环境变量覆盖连接参数）
 
@@ -67,6 +77,7 @@ docker exec -u root og7 bash -lc \
 cd db-migration
 export ORA_URL="jdbc:oracle:thin:@//127.0.0.1:1521/helowin"
 export ORA_USER=RVSYSTEM ORA_PASS=oracle
+export OG_PORT=15432
 export OG_URL="jdbc:postgresql://127.0.0.1:15432/rvsystem?currentSchema=rvsystem"
 export OG_USER=rvsystem OG_PASS='RvSystem_Og#2024'
 export OG_CONTAINER=og7
@@ -143,8 +154,9 @@ host    all             all             172.17.0.0/16           sha256
 | `db-migration/evidence/parity-write.wsl-20261204.md` | 新增 | 本次读写 35/35 报告 |
 | `db-migration/evidence/verify-report.wsl-20261204.json` | 新增 | 本次 203 表逐表哈希 |
 | `db-migration/docs/05-WSL环境迁移验收记录.md` | 新增 | 本文 |
+| `db-migration/scripts/run_migration.sh` | 新增 `OG_PORT`（默认 5432），`gsql -p` 不再写死 | 容器实例端口改为 15432 后仍需可跑 |
 
-**未改动**：`scripts/`、`tools/`、`meta/` 其余 12 类 TSV、`generated/` 其余 10 个 SQL、应用代码。
+**未改动**：`tools/`、`meta/` 其余 12 类 TSV、`generated/` 其余 10 个 SQL、应用代码。
 
 ---
 
@@ -175,11 +187,51 @@ host    all             all             172.17.0.0/16           sha256
 
 | 资源 | 名称 | 端口 | 备注 |
 |---|---|---|---|
-| openGauss 7.0 | 容器 `og7` | 15432 → 5432 | 数据卷 `og7-data` |
+| openGauss 7.0 | 容器 `og7` | 15432（`--network host`） | 数据卷 `og7-data` |
 | Redis | 容器 `redis-rv` | 6380 | `--requirepass redis321` |
-| MongoDB | 容器 `mongo-rv` | 27017 | `mongo / Mongo#2023` |
+| MongoDB | 容器 `mongo-rv` | 27017（`--network host`） | `mongo / Mongo#2023` |
 | 应用 A（Oracle） | systemd `rvapp-a` | 8091 | `oracle-local,druid-oracle-local` |
 | 应用 B（openGauss） | systemd `rvapp-b` | 8092 | `opengauss,druid-opengauss` |
 
 运行产物：`/home/dev/rvsystem-migration/{run,logs,parity*}`；启停脚本：`/home/dev/rvsystem-migration/app/restart.sh`。
 清理：`bash restart.sh stop && docker rm -f og7 redis-rv mongo-rv`。
+
+---
+
+## 9. Windows 侧客户端连接（Navicat）
+
+### 9.1 前提：容器必须是 host 网络
+
+镜像网络（`networkingMode=mirrored`）下，**Docker bridge 的发布端口不会镜像到 Windows**：
+实测 `og7` 用 `-p 15432:5432` 时，Windows `Test-NetConnection 127.0.0.1 -Port 15432` 为 `False`；
+改成 `--network host` 后为 `True`（与既有 `mysql8.0` / `gauss3.0` 一致）。Mongo 同理。
+
+| 服务 | 容器 | Windows 地址 | 账号 |
+|---|---|---|---|
+| openGauss 7.0（本次目标库） | `og7` | `127.0.0.1:15432`，库 `rvsystem` | `rvsystem / RvSystem_Og#2024` |
+| MongoDB | `mongo-rv` | `127.0.0.1:27017`，认证库 `admin` | `mongo / Mongo#2023` |
+| openGauss 3.0（既有，**别连错**） | `gauss3.0` | `127.0.0.1:5432`，库 `RuoYi` | `gaussdb / OpenGauss@123` |
+| Redis | `redis-rv` | `127.0.0.1:6380` | `redis321`（6379 是原生无密码实例） |
+| MySQL | `mysql8.0` | `127.0.0.1:3307` | `root / root` |
+| Oracle | `oracle11g` | `127.0.0.1:1521/helowin` | `RVSYSTEM / oracle` |
+
+### 9.2 openGauss 用 Navicat 的「PostgreSQL」类型连
+
+- 主机 `127.0.0.1`、端口 `15432`、初始数据库 `rvsystem`、用户 `rvsystem`、密码 `RvSystem_Og#2024`、**SSL 关闭**。
+- `pg_hba.conf` 里 `127.0.0.1/32` 是 `trust`，密码实际不校验——这一点很关键：
+  Navicat 的 libpq 驱动**不支持 openGauss 的 sha256 认证**，正是靠 loopback 的 trust 才连得上。
+- 若把 `127.0.0.1` 改成 `sha256`，Navicat 会报 `Invalid username/password`。要保留密码校验又让 Navicat 能连：
+  `gs_guc set -c "password_encryption_type=1"` + `pg_hba` 改 `md5` + 重设该用户密码（重新以 md5 存储）。
+- Navicat 对 openGauss 是**非官方支持**：表/字段浏览、查询一般可用，但函数、自定义类型、DDL 同步可能识别不全。
+  需要完整能力用 DBeaver（选 PostgreSQL 驱动）或容器内 `gsql`。
+
+### 9.3 MongoDB 用 Navicat 的「MongoDB」类型连
+
+- 主机 `127.0.0.1`、端口 `27017`、认证数据库 `admin`、用户 `mongo`、密码 `Mongo#2023`。
+- 需要 **Navicat Premium 15+** 或 **Navicat for MongoDB**；`Navicat for MySQL` 这类单品没有 Mongo 连接类型，
+  可改用 MongoDB Compass / Studio 3T。
+
+### 9.4 重启 WSL 之后
+
+端口已固化在 `og7` 的 `postgresql.conf`（`port = 15432`），直接 `docker start og7 mongo-rv` 即可，
+不需要重新 `docker run`，也不需要重新迁移。
