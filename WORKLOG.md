@@ -4,8 +4,10 @@
 > 详细方案见 `db-migration/docs/`，本文只记**状态、决策、坑、下一步**。
 
 **最后更新**：2026-12-04
-**分支**：`feature/opengauss-7.0-lts-migration`
-**状态**：🟢 迁移与验收已完成，文档已补齐，待提交
+**分支**：`feature/opengauss-7.0-lts-migration`（已推送至 origin）
+**状态**：🟢 **迁移完成、验收通过、代码已提交并推送、交接文档已就绪**
+
+> 接手请先读仓库根目录的 [`HANDOFF.md`](HANDOFF.md)，本文偏"为什么这么做"，交接文档偏"现在到哪了、怎么接"。
 
 ---
 
@@ -29,6 +31,7 @@ Oracle 11g 的 `RVSYSTEM` schema 已完整迁到 openGauss 7.0 LTS：**203 表 /
 | D2 傍晚 | 发现序列缓存坑 | 定位到 `CACHE 20` 会话级语义，改 `CACHE 1` |
 | D2 晚 | 全量重跑 + 验收 | 从零迁移通过；80/80；连续 3 轮稳定 |
 | D2 夜 | 文档 + CI | 4 份文档 + WORKLOG + GitHub Actions |
+| D2 深夜 | 交接 + 推送 | HANDOFF.md + 证据快照入库；5 个提交推送到 origin |
 
 ---
 
@@ -127,7 +130,8 @@ OUT=/workspace/_db/parity bash scripts/run_parity.sh
 
 ### 应该做
 
-- [ ] 把 `db-migration/` 接入 CI（见 `.github/workflows/db-migration.yml`）
+- [x] 把 `db-migration/` 接入 CI（`.github/workflows/db-migration.yml`，build + converter-check + e2e）
+- [ ] 配置端到端 CI 的 `ORA_DUMP_URL` secret（需仓库 owner 提供 dmp 下载地址后填写）
 - [ ] 补 `dual` 表的监控告警（被误删会导致全站 500）
 - [ ] 序列使用率监控（接近 `bigint` 上限时告警）
 - [ ] `varchar` 放宽的影响面确认（是否有业务依赖"超长报错"）
@@ -151,11 +155,30 @@ OUT=/workspace/_db/parity bash scripts/run_parity.sh
 
 ---
 
-## 8. 文件地图
+## 8. 提交与推送记录
+
+| 提交 | 内容 |
+|---|---|
+| `b52b5d8` | 应用适配：pom、4 个 profile、MyBatisConfig、GenController、17 个 Mapper |
+| `daddce1` | 迁移工具链：meta、DDL、4 个工具、4 份文档、docker 复现环境 |
+| `4d63722` | CI 流水线 + WORKLOG |
+| `781fdda` | .gitignore 修补（移除误提交的 `.class`） |
+| 交接提交 | HANDOFF.md + evidence/ 验收快照 + WORKLOG 状态更新 |
+
+基线：`31cfa1b 表结构：oracle11g dmp`（未改动）
+分支：`feature/opengauss-7.0-lts-migration`，已推送到 `origin`。
+
+给下一个会话的完整交接见 [`HANDOFF.md`](HANDOFF.md)。
+
+---
+
+## 9. 文件地图
 
 ```
 rvSystem-backend/
+├── HANDOFF.md                          ← 交接文档（接手先读）
 ├── WORKLOG.md                          ← 本文件
+├── pom.xml                             ← + opengauss-jdbc
 ├── pom.xml                             ← + opengauss-jdbc
 ├── src/main/java/com/ruoyi/framework/config/MyBatisConfig.java   ← + databaseIdProvider
 ├── src/main/java/com/ruoyi/project/tool/gen/controller/GenController.java  ← + @PathVariable
@@ -169,6 +192,7 @@ rvSystem-backend/
 └── db-migration/
     ├── README.md
     ├── docs/{01..04}-*.md
+    ├── evidence/                       ← 验收报告快照（入库供复核）
     ├── meta/                           ← 13 类元数据 TSV
     ├── opengauss/{generated,10,11,12}
     ├── scripts/{run_migration.sh,run_parity.sh}
@@ -177,7 +201,7 @@ rvSystem-backend/
 
 ---
 
-## 9. 给下一个人的三句话
+## 10. 给下一个人的三句话
 
 1. **别信"数据类型对上了就没问题"**——真正的差异在 SQL 语义（排序稳定性、NULL 绑定、序列缓存）。
 2. **别照搬源库的 DDL 参数**——`CACHE 20`、`VARCHAR2(n)`、`DATE` 在两种库上语义都不同。
