@@ -152,7 +152,7 @@ python3 tools/check_mappers.py
 - [ ] **并发压测**：50/100/200 并发新增，观察序列、锁、连接池（当前只做了顺序用例）
 - [ ] **大数据量验证**：源库仅 1910 行，需造 100 万行对比执行计划与深分页性能
 - [ ] **割接演练**：按 `docs/01-迁移方案.md` 5.2 的完整停写窗口走一遍
-- [ ] **配置 CI 的 e2e secret**：在仓库 Settings → Secrets 添加 `ORA_DUMP_URL`，然后手动触发 `workflow_dispatch`
+- [x] **配置 CI 的 e2e secret**：已写入 `ORA_DUMP_URL`。注意给出的值是一次性令牌/句柄而非 http(s) 地址，流水线会自动告警并回退到仓库内 `sql/RVSYSTEM-20261203.dmp`，因此 e2e 现在可直接 `workflow_dispatch` 触发；若以后要用外部 dmp，需把该 Secret 改成完整下载 URL。
 
 ### P1 —— 建议做
 

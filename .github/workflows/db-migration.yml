@@ -7,7 +7,8 @@ name: db-migration
 #   converter-check 每次 push/PR：用 meta/ 重新生成 DDL，断言与仓库内文件一致
 #                   —— 防止"改了 ora2og.py 却忘了提交生成物"
 #   migration-e2e   手动触发：起 Oracle + openGauss 容器，全量迁移 + 数据校验 + 双库接口比对
-#                   需要 secrets：ORA_DUMP_URL（源库 dmp 下载地址）
+#                   默认用仓库内 sql/RVSYSTEM-20261203.dmp；
+#                   secrets.ORA_DUMP_URL 可选，配置成 http(s) 下载地址时优先使用
 #
 # 为什么 e2e 不放在每次 push：
 #   需要 Oracle 11g 镜像（~2GB）与真实 dmp，跑一次约 20 分钟，
@@ -140,8 +141,9 @@ jobs:
         run: |
           docker compose up -d
           # openGauss 首次启动要初始化实例，给它 120s
+          # gsql 不能以 root 运行，必须切到 omm（坑点 #1 的延伸）
           for i in $(seq 1 24); do
-            if docker exec og7 bash -lc "gsql -d postgres -p 5432 -c 'select 1'" >/dev/null 2>&1; then
+            if docker exec og7 bash -lc "su - omm -c \"gsql -d postgres -p 5432 -At -c 'select 1'\"" 2>/dev/null | grep -qx 1; then
               echo "openGauss 就绪"; break
             fi
             echo "等待 openGauss... ${i}"
@@ -152,12 +154,26 @@ jobs:
         env:
           ORA_DUMP_URL: ${{ secrets.ORA_DUMP_URL }}
         run: |
-          if [ -z "$ORA_DUMP_URL" ]; then
-            echo "::error::未配置 secrets.ORA_DUMP_URL，无法导入源库数据"
-            exit 1
+          set -e
+          # 主数据源：仓库内的 dmp（1.8MB，随版本化，无外网依赖）。
+          # ORA_DUMP_URL 仅作为可选覆盖，且必须是 http(s) 地址；
+          # 若配置的是令牌/句柄等非 URL 值，给出告警并回退到仓库文件。
+          DMP=/tmp/rvsystem.dmp
+          if [[ "$ORA_DUMP_URL" =~ ^https?:// ]]; then
+            echo "使用 secrets.ORA_DUMP_URL 下载源库 dmp"
+            curl -fsSL "$ORA_DUMP_URL" -o "$DMP"
+          elif [ -n "$ORA_DUMP_URL" ]; then
+            echo "::warning::ORA_DUMP_URL 不是 http(s) 地址，已忽略，改用仓库内 dmp"
           fi
-          curl -fsSL "$ORA_DUMP_URL" -o /tmp/rvsystem.dmp
-          docker cp /tmp/rvsystem.dmp ora11g:/tmp/rvsystem.dmp
+          if [ ! -s "$DMP" ]; then
+            [ -s sql/RVSYSTEM-20261203.dmp ] || { echo "::error::仓库内缺少 sql/RVSYSTEM-20261203.dmp"; exit 1; }
+            cp sql/RVSYSTEM-20261203.dmp "$DMP"
+          fi
+          ls -lh "$DMP"
+
+          # DATA_PUMP_DIR 实际指向 /u01/app/oracle/admin/XE/dpdump/，
+          # 拷到 /tmp 后 impdp 找不到文件，必须直接放进目录对象对应的路径。
+          docker cp "$DMP" ora11g:/u01/app/oracle/admin/XE/dpdump/rvsystem.dmp
           docker exec ora11g bash -lc "
             impdp RVSYSTEM/password123 DIRECTORY=DATA_PUMP_DIR DUMPFILE=rvsystem.dmp \
               REMAP_SCHEMA=RVSYSTEM:RVSYSTEM TABLE_EXISTS_ACTION=REPLACE

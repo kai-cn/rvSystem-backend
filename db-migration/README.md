@@ -28,13 +28,24 @@ docker compose ps          # 等到 oracle / opengauss 都是 healthy
 
 ### 1.2 导入源库
 
+仓库内已有 `sql/RVSYSTEM-20261203.dmp`（1.8MB）。`DATA_PUMP_DIR` 实际指向
+`/u01/app/oracle/admin/XE/dpdump/`，所以必须拷到这个目录，拷到 `/tmp` 后 `impdp` 会找不到文件：
+
 ```bash
-docker cp /path/to/RVSYSTEM.dmp ora11g:/tmp/
+docker cp sql/RVSYSTEM-20261203.dmp \
+  ora11g:/u01/app/oracle/admin/XE/dpdump/rvsystem.dmp
 docker exec -it ora11g bash -lc "
-  impdp RVSYSTEM/password123 DIRECTORY=DATA_PUMP_DIR DUMPFILE=RVSYSTEM.dmp \
-    REMAP_SCHEMA=RVSYSTEM:RVSYSTEM
+  impdp RVSYSTEM/password123 DIRECTORY=DATA_PUMP_DIR DUMPFILE=rvsystem.dmp \
+    REMAP_SCHEMA=RVSYSTEM:RVSYSTEM TABLE_EXISTS_ACTION=REPLACE
 "
 ```
+
+首次启动容器时 `docker/init/01_rvsystem_user.sql` 会自动建好 RVSYSTEM 用户、表空间和
+数据泵目录权限；数据卷已存在时该脚本不会重跑。
+
+CI 端到端流水线默认也用仓库内 dmp。若要用外部 dmp，把仓库 Secret
+`ORA_DUMP_URL` 配成 **http(s) 下载地址**（不是令牌）——流水线会优先下载它；
+配成其他形式的值会告警并回退到仓库文件。
 
 ### 1.3 全量迁移
 

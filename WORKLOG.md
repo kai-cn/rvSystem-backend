@@ -131,7 +131,7 @@ OUT=/workspace/_db/parity bash scripts/run_parity.sh
 ### 应该做
 
 - [x] 把 `db-migration/` 接入 CI（`.github/workflows/db-migration.yml`，build + converter-check + e2e）
-- [ ] 配置端到端 CI 的 `ORA_DUMP_URL` secret（需仓库 owner 提供 dmp 下载地址后填写）
+- [x] 配置端到端 CI 的 `ORA_DUMP_URL` secret（已写入；值非 http(s) 地址，流水线回退到仓库内 dmp，见坑点 #21）
 - [ ] 补 `dual` 表的监控告警（被误删会导致全站 500）
 - [ ] 序列使用率监控（接近 `bigint` 上限时告警）
 - [ ] `varchar` 放宽的影响面确认（是否有业务依赖"超长报错"）
