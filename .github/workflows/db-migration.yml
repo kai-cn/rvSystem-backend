@@ -201,18 +201,28 @@ jobs:
       - name: 启动双实例
         run: |
           cp target/ruoyi.jar /tmp/ruoyi.jar
-          nohup java -Xmx2g -Duser.timezone=UTC -jar /tmp/ruoyi.jar \
+          # GitHub runner 只有 7GB：Oracle + openGauss + 两个 JVM 同时跑，
+          # 2g 堆容易被 OOM killer 干掉，实测本地 123GB 内存下才用得起 2g。
+          nohup java -Xms256m -Xmx1g -Duser.timezone=UTC -jar /tmp/ruoyi.jar \
             --spring.profiles.active=oracle-local,druid-oracle-local --server.port=8091 > /tmp/a.log 2>&1 &
-          nohup java -Xmx2g -Duser.timezone=UTC -jar /tmp/ruoyi.jar \
+          nohup java -Xms256m -Xmx1g -Duser.timezone=UTC -jar /tmp/ruoyi.jar \
             --spring.profiles.active=opengauss,druid-opengauss --server.port=8092 > /tmp/b.log 2>&1 &
           for i in $(seq 1 60); do
             a=$(curl -s -o /dev/null -w '%{http_code}' -m 2 http://127.0.0.1:8091/captchaImage || true)
             b=$(curl -s -o /dev/null -w '%{http_code}' -m 2 http://127.0.0.1:8092/captchaImage || true)
             [ "$a" = "200" ] && [ "$b" = "200" ] && { echo "双实例就绪"; exit 0; }
+            if [ $((i % 10)) -eq 0 ]; then
+              echo "--- 等待中 ${i} 8091=$a 8092=$b ---"
+              free -h | head -2
+              ps -eo pid,rss,cmd | grep '[j]ava' | head -4 || true
+              echo "[a.log]"; tail -n 8 /tmp/a.log || true
+              echo "[b.log]"; tail -n 8 /tmp/b.log || true
+            fi
             sleep 5
           done
           echo "::error::实例未就绪 8091=$a 8092=$b"
-          tail -50 /tmp/a.log /tmp/b.log
+          # 用 tail -n，别写 tail -50：runner 上的 coreutils 会把它当成非法参数
+          tail -n 50 /tmp/a.log /tmp/b.log || true
           exit 1
 
       - name: 双库接口比对
