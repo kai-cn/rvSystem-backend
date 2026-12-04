@@ -18,6 +18,7 @@ import org.springframework.stereotype.Repository;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 import java.util.Map;
 
@@ -540,6 +541,7 @@ public class AgencyDao extends BaseDao<AgencyBase> {
             agencyBaseVO.setName(objs[1] == null ? "" : objs[1].toString());
             agencyBaseVO.setUnitType(CacheDict.dictMap.get(DictionaryConstants.IMALL_ORGANIZATION_CODE).get(objs[2].toString()));
             agencyBaseVO.setRegisterAddr(objs[3] == null ? "" : objs[3].toString());
+            agencyBaseVO.setCreateDate((Date) objs[4]);
             agencyBaseVO.setShxydm(objs[5] == null ? "" : objs[5].toString());
             agencyBaseVO.setProjectInviteId(objs[6] == null ? "" : objs[6].toString());
             agencyBaseVO.setBgAddr(objs[7] == null ? "" : objs[7].toString());
