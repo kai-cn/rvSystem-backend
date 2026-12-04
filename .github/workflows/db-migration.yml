@@ -28,7 +28,9 @@ on:
         default: false
 
 concurrency:
-  group: db-migration-${{ github.ref }}
+  # 按事件类型分组：push 只取消更早的 push，workflow_dispatch 只取消更早的手动运行。
+  # 若只按 ref 分组，一次文档 push 会把正在跑 20 分钟的 e2e 直接取消掉。
+  group: db-migration-${{ github.ref }}-${{ github.event_name }}
   cancel-in-progress: true
 
 env:
