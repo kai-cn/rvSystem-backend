@@ -21,7 +21,9 @@ services:
       # 时区必须与目标库一致，否则 sysdate 会差 8 小时（见坑点 #13）
       TZ: UTC
     volumes:
-      - oracle-data:/opt/oracle/oradata
+      # gvenzl 11-slim 的 ORACLE_BASE=/u01/app/oracle，数据文件实际落在这里；
+      # 挂到 /opt/oracle/oradata 是无效的，重启后数据会丢。
+      - oracle-data:/u01/app/oracle/oradata
       - ./init:/container-entrypoint-initdb.d:ro
     healthcheck:
       test: ["CMD", "bash", "-c", "echo 'select 1 from dual;' | sqlplus -S system/password123@//localhost:1521/XE"]

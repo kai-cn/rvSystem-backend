@@ -6,11 +6,11 @@
 -- =============================================================================
 
 CREATE TABLESPACE RVSYSTEM
-  DATAFILE '/opt/oracle/oradata/XE/rvsystem.dbf' SIZE 200M
+  DATAFILE '/u01/app/oracle/oradata/XE/rvsystem.dbf' SIZE 200M
   AUTOEXTEND ON NEXT 50M MAXSIZE UNLIMITED;
 
 CREATE TEMPORARY TABLESPACE RVSYSTEM_TEMP
-  TEMPFILE '/opt/oracle/oradata/XE/rvsystem_temp.dbf' SIZE 100M
+  TEMPFILE '/u01/app/oracle/oradata/XE/rvsystem_temp.dbf' SIZE 100M
   AUTOEXTEND ON NEXT 50M MAXSIZE UNLIMITED;
 
 CREATE USER RVSYSTEM IDENTIFIED BY password123
