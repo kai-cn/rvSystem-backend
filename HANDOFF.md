@@ -67,6 +67,12 @@ cd db-migration/docker && docker compose up -d
 
 证据快照已入库：`db-migration/evidence/`。
 
+> **2026-12-04 晚补充（WSL 环境二次复现）**：在本机 WSL（openEuler 24.03）从 clone 开始重跑，同样 80/80（3 轮）。
+> 环境参数与上文不同：Oracle 用既有容器 `oracle11g`（`1521/helowin`，`RVSYSTEM/oracle`），
+> openGauss 7.0 用 `og7` 容器（宿主 **15432** → 容器 5432，超级用户 `omm`），Redis 用 `6380`。
+> 过程中发现并修复了 **对象时间快照过期** 导致的 `tool/gen/db/list` 排序差异（`meta/objects_full.tsv` 已按当前源库重抽）。
+> 完整记录见 [`db-migration/docs/05-WSL环境迁移验收记录.md`](db-migration/docs/05-WSL环境迁移验收记录.md)。
+
 ---
 
 ## 3. 环境速查

@@ -1,0 +1,185 @@
+# 05 · WSL 环境重跑迁移与一致性验收记录
+
+> 本文记录 **2026-12-04 在 WSL（openEuler 24.03 LTS SP4）环境**从零重跑
+> `Oracle 11g RVSYSTEM → openGauss 7.0 LTS` 全量迁移与双库验收的**实际过程与实测结果**。
+> 与 `04-验收报告.md` 的区别：04 是上一轮（容器化一次性环境）的结论快照，本文是**在本机 WSL 上复现**的记录，
+> 包含环境差异、踩到的新坑、以及对仓库的实际改动。**所有数字均为本次实测**。
+
+**执行时间**：2026-12-04 16:43 ~ 17:07（CST）
+**执行人**：AI Agent（WorkBuddy），环境 owner：dev
+**代码版本**：`master` @ `40791ad`（clone 自 `https://github.com/kai-cn/rvSystem-backend.git`）
+**结论**：🟢 **迁移通过、一致性验收通过（80/80，连续 3 轮）**
+
+---
+
+## 1. 结果速览（实测）
+
+| 项 | 结果 | 取证方式 |
+|---|---|---|
+| 表 / 行 | **203 表 / 1910 行**，耗时 1.4s | `run/migration-20261204-170321.log` |
+| 序列对齐 | **16/16** | 同上 |
+| 数据一致性 | **203/203 表行数与内容哈希一致** | `verify-report.wsl-20261204.json` |
+| 目标库对象 | 表 204（含 `dual`）/ PK·UK 193 / FK 60 / CHECK 0 / 序列 16 / 索引 220（显式 27 + 主键唯一 193） | `information_schema` + `pg_constraint` 实查 |
+| 接口一致性 | 只读 **45/45** + 读写 **35/35** = **80/80**，连续 **3 轮**全绿 | `evidence/parity-*.wsl-20261204.md` |
+| 静态检查 | `check_mappers.py`：19 个 Mapper，R1/R2/R3 全部满足 | 本次执行 |
+| DDL 可复现 | `ora2og.py` 重跑与入库生成物 **零差异** | 本次执行 |
+
+---
+
+## 2. 本次环境（与 04 报告环境的差异）
+
+| 组件 | 04 报告（上一轮） | 本次 WSL | 说明 |
+|---|---|---|---|
+| 宿主 | 一次性容器环境 | WSL2 openEuler 24.03 LTS SP4，dev 用户，内存 3.8 GiB | 与既有 car-monit 服务共存 |
+| Oracle | `gvenzl/oracle-xe:11-slim`，`1521/XE`，`RVSYSTEM/password123` | 既有容器 `oracle11g`（helowin 镜像），**`1521/helowin`**，**`RVSYSTEM/oracle`** | 复用既有库，`RVSYSTEM` 已有 203 表 / 16 序列 |
+| openGauss | `opengauss/opengauss:7.0.0-RC3` + 补 `libopenblas`，容器 `og7`，`5432` | 本地镜像 `docker.1ms.run/apecloud/opengauss:7.0.0`，容器 `og7`，**宿主 `15432` → 容器 `5432`** | 5432/5433 均被既有 `gauss3.0` 占用 |
+| openGauss 超级用户 | `gaussdb` | **`omm`** | apecloud 镜像以 omm 为初始用户 |
+| Redis | `redis:7-alpine` + `requirepass redis321`，6379 | 独立容器 `redis-rv`，**宿主 6380**（既有 6379 无密码，未改动） | 启动加 `--spring.redis.port=6380` |
+| MongoDB | `mongo:6`，27017，`mongo/Mongo#2023` | 容器 `mongo-rv`（`mongo:9.0.8` 镜像），27017，同账号 | 配置未改 |
+| JDK | `/root/.sdkman/.../8.0.514` | `/usr/lib/jvm/java-1.8.0-openjdk-1.8.0.502.b07-1.oe2403sp4.x86_64` | 系统 BiSheng 8 |
+| 应用 | `/workspace/_db/app/restart.sh` | `target/ruoyi.jar`，`/home/dev/rvsystem-migration/app/restart.sh`（systemd-run 托管 `rvapp-a` / `rvapp-b`） | 同一份 jar，仅 profile 不同 |
+
+> 关键约束未变：**两个实例跑同一份 jar**，A=`oracle-local,druid-oracle-local`，B=`opengauss,druid-opengauss`，
+> 只有数据源地址/驱动/profile 不同，业务逻辑零改动。
+
+---
+
+## 3. 执行步骤（可复现）
+
+### 3.1 起目标库
+
+```bash
+docker run -d --name og7 -p 15432:5432 \
+  -e GS_PASSWORD='RvSystem_Og#2024' \
+  -e single=1 -e instance_type=normal -e dbport=5432 -e TZ=UTC \
+  --privileged -v og7-data:/var/lib/opengauss \
+  docker.1ms.run/apecloud/opengauss:7.0.0
+
+# 该镜像把 openGauss 装在 /usr/local/opengauss/app，脚本约定 GAUSSHOME=/usr/local/opengauss
+docker exec -u root og7 bash -lc \
+  "ln -sfn /usr/local/opengauss/app/bin /usr/local/opengauss/bin; \
+   ln -sfn /usr/local/opengauss/app/lib /usr/local/opengauss/lib"
+```
+
+### 3.2 迁移（脚本零改动，仅用环境变量覆盖连接参数）
+
+```bash
+cd db-migration
+export ORA_URL="jdbc:oracle:thin:@//127.0.0.1:1521/helowin"
+export ORA_USER=RVSYSTEM ORA_PASS=oracle
+export OG_URL="jdbc:postgresql://127.0.0.1:15432/rvsystem?currentSchema=rvsystem"
+export OG_USER=rvsystem OG_PASS='RvSystem_Og#2024'
+export OG_CONTAINER=og7
+export WORKDIR=/home/dev/rvsystem-migration/run
+bash scripts/run_migration.sh all
+```
+
+### 3.3 起双实例 + 验收
+
+```bash
+bash /home/dev/rvsystem-migration/app/restart.sh start     # systemd-run 拉起 rvapp-a / rvapp-b
+export OUT=/home/dev/rvsystem-migration/parity
+bash scripts/run_parity.sh                                  # 退出码 0 = 全一致
+```
+
+---
+
+## 4. 本次新踩的坑（已修复，供后来人）
+
+### 坑 21 · openGauss 拒绝远程 trust 认证
+
+首次 `data` 步骤直接 `EOFException`，服务端日志：`no pg_hba.conf entry for host "172.17.0.1"`。
+原因是容器走 bridge 网络，JDBC 从 docker 网关进来，不在 `pg_hba.conf` 的 `127.0.0.1/32` 内。
+补 `host all all 172.17.0.0/16 trust` 后报 **`Forbid remote connection with trust method!`** ——
+openGauss 不允许非本地连接用 trust。最终改为 `sha256` 并 `gs_ctl reload`：
+
+```
+host    all             all             172.17.0.0/16           sha256
+```
+
+> 若把容器改为 `--network host` 并用非 5432 端口，则 127.0.0.1 走 trust 也可，本次未采用（端口被既有实例占用）。
+
+### 坑 22 · apecloud 镜像的入口参数是「小写环境变量」
+
+`docker logs` 报 `Primary host is empty, at least one primary and one standby host are needed.`。
+该镜像面向 KubeBlocks 集群，入口脚本读的是 `$single` / `$instance_type` / `$dbport` 三个**小写**变量，
+必须显式传 `-e single=1 -e instance_type=normal -e dbport=5432` 才会走单机模式并跳过主备主机校验。
+
+### 坑 23 · 对象创建时间快照会「过期」
+
+首轮验收 45 个只读用例里 **`tool/gen/db/list` 失败**：A 端首行是 `sys_role_menu`，B 端是 `agency_theme_catalog_item`。
+根因不是 SQL 方言，而是 `12_dict_object_meta.sql` 里固化的 `USER_OBJECTS.CREATED` 是**上一轮环境**的导入时间
+（2026-12-03 15:27），与当前源库真实创建时间（2026-02-11 16:52~17:05）不符；
+`selectDbTableList` 是 `order by create_time desc, table_name`，快照时间全部相同就退化成按表名排序，两端顺序自然不同。
+
+修复：从**当前源库**重新导出 `user_objects`（203 表 + 16 序列 = 219 行）→ 覆盖 `meta/objects_full.tsv`
+→ `python3 tools/ora2og.py meta opengauss/generated` 重新生成。
+**其余 10 个生成物字节级零差异**，说明 DDL 转换本身可复现，漂移只在这份时间快照。
+
+> 结论：**换环境重跑迁移时，`meta/objects_full.tsv` 必须重新抽取**，不能沿用上一次的提交物。
+
+### 观察 · 验收跑完后 `SYS_USER` 必然漂移（不是缺陷）
+
+三轮验收结束、实例停掉后再跑一次 `verify`，203 张表里只有 `SYS_USER` 哈希不一致（行数仍都是 66）。
+原因：登录接口会更新 `login_date` / `login_ip`，两端各自写入自己的库，秒级时间不可能完全相同。
+这不是迁移问题，但**验收与"数据零差异"不能同时成立**——要留干净基线，验收后重跑一次 `run_migration.sh all` 即可（本次已执行，最终状态 203/203 一致）。
+
+### 坑 24 · 自动化登录需要先关验证码
+
+`api-parity/compare.py` 用空验证码登录，而源库 `sys_config` 里 `sys.account.captchaEnabled=true`，
+登录直接抛 `CaptchaExpireException`。处理：源库置 `false` 后**重新迁移**，保证两端一致（该值随数据一起迁移）。
+这是**验收环境前置条件**，不属于迁移改动；生产库如开启验证码，自动化验收需改为先取验证码再登录。
+
+---
+
+## 5. 本次对仓库的改动
+
+| 文件 | 改动 | 原因 |
+|---|---|---|
+| `db-migration/meta/objects_full.tsv` | 用当前源库的 219 行对象时间覆盖 | 坑 23，快照过期 |
+| `db-migration/opengauss/generated/12_dict_object_meta.sql` | 由 `ora2og.py` 重新生成 | 同上 |
+| `db-migration/opengauss/12_dict_object_meta.sql` | 同步（`run_migration.sh` 实际加载的是这一份） | 同上 |
+| `db-migration/evidence/parity-readonly.wsl-20261204.md` | 新增 | 本次只读 45/45 报告 |
+| `db-migration/evidence/parity-write.wsl-20261204.md` | 新增 | 本次读写 35/35 报告 |
+| `db-migration/evidence/verify-report.wsl-20261204.json` | 新增 | 本次 203 表逐表哈希 |
+| `db-migration/docs/05-WSL环境迁移验收记录.md` | 新增 | 本文 |
+
+**未改动**：`scripts/`、`tools/`、`meta/` 其余 12 类 TSV、`generated/` 其余 10 个 SQL、应用代码。
+
+---
+
+## 6. 与 04 报告的结论对照
+
+| 指标 | 04 报告 | 本次实测 | 一致 |
+|---|---|---|---|
+| 表 / 行 | 203 / 1910 | 203 / 1910 | ✅ |
+| PK·UK / FK / 索引 / 序列 | 193 / 60 / 27 / 16 | 193 / 60 / 27 / 16 | ✅ |
+| 数据哈希 | 0 差异 | 0 差异 | ✅ |
+| 接口用例 | 80/80 | 80/80（3 轮） | ✅ |
+| DDL 报错 | 0 | 0 | ✅ |
+
+---
+
+## 7. 仍未做（P0，与 HANDOFF 第 6 节一致）
+
+- [ ] 并发压测（50/100/200 并发新增，观察序列、锁、连接池）
+- [ ] 大数据量验证（当前源库仅 1910 行）
+- [ ] 割接演练（按 `01-迁移方案.md` 5.2 的停写窗口）
+- [ ] CI 的 `ORA_DUMP_URL` secret 配置后手动触发 `workflow_dispatch`
+
+> 生产切换务必用 `syncseq`（只读源库序列值），**不要用 `alignseq`**（会消耗源库序列号，仅验收环境可用）。
+
+---
+
+## 8. 本次运行环境清单（便于复现/清理）
+
+| 资源 | 名称 | 端口 | 备注 |
+|---|---|---|---|
+| openGauss 7.0 | 容器 `og7` | 15432 → 5432 | 数据卷 `og7-data` |
+| Redis | 容器 `redis-rv` | 6380 | `--requirepass redis321` |
+| MongoDB | 容器 `mongo-rv` | 27017 | `mongo / Mongo#2023` |
+| 应用 A（Oracle） | systemd `rvapp-a` | 8091 | `oracle-local,druid-oracle-local` |
+| 应用 B（openGauss） | systemd `rvapp-b` | 8092 | `opengauss,druid-opengauss` |
+
+运行产物：`/home/dev/rvsystem-migration/{run,logs,parity*}`；启停脚本：`/home/dev/rvsystem-migration/app/restart.sh`。
+清理：`bash restart.sh stop && docker rm -f og7 redis-rv mongo-rv`。
