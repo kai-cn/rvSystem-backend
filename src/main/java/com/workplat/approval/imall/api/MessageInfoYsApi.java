@@ -58,7 +58,11 @@ public class MessageInfoYsApi {
         if (receiverId == null) {
             return FailureResult.create("当前用户信息错误，请重新登录后重试");
         }
-        imallMessagePageVO.setPer(imallMessagePageVO.getPerPage());
+        // 前端只传 per（每页条数），perPage 是基本类型未传时为 0；
+        // 直接用 0 覆盖 per 会导致分页计算除零（openGauss 报 "/ by zero"），因此仅在有效时覆盖
+        if (imallMessagePageVO.getPerPage() > 0) {
+            imallMessagePageVO.setPer(imallMessagePageVO.getPerPage());
+        }
         ImallMessagePageVO page = messageInfoServiceYs.listByReceiverId(receiverId, imallMessagePageVO);
         return SuccessResult.create().setData(page);
     }

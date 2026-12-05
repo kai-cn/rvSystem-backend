@@ -251,3 +251,22 @@ host    all             all             172.17.0.0/16           sha256
 - 登录账号 `srtjzj / 111111`（`imall_login`，relation_type=0 → 机构端）。
 
 前端侧改动与排错清单见前端仓库 `docs/本地联调-openGauss7后端.md`。
+
+### 10.1 联调中发现并修复的问题（2026-12-05 晚）
+
+| 现象 | 根因 | 修复 |
+|---|---|---|
+| 登录后大量 `接口异常`，请求打到 `zjcs.zgys.gov.cn` 被拒 | 子应用是 **production 构建**，`NODE_ENV=production` 走了生产分支 URL | 子应用 `src/config/index.js` 支持 `VUE_APP_BASE_API` 覆盖，构建时传 `VUE_APP_BASE_API=/`；主应用 dev 分支 `imgURL` 一并改为 `/api/attachment/download` |
+| 构建出的 baseURL 变成 `D:/work/.../PortableGit/` | Git Bash 把环境变量值 `"/"` 当成路径转换了 | 构建时加 `MSYS_NO_PATHCONV=1`，并用 Windows 风格路径调用 npm-cli.js |
+| 消息中心报 `TypeError: Cannot read properties of undefined (reading 'resultList')`，接口返回 `{"msg":"/ by zero"}` | `/api/imall/message/list` 里 `setPer(getPerPage())`，前端只传 `per` 不传 `perPage`（基本类型默认 0），分页计算除零 | `MessageInfoYsApi` 改为 `perPage > 0` 时才覆盖 `per` |
+| 门户首页 `Cannot read properties of undefined (reading 'activeIndex')` | 分类数据为空时 `new Swiper()` 返回 undefined，且 `onTransitionStart` 在实例赋值前触发 | 先判断容器有 slide 再实例化；回调内改用 `this` 而非闭包变量；无实例时给空实现兜底 |
+| 机构端 `userInfo` 页资质状态图标报错 | `aptitudeStatus[item.state]` 中 `state` 不在 0~4 映射内 | 模板改为 `(aptitudeStatus[item.state] || {}).imgURL` |
+
+**验证方式**：Chrome CDP 驱动真实浏览器登录后逐页遍历，统计 `Network.responseReceived(status>=400)` 与 `Runtime.exceptionThrown`。
+
+- 机构端 6 个路由（`/`、`/userInfo`、`/infoCentre`、`/complateForm`、`/beChosen`、`/finishProject`）：**0 错误**
+- 门户 5 个页面（`index`、`businessNotice`、`inprocessNotice`、`advisoryAi`、`blacklist`）：**0 错误**
+- 登录流程：**0 失败请求**
+
+**已知遗留（非功能阻塞）**：附件图片 `/api/attachment/download` 报 `文件不存在`——文件本体未随数据库迁移，仅迁移了元数据行；
+启动时 Hibernate 报 `relation "all_sequences" does not exist`，属 JPA 读取序列元信息，openGauss 无该视图，不影响查询。
