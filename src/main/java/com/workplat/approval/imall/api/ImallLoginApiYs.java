@@ -35,6 +35,7 @@ import com.workplat.imall.vo.login.LoginInfoVO;
 import com.workplat.restapi.model.FailureResult;
 import com.workplat.restapi.model.GenericResult;
 import com.workplat.restapi.model.SuccessResult;
+import com.ruoyi.framework.aspectj.lang.annotation.Anonymous;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.redis.core.RedisTemplate;
@@ -90,6 +91,7 @@ public class ImallLoginApiYs {
         return SuccessResult.create();
     }
 
+    @Anonymous
     @CrossOrigin
     @PostMapping(value = "/logon2", produces = "application/json; charset=utf-8")
     public GenericResult logon2(String token, HttpServletRequest request) {
@@ -199,6 +201,7 @@ public class ImallLoginApiYs {
         return FailureResult.create("登陆失败！");
     }
 
+    @Anonymous
     @CrossOrigin
     @PostMapping(value = "/logon", produces = "application/json; charset=utf-8")
     public GenericResult logon(@RequestBody LoginInfoVO loginInfoVO, HttpServletRequest request) {

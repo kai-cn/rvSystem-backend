@@ -235,3 +235,19 @@ host    all             all             172.17.0.0/16           sha256
 
 端口已固化在 `og7` 的 `postgresql.conf`（`port = 15432`），直接 `docker start og7 mongo-rv` 即可，
 不需要重新 `docker run`，也不需要重新迁移。
+
+---
+
+## 10. 前端联调（2026-12-05）
+
+用真实前端 `D:\work\IdeaProjects\ys-supermarket` 连本机 openGauss 7.0 后端做页面级验证：
+
+- 前端 dev server `3002`，`/api/**` 代理到 `127.0.0.1:8092`（`webpack.dev.js`），`baseURL` 开发环境改为 `/`（`src/config/index.js`）；
+  机构端/委托方端两个子应用（`backstage/*`）先 `npm run build` 再由主应用 copy 到 `/organizationbackstage`、`/backstage`。
+- 后端为联调做了 **两处最小改动**（不是迁移要求，上生产需按实际鉴权方案确认）：
+  `ImallLoginApiYs.logon/logon2` 加 `@Anonymous`（否则登录接口 401）；
+  `SecurityConfig` 增加 `.antMatchers("/api/**").permitAll()`（前台 API 用 imall 自己的 JWT，RuoYi 过滤器只认 `login_user_key`）。
+- 实测：登录返回 token；`/api/agency/statistics` 返回 `numberOfEntryAgencies=55`；`/api/agency/show/pageInfo` 返回 `sum=54` 机构列表。
+- 登录账号 `srtjzj / 111111`（`imall_login`，relation_type=0 → 机构端）。
+
+前端侧改动与排错清单见前端仓库 `docs/本地联调-openGauss7后端.md`。
