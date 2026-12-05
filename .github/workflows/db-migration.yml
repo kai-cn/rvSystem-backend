@@ -7,7 +7,8 @@ name: db-migration
 #   converter-check 每次 push/PR：用 meta/ 重新生成 DDL，断言与仓库内文件一致
 #                   —— 防止"改了 ora2og.py 却忘了提交生成物"
 #   migration-e2e   手动触发：起 Oracle + openGauss 容器，全量迁移 + 数据校验 + 双库接口比对
-#                   需要 secrets：ORA_DUMP_URL（源库 dmp 下载地址）
+#                   默认用仓库内 sql/RVSYSTEM-20261203.dmp；
+#                   secrets.ORA_DUMP_URL 可选，配置成 http(s) 下载地址时优先使用
 #
 # 为什么 e2e 不放在每次 push：
 #   需要 Oracle 11g 镜像（~2GB）与真实 dmp，跑一次约 20 分钟，
@@ -27,7 +28,9 @@ on:
         default: false
 
 concurrency:
-  group: db-migration-${{ github.ref }}
+  # 按事件类型分组：push 只取消更早的 push，workflow_dispatch 只取消更早的手动运行。
+  # 若只按 ref 分组，一次文档 push 会把正在跑 20 分钟的 e2e 直接取消掉。
+  group: db-migration-${{ github.ref }}-${{ github.event_name }}
   cancel-in-progress: true
 
 env:
@@ -140,8 +143,9 @@ jobs:
         run: |
           docker compose up -d
           # openGauss 首次启动要初始化实例，给它 120s
+          # gsql 不能以 root 运行，必须切到 omm（坑点 #1 的延伸）
           for i in $(seq 1 24); do
-            if docker exec og7 bash -lc "gsql -d postgres -p 5432 -c 'select 1'" >/dev/null 2>&1; then
+            if docker exec og7 bash -lc "su - omm -c \"gsql -d postgres -p 5432 -At -c 'select 1'\"" 2>/dev/null | grep -qx 1; then
               echo "openGauss 就绪"; break
             fi
             echo "等待 openGauss... ${i}"
@@ -152,15 +156,29 @@ jobs:
         env:
           ORA_DUMP_URL: ${{ secrets.ORA_DUMP_URL }}
         run: |
-          if [ -z "$ORA_DUMP_URL" ]; then
-            echo "::error::未配置 secrets.ORA_DUMP_URL，无法导入源库数据"
-            exit 1
+          set -e
+          # 主数据源：仓库内的 dmp（1.8MB，随版本化，无外网依赖）。
+          # ORA_DUMP_URL 仅作为可选覆盖，且必须是 http(s) 地址；
+          # 若配置的是令牌/句柄等非 URL 值，给出告警并回退到仓库文件。
+          DMP=/tmp/rvsystem.dmp
+          if [[ "$ORA_DUMP_URL" =~ ^https?:// ]]; then
+            echo "使用 secrets.ORA_DUMP_URL 下载源库 dmp"
+            curl -fsSL "$ORA_DUMP_URL" -o "$DMP"
+          elif [ -n "$ORA_DUMP_URL" ]; then
+            echo "::warning::ORA_DUMP_URL 不是 http(s) 地址，已忽略，改用仓库内 dmp"
           fi
-          curl -fsSL "$ORA_DUMP_URL" -o /tmp/rvsystem.dmp
-          docker cp /tmp/rvsystem.dmp ora11g:/tmp/rvsystem.dmp
+          if [ ! -s "$DMP" ]; then
+            [ -s sql/RVSYSTEM-20261203.dmp ] || { echo "::error::仓库内缺少 sql/RVSYSTEM-20261203.dmp"; exit 1; }
+            cp sql/RVSYSTEM-20261203.dmp "$DMP"
+          fi
+          ls -lh "$DMP"
+
+          # DATA_PUMP_DIR 实际指向 /u01/app/oracle/admin/XE/dpdump/，
+          # 拷到 /tmp 后 impdp 找不到文件，必须直接放进目录对象对应的路径。
+          docker cp "$DMP" ora11g:/u01/app/oracle/admin/XE/dpdump/rvsystem.dmp
           docker exec ora11g bash -lc "
             impdp RVSYSTEM/password123 DIRECTORY=DATA_PUMP_DIR DUMPFILE=rvsystem.dmp \
-              REMAP_SCHEMA=RVSYSTEM:RVSYSTEM TABLE_EXISTS_ACTION=REPLACE
+              REMAP_SCHEMA=RVSYSTEM:RVSYSTEM TABLE_EXISTS_ACTION=REPLACE EXCLUDE=USER
           "
 
       - name: 全量迁移
@@ -183,19 +201,47 @@ jobs:
       - name: 启动双实例
         run: |
           cp target/ruoyi.jar /tmp/ruoyi.jar
-          nohup java -Xmx2g -Duser.timezone=UTC -jar /tmp/ruoyi.jar \
+          # logback.xml 把日志写死到 /home/ruoyi/logs；全新 runner 上没有该目录，
+          # 两个 JVM 会因 RollingFileAppender 初始化失败而在 Spring 启动前退出。
+          sudo mkdir -p /home/ruoyi/logs
+          sudo chown -R "$(id -un)" /home/ruoyi
+          # GitHub runner 只有 7GB：Oracle + openGauss + 两个 JVM 同时跑，
+          # 2g 堆容易被 OOM killer 干掉，实测本地 123GB 内存下才用得起 2g。
+          nohup java -Xms256m -Xmx1g -Duser.timezone=UTC -jar /tmp/ruoyi.jar \
             --spring.profiles.active=oracle-local,druid-oracle-local --server.port=8091 > /tmp/a.log 2>&1 &
-          nohup java -Xmx2g -Duser.timezone=UTC -jar /tmp/ruoyi.jar \
+          nohup java -Xms256m -Xmx1g -Duser.timezone=UTC -jar /tmp/ruoyi.jar \
             --spring.profiles.active=opengauss,druid-opengauss --server.port=8092 > /tmp/b.log 2>&1 &
           for i in $(seq 1 60); do
             a=$(curl -s -o /dev/null -w '%{http_code}' -m 2 http://127.0.0.1:8091/captchaImage || true)
             b=$(curl -s -o /dev/null -w '%{http_code}' -m 2 http://127.0.0.1:8092/captchaImage || true)
             [ "$a" = "200" ] && [ "$b" = "200" ] && { echo "双实例就绪"; exit 0; }
+            if [ $((i % 10)) -eq 0 ]; then
+              echo "--- 等待中 ${i} 8091=$a 8092=$b ---"
+              free -h | head -2
+              ps -eo pid,rss,cmd | grep '[j]ava' | head -4 || true
+              echo "[a.log]"; tail -n 8 /tmp/a.log || true
+              echo "[b.log]"; tail -n 8 /tmp/b.log || true
+            fi
             sleep 5
           done
           echo "::error::实例未就绪 8091=$a 8092=$b"
-          tail -50 /tmp/a.log /tmp/b.log
+          # 用 tail -n，别写 tail -50：runner 上的 coreutils 会把它当成非法参数
+          tail -n 50 /tmp/a.log /tmp/b.log || true
           exit 1
+
+      - name: 准备验收环境
+        # 全新 runner 上应用启动时未把 captchaEnabled 刷进 Redis，
+        # compare.py 用空验证码登录会被判"验证码已失效"。
+        # 两个实例用的是不同 redis database（1 / 2），必须分别写。
+        run: |
+          for db in 1 2; do
+            docker exec redis-rv redis-cli -a redis321 -n "$db" --no-auth-warning               SET "sys_config:sys.account.captchaEnabled" false >/dev/null
+          done
+          for p in 8091 8092; do
+            code=$(curl -s -X POST "http://127.0.0.1:$p/login"               -H 'Content-Type: application/json'               -d '{"username":"admin","password":"admin123","code":"","uuid":""}'               | python3 -c 'import sys,json;print(json.load(sys.stdin).get("code"))')
+            echo "登录探测 $p -> $code"
+            [ "$code" = "200" ] || { echo "::error::$p 登录失败 code=$code"; exit 1; }
+          done
 
       - name: 双库接口比对
         working-directory: db-migration
