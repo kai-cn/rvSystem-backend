@@ -288,3 +288,19 @@ host    all             all             172.17.0.0/16           sha256
   用户改成 `http://localhost:8092` 后**没有重启 dev server**，Vue CLI 启动时就固化了代理目标，旧进程仍指向原地址 → 404。
 - **处理**：无需改代码；**重启前端 dev server** 让新 `static/config.js` 生效即可。
 - **验证**：重启后两个接口经 8080 代理均返回 200。
+
+### 10.4 前端 rvSystem-web 两个接口 404 的真正原因（2026-12-06 晚）
+
+> 修正 10.3 的结论：当时判断为「dev server 未重启」是**错误的**。用 RuoYi token 复现后定位到真正的后端 SQL 方言问题。
+
+- **环境**：前端 `D:\work\IdeaProjects\rvSystem-web`（Vue CLI，8080，基于 ys-supermarket），代理目标 `static/config.js` 已指向 `http://localhost:8092`。
+- **复现**：用机构账号 `srtjzj/111111` 走 RuoYi `/login` 拿 token，带 token 请求：
+  - `/agency/audit/ys/detail/index?id=...` → 404，日志 `operator does not exist: character varying = bytea`（用 admin 登录时 agencyId 为 null，属错误账号场景）
+  - `/imall/message/index?curPage=1&perPage=10` → 404，日志 `invalid reference to FROM-clause entry for table "a"`，字段 `neirong`
+- **根因**：`PrincipalQualificationDao` 通用查询在非机构账号下 null 参数类型推断失败；
+  `MessageInfoDao.listCount` 里 Oracle 写法 `A ."CONTENT" AS neirong` 在 openGauss 中被解析为外层表引用，作用域错误。
+- **修复**：`MessageInfoDao.java` 第 71 行 `A .\"CONTENT\" AS neirong` → `a.content AS neirong`。
+  注意：这两个接口必须用**机构账号**（sys_user 中有 agency_id，如 srtjzj）访问，用 admin 会触发另一类错误。
+- **验证**：机构 token 下两个接口均返回正常业务数据（机构详情 / 消息分页）。
+- **数据**：页面操作与登录会写入 `IMALL_LOGIN_RECORD` / `SYS_LOGININFOR` / `SYS_USER.login_date`，已重跑全量迁移恢复干净基线：203 表 / 1910 行 / 16 序列 / 哈希全一致。
+- **验证码**：排查中多次临时关闭以取 token，最终已恢复 `true`，`/captchaImage` 返回真实 base64。

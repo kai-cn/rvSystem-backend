@@ -68,7 +68,7 @@ public class MessageInfoDao extends BaseDao<ImallMessageInfo> {
     }
 
     public int listCount(Map<String, Object> param) {
-        String sql = "select count(1) from (select a.id,a.receiver_id,b.name as receiverName,a.sender_id,a.sender_name,a.create_date,A .\"CONTENT\" AS neirong,a.state from imall_message_info a " +
+        String sql = "select count(1) from (select a.id,a.receiver_id,b.name as receiverName,a.sender_id,a.sender_name,a.create_date,a.content AS neirong,a.state from imall_message_info a " +
                 " inner join imall_agency_base_info b on a.receiver_id = b.id " +
                 " ) where 1=1 ";
         if (param.containsKey("senderId")) {
