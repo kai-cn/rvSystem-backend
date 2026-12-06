@@ -270,3 +270,11 @@ host    all             all             172.17.0.0/16           sha256
 
 **已知遗留（非功能阻塞）**：附件图片 `/api/attachment/download` 报 `文件不存在`——文件本体未随数据库迁移，仅迁移了元数据行；
 启动时 Hibernate 报 `relation "all_sequences" does not exist`，属 JPA 读取序列元信息，openGauss 无该视图，不影响查询。
+
+### 10.2 验证码图片 `base64,undefined`（2026-12-06）
+
+- **根因**：为了跑自动化验收（`compare.py` 用空验证码登录），当时把源库 `sys.account.captchaEnabled` 从 `true` 改成 `false` 并重新迁移；前端手动登录时后端返回 `captchaEnabled:false` 且无 `img` 字段，被拼成 `data:image/gif;base64,undefined`。
+- **修复**：Oracle 与 openGauss 两侧都恢复为 `true`；删除 Redis（`redis-rv` db1/db2）缓存 key `sys_config:sys.account.captchaEnabled`，让后端重新从库里读。
+- **验证**：`/captchaImage` 返回真实 base64（`img_len≈4028`、`uuid` 正常），经 8080 代理同样正常。
+- **附带**：页面操作会在 `IMALL_LOGIN_RECORD` 写入记录导致 verify 出现 1 表差异（源 0 / 目标 20），已清理目标库该表，复核 203/203 哈希一致。
+- **注意**：验证码恢复后，依赖空验证码登录的自动化脚本 `run_parity.sh` 不能直接用；若重跑验收需按 docs/04 的验收前置临时关闭。
