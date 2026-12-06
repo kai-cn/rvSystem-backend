@@ -6,7 +6,7 @@
 **交接时间**：2026-12-04
 **分支**：`feature/opengauss-7.0-lts-migration`
 **提交历史**：见第 8 节；最新 HEAD 请以 `git log --oneline -7` 为准
-**状态**：🟢 **迁移完成、验收通过、代码已提交并推送**
+**状态**：🟢 **迁移完成、验收通过、代码已推送、CI 端到端已实跑通过（80/80）**
 
 ---
 
@@ -158,7 +158,7 @@ python3 tools/check_mappers.py
 - [ ] **并发压测**：50/100/200 并发新增，观察序列、锁、连接池（当前只做了顺序用例）
 - [ ] **大数据量验证**：源库仅 1910 行，需造 100 万行对比执行计划与深分页性能
 - [ ] **割接演练**：按 `docs/01-迁移方案.md` 5.2 的完整停写窗口走一遍
-- [ ] **配置 CI 的 e2e secret**：在仓库 Settings → Secrets 添加 `ORA_DUMP_URL`，然后手动触发 `workflow_dispatch`
+- [x] **配置 CI 的 e2e secret 并实跑通过**：`ORA_DUMP_URL` 已写入仓库。给出的值是一次性令牌/句柄而非 http(s) 地址，流水线告警后回退到仓库内 dmp。完整 e2e 运行 [47256285228](https://github.com/kai-cn/rvSystem-backend/actions/runs/47256285228) 已 green：203 表哈希零差异 + 45/45 只读 + 35/35 读写，耗时 9m41s。若以后要用外部 dmp，需把该 Secret 改成完整 http(s) 下载 URL。
 
 ### P1 —— 建议做
 
@@ -188,7 +188,7 @@ python3 tools/check_mappers.py
 
 ## 8. 提交与推送
 
-关键提交如下（最新状态以 `git log --oneline` 为准）：
+关键提交如下（**最新状态以 `git log --oneline` 为准**；CI 落地后又追加了多条 `ci(db)/fix(db)` 提交）：
 
 ```
 1ec100c docs: 补充会话交接文档与验收证据快照

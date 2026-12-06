@@ -10,9 +10,10 @@ name: rvsystem-migration
 
 services:
   # Oracle 11g XE —— 源库基线
-  # gvenzl/oracle-xe 的 11-slim 标签是 11.2.0.2，与生产一致
+  # gvenzl/oracle-xe 的 11 标签是 11.2.0.2，与生产一致
   oracle:
-    image: gvenzl/oracle-xe:11-slim
+    # 必须用完整版：11-slim 缺 Data Pump 元数据组件，impdp 会报 ORA-39006/ORA-39213
+    image: gvenzl/oracle-xe:11
     container_name: ora11g
     ports:
       - "1521:1521"
@@ -21,7 +22,9 @@ services:
       # 时区必须与目标库一致，否则 sysdate 会差 8 小时（见坑点 #13）
       TZ: UTC
     volumes:
-      - oracle-data:/opt/oracle/oradata
+      # gvenzl 11-slim 的 ORACLE_BASE=/u01/app/oracle，数据文件实际落在这里；
+      # 挂到 /opt/oracle/oradata 是无效的，重启后数据会丢。
+      - oracle-data:/u01/app/oracle/oradata
       - ./init:/container-entrypoint-initdb.d:ro
     healthcheck:
       test: ["CMD", "bash", "-c", "echo 'select 1 from dual;' | sqlplus -S system/password123@//localhost:1521/XE"]
