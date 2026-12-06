@@ -37,7 +37,7 @@
 | Redis | `redis:7-alpine` + `requirepass redis321`，6379 | 独立容器 `redis-rv`，**宿主 6380**（既有 6379 无密码，未改动） | 启动加 `--spring.redis.port=6380` |
 | MongoDB | `mongo:6`，27017，`mongo/Mongo#2023` | 容器 `mongo-rv`（`mongo:9.0.8` 镜像），27017，同账号 | 配置未改 |
 | JDK | `/root/.sdkman/.../8.0.514` | `/usr/lib/jvm/java-1.8.0-openjdk-1.8.0.502.b07-1.oe2403sp4.x86_64` | 系统 BiSheng 8 |
-| 应用 | `/workspace/_db/app/restart.sh` | `target/ruoyi.jar`，`/home/dev/rvsystem-migration/app/restart.sh`（systemd-run 托管 `rvapp-a` / `rvapp-b`） | 同一份 jar，仅 profile 不同 |
+| 应用 | `scripts/runtime.sh`（**已入库**，一键启停） | `target/ruoyi.jar`，systemd-run 托管 `rvapp-a` / `rvapp-b` | 同一份 jar，仅 profile 不同 |
 
 > 关键约束未变：**两个实例跑同一份 jar**，A=`oracle-local,druid-oracle-local`，B=`opengauss,druid-opengauss`，
 > 只有数据源地址/驱动/profile 不同，业务逻辑零改动。
@@ -88,7 +88,8 @@ bash scripts/run_migration.sh all
 ### 3.3 起双实例 + 验收
 
 ```bash
-bash /home/dev/rvsystem-migration/app/restart.sh start     # systemd-run 拉起 rvapp-a / rvapp-b
+bash scripts/runtime.sh start            # 一键：容器 + 后端 B(8092)
+bash scripts/runtime.sh start all       # 再加后端 A(8091，Oracle 对照)
 export OUT=/home/dev/rvsystem-migration/parity
 bash scripts/run_parity.sh                                  # 退出码 0 = 全一致
 ```
@@ -193,8 +194,8 @@ host    all             all             172.17.0.0/16           sha256
 | 应用 A（Oracle） | systemd `rvapp-a` | 8091 | `oracle-local,druid-oracle-local` |
 | 应用 B（openGauss） | systemd `rvapp-b` | 8092 | `opengauss,druid-opengauss` |
 
-运行产物：`/home/dev/rvsystem-migration/{run,logs,parity*}`；启停脚本：`/home/dev/rvsystem-migration/app/restart.sh`。
-清理：`bash restart.sh stop && docker rm -f og7 redis-rv mongo-rv`。
+运行产物：`/home/dev/rvsystem-migration/{run,logs,parity*}`；**启停脚本已入库**：`scripts/runtime.sh`（`start [all]` / `stop` / `status` / `restart`）。
+清理：`bash scripts/runtime.sh stop && docker rm -f og7 redis-rv mongo-rv`。
 
 ---
 
@@ -240,7 +241,7 @@ host    all             all             172.17.0.0/16           sha256
 
 ## 10. 前端联调（2026-12-05）
 
-用真实前端 `D:\work\IdeaProjects\ys-supermarket` 连本机 openGauss 7.0 后端做页面级验证：
+用真实前端连本机 openGauss 7.0 后端做页面级验证。**实际在用的前端是 `D:/work/IdeaProjects/rvSystem-web`（8080，基于 ys-supermarket 演进而来的最新代码）**；`ys-supermarket`（3002）保留为对照。两套前端都指向同一个后端 8092，详见第 10.6 节。
 
 - 前端 dev server `3002`，`/api/**` 代理到 `127.0.0.1:8092`（`webpack.dev.js`），`baseURL` 开发环境改为 `/`（`src/config/index.js`）；
   机构端/委托方端两个子应用（`backstage/*`）先 `npm run build` 再由主应用 copy 到 `/organizationbackstage`、`/backstage`。
@@ -325,3 +326,30 @@ host    all             all             172.17.0.0/16           sha256
    - 最终 `pg_authid.rolpassword` 长 244（含 md5 段），Navicat 可用 md5 方式连接。
    - **备份**：`pg_hba.conf.bak-navicat`、`pg_hba.conf.pre-navicat`。
 - **基线**：重跑全量迁移，203 表 / 1910 行 / 16 序列 / 哈希全一致；验证码恢复 `true`，admin agency_id 保留。
+
+### 10.6 前端现状与启动脚本入库（2026-12-06）
+
+**两套前端都指向同一个后端 8092**：
+
+| 前端 | 路径 | 端口 | 角色 | 登录方式 |
+|---|---|---|---|---|
+| `rvSystem-web` | `D:\work\IdeaProjects\rvSystem-web` | **8080** | **实际在用**（基于 ys-supermarket 演进而来的最新代码） | RuoYi `/login`，机构账号 `srtjzj/111111`，token 存 cookie `xmgl-zbgl-token` |
+| `ys-supermarket` | `D:\work\IdeaProjects\ys-supermarket` | 3002 | 对照 | imall `/api/imall/login/ys/logon`，AES 加密密码 |
+
+- `rvSystem-web` 的代理目标在 `static/config.js`（`baseUrl = 'http://localhost:8092'`）；
+  `VUE_APP_BASE_API=''` 意味着**所有请求都被代理**，包括页面 URL，所以后端必须有对应 mapping。
+  改完 `static/config.js` **必须重启 dev server**（Vue CLI 启动时固化代理），否则请求仍打到旧地址。
+- 前端文档见 `ys-supermarket/docs/本地联调-openGauss7后端.md`。
+
+**启动脚本已入库**：`scripts/runtime.sh`（仓库根目录），替代此前散落在 `/home/dev/rvsystem-migration/app/` 与 `/workspace/_db/app/` 的临时脚本。
+
+```bash
+cd /home/dev/IdeaProjects/rvSystem-backend
+bash scripts/runtime.sh status     # 容器 / systemd 实例 / 端口
+bash scripts/runtime.sh start      # 启动 4 个容器 + 后端 B(8092)
+bash scripts/runtime.sh start all  # 再加后端 A(8091)
+bash scripts/runtime.sh restart    # 改完 jar 后重启
+bash scripts/runtime.sh stop       # 仅停 Java 实例
+```
+
+脚本特性：幂等（已运行的容器/实例跳过）、按序等待端口就绪、探测 `8092/captchaImage` 返回 200 才算启动成功。
