@@ -278,3 +278,13 @@ host    all             all             172.17.0.0/16           sha256
 - **验证**：`/captchaImage` 返回真实 base64（`img_len≈4028`、`uuid` 正常），经 8080 代理同样正常。
 - **附带**：页面操作会在 `IMALL_LOGIN_RECORD` 写入记录导致 verify 出现 1 表差异（源 0 / 目标 20），已清理目标库该表，复核 203/203 哈希一致。
 - **注意**：验证码恢复后，依赖空验证码登录的自动化脚本 `run_parity.sh` 不能直接用；若重跑验收需按 docs/04 的验收前置临时关闭。
+
+### 10.3 前端 8080 两个接口 404（2026-12-06）
+
+- **现象**：`http://localhost:8080/agency/audit/ys/detail/index?...` 与 `/imall/message/index?...` 返回 Spring Boot 404 JSON。
+- **排查**：这两个是**后端 API**（`AgencyAuditControllerYs.detail/index`、`MessageInfoControllerYs.index`），后端一直有对应 mapping 且进程自 12-05 17:34 起未重启，日志中无对应 404。
+  直接调 `127.0.0.1:8092` 两个路径均为 200；经 8080 代理也正常（未带 token 时 401，带 token 时 200）。
+- **根因**：前端 `rvSystem-web`（Vue CLI，`D:\work\IdeaProjects\rvSystem-web`）的代理目标在 `static/config.js`，
+  用户改成 `http://localhost:8092` 后**没有重启 dev server**，Vue CLI 启动时就固化了代理目标，旧进程仍指向原地址 → 404。
+- **处理**：无需改代码；**重启前端 dev server** 让新 `static/config.js` 生效即可。
+- **验证**：重启后两个接口经 8080 代理均返回 200。
