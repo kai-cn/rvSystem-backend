@@ -35,13 +35,13 @@ public class ProjectPublicDaoYs extends BaseDao<ProjectPublic> {
                 "c.name as bidAgencyName " +
                 "FROM " +
                 "IMALL_PROJECT_PUBLIC A " +
-                "LEFT JOIN IMALL_PROJECT_INVITE B ON A . ID = b.PROJECT_PUBLIC_ID " +
+                "LEFT JOIN IMALL_PROJECT_INVITE B ON a.id = b.project_public_id " +
                 "LEFT JOIN IMALL_AGENCY_BASE_INFO C on b.agency_id = c.id " +
                 "LEFT JOIN IMALL_PUBLIC_AUDIT D on D.id = A.public_audit_id " +
                 "LEFT JOIN IMALL_AGENCY_REGISTER_INFO E on E.id = A.register_base_id " +
                 "WHERE " +
                 "b.WIN_BID = '1' and a.COMPLETE_TIME_LIMIT is not null AND E.STATE = '"+AgencyEnum.ENABLE.getState()+"'" +
-                "AND A .STATE NOT IN ( '4', '5','2') and a.CREATE_DATE + to_number(a.COMPLETE_TIME_LIMIT) + 8< sysdate";
+                "AND a.state NOT IN ( '4', '5','2') and (a.create_date + to_number(a.complete_time_limit) * interval '1 day' + interval '8 hours') < now()";
         if(params.containsKey("projectName")){
             sql+=" and a.project_name like '%"+params.get("projectName")+"%'";
         }
@@ -82,12 +82,12 @@ public class ProjectPublicDaoYs extends BaseDao<ProjectPublic> {
         String sql = "SELECT count(1) " +
                 "FROM " +
                 "IMALL_PROJECT_PUBLIC A " +
-                "LEFT JOIN IMALL_PROJECT_INVITE B ON A . ID = b.PROJECT_PUBLIC_ID " +
+                "LEFT JOIN IMALL_PROJECT_INVITE B ON a.id = b.project_public_id " +
                 "LEFT JOIN IMALL_AGENCY_BASE_INFO C on b.agency_id = c.id " +
                 "LEFT JOIN IMALL_PUBLIC_AUDIT D on D.id = A.public_audit_id " +
                 "WHERE " +
                 "b.WIN_BID = '1' and a.COMPLETE_TIME_LIMIT is not null " +
-                "AND A .STATE NOT IN ( '4', '5') and a.CREATE_DATE + to_number(a.COMPLETE_TIME_LIMIT) + 8< sysdate";
+                "AND a.state NOT IN ( '4', '5') and (a.create_date + to_number(a.complete_time_limit) * interval '1 day' + interval '8 hours') < now()";
         if(params.containsKey("projectName")){
             sql+=" and a.project_name like '%"+params.get("projectName")+"%'";
         }

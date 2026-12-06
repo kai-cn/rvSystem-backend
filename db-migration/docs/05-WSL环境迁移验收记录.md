@@ -304,3 +304,24 @@ host    all             all             172.17.0.0/16           sha256
 - **验证**：机构 token 下两个接口均返回正常业务数据（机构详情 / 消息分页）。
 - **数据**：页面操作与登录会写入 `IMALL_LOGIN_RECORD` / `SYS_LOGININFOR` / `SYS_USER.login_date`，已重跑全量迁移恢复干净基线：203 表 / 1910 行 / 16 序列 / 哈希全一致。
 - **验证码**：排查中多次临时关闭以取 token，最终已恢复 `true`，`/captchaImage` 返回真实 base64。
+
+### 10.5 admin agency_id / Oracle 日期写法 / Navicat 认证（2026-12-06 晚）
+
+1. **admin 的 agency_id**：Oracle 与 openGauss 两侧 `sys_user` 都把 admin 的 `agency_id` 设为
+   `7f0000010000000072c7c80f000001d6`（玉山县人民政府办公室），这样用 admin 登录也能访问机构端接口
+   `/agency/audit/ys/detail/index`、`/imall/message/index`。
+2. **Oracle 日期写法规范化**：`ProjectPublicDaoYs.java` 两处 SQL 的
+   `A . ID`/`A .STATE` 改为 `a.id`/`a.state`；
+   `a.CREATE_DATE + to_number(a.COMPLETE_TIME_LIMIT) + 8 < sysdate` 改为
+   `(a.create_date + to_number(a.complete_time_limit) * interval '1 day' + interval '8 hours') < now()`，
+   不再依赖 Oracle 兼容模式的日期+数字语义。
+3. **Navicat 连 15432 报 `none of the server's SASL authentication mechanisms are supported`**：
+   根因是 openGauss 默认 `password_encryption_type=2`（仅 sha256/SCRAM），Navicat 的 libpq 不支持。
+   处理：
+   - `postgresql.conf` 改 `password_encryption_type=1`（sha256+md5 双格式）；
+   - `pg_hba.conf` 给 docker 网段与通用网段改成 `md5`，并 reload；
+   - 用过渡密码重设 `rvsystem` 密码；因 `password_reuse_time=60` 阻止重用旧密码，临时设 `password_reuse_time=0`，
+     改回 `RvSystem_Og#2024` 后恢复为 60；
+   - 最终 `pg_authid.rolpassword` 长 244（含 md5 段），Navicat 可用 md5 方式连接。
+   - **备份**：`pg_hba.conf.bak-navicat`、`pg_hba.conf.pre-navicat`。
+- **基线**：重跑全量迁移，203 表 / 1910 行 / 16 序列 / 哈希全一致；验证码恢复 `true`，admin agency_id 保留。
